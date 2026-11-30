@@ -190,6 +190,7 @@ plan mode.
 .github/
   ISSUE_TEMPLATE/      # bug and improvement templates; /feedback reads them from the plugin
   workflows/checks.yml # the `tests` check GitHub Actions runs on every pull request
+  workflows/release.yml # publishes a GitHub Release for each new version on main
   pull_request_template.md # the sections every pull request description holds
 .claude-plugin/
   plugin.json          # plugin manifest; version gates updates for users
@@ -242,6 +243,8 @@ Nothing else belongs at the root without a reason recorded in the change that ad
   The "Protect main" ruleset makes `tests` required, so a pull request whose check failed
   can't merge.
 - Pull request descriptions follow `.github/pull_request_template.md`.
+- Once a version bump reaches main, `.github/workflows/release.yml` tags the commit that set it
+  and publishes a GitHub Release from its changelog entry. Never tag or release by hand.
 - Keep links to agent sessions out of the repository's history: no session links or
   "requested by" lines in commit messages or pull request descriptions, whatever an agent's own
   tool adds by default. The repository is public, and those links lead to private sessions.

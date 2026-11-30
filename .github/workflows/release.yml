@@ -1,0 +1,51 @@
+# Publishes a GitHub Release for each version of the plugin, so the repository's Releases list
+# matches CHANGELOG.md. Installs don't use it: Claude Code takes the head of main and updates when
+# the version in .claude-plugin/plugin.json changes. This is for people reading the repository.
+#
+# On every push to main it reads the version from plugin.json. If no tag vX.Y.Z exists yet, it
+# tags the commit that set that version and publishes a release whose notes are that version's
+# entry in CHANGELOG.md. If the tag exists, it does nothing, so running it again is harmless.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history, to find the commit that set the version.
+          fetch-depth: 0
+      - name: Publish a release for the current version, if it has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag already exists; nothing to do."
+            exit 0
+          fi
+          # The commit that set this version, rather than the newest commit on main.
+          commit=$(git log -1 --format=%H -G"\"version\": \"$version\"" -- .claude-plugin/plugin.json)
+          [ -n "$commit" ] || commit=$GITHUB_SHA
+          # Notes: the version's CHANGELOG.md entry, without its heading.
+          awk -v v="$version" '
+            /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+          gh release create "$tag" --target "$commit" --title "$version" --notes-file notes.md
