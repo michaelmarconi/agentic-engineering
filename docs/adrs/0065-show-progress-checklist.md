@@ -25,7 +25,8 @@ One list shows all progress, and its ticks always match what has really finished
 
 | Place | What the agent does |
 | --- | --- |
-| Claude Code command line and desktop | Fills the live task list Claude Code shows |
+| Claude Code command line | Fills its live task list |
+| Claude Code desktop | Fills the app's plan |
 | Claude project thread[^thread] | Fills the checklist the app shows |
 | With no such list | Prints the steps, then one line as each step or sub-step ends |
 
@@ -49,7 +50,7 @@ minutes. A project thread's checklist cannot indent lines and lists finished lin
 ## Consequences
 
 - Good: the person sees which step and agent a run is on.
-- Bad: on the command line and desktop, each change of layout takes several updates.
+- Bad: on the command line, each change of layout takes several updates.
 - Bad: the rule relies on how each place shows its list.
 - Bad: a long step with no helper agents leaves the list still.
 
@@ -74,9 +75,10 @@ None.
 ## Technical detail
 
 **Telling apart where the agent runs.** The agent goes by the tools it has. A project thread gives it a tool
-that posts the thread's checklist: it uses that, since it is what the person sees there. Otherwise
-it uses Claude Code's task tools, `TaskCreate` and `TaskUpdate` (`TodoWrite` in older versions).
-With none of these, it prints the numbered lines.
+that posts the thread's checklist: it uses that, since it is what the person sees there. The
+desktop app gives it a tool that keeps the plan shown under its messages (`update_plan`): it uses
+that. Otherwise it uses Claude Code's task tools, `TaskCreate` and `TaskUpdate` (`TodoWrite` in
+older versions). With none of these, it prints the numbered lines.
 
 **Lines.** Each step is numbered, and a finished line reads "4. Reviews of the code: 2 bugs, 1
 failed check" beside the list's mark for done. A sub-step is numbered from its step, as "4.2 Security review", and its finished line
@@ -91,13 +93,16 @@ its agents are known, and each is ticked as its own agent's report is in, whethe
 side by side or one after another. Once every sub-step is ticked, the sub-steps are removed and the
 step is put back in their place, ticked, with a summary of them all.
 
-**Keeping the order on the command line and desktop.** `TaskCreate` adds a task to the end of the
+**Keeping the order on the command line.** `TaskCreate` adds a task to the end of the
 list, so a sub-step cannot be put in the middle. When a step splits into sub-steps, the agent deletes that step
 and every step after it not yet started (`TaskUpdate`, status `deleted`), then makes the sub-steps,
 then makes the deleted later steps again. When the step returns, it deletes the sub-steps and the
 later steps, makes the step again and marks it completed, then makes the later steps again. Steps
-not yet started hold no state, so nothing is lost. `TodoWrite` and the project thread's tool write
-the whole list each time, so there the agent writes the list as it should now stand.
+not yet started hold no state, so nothing is lost. `TodoWrite`, the desktop app's plan tool and
+the project thread's tool can write the whole list in one update, so there the agent writes the
+list as it should now stand, in a single update: written in two, the later steps vanish for a
+moment. The desktop app's plan tool warns when more than one line is running, but shows the list
+as written.
 
 **The skills and their steps.**
 
@@ -122,7 +127,10 @@ sub-steps finished out of order show above those still running.
 and then the checklist was updated: the person saw it leave its first place and appear at the newest
 point. On 2026-11-27, demonstrations in a project thread showed that the checklist drops
 indentation, lists finished lines first, and indents a line starting `3. ` as a list but not one
-starting `4.1`; the person approved the layout above after watching it run.
+starting `4.1`; the person approved the layout above after watching it run. On 2026-12-01, a trial
+in the desktop app wrote a seven-step list, replaced step 4 by three running sub-steps, ticked them
+in the order 4.2, 4.1, 4.3, and brought step 4 back ticked. The person watched it and found it
+right, apart from step 5 vanishing briefly because the list was written in two updates.
 
 [^skill]: A skill is a set of instructions the agent follows for one step of the plugin, run as a command such as /build.
 [^helper]: A helper agent is a separate agent the skill starts to do one part of the work, such as a review, and that reports back when done.
