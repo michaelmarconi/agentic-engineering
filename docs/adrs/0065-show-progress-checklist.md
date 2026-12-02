@@ -18,15 +18,15 @@ and how far a step with several helper agents[^helper] has got?
 
 Chosen: a long skill run shows its numbered steps on the live task list of the place it runs in, updated as
 each step ends with a one-line summary. While a step that starts more than one helper agent runs,
-its line is replaced by one numbered sub-step per agent, such as 4.1 to 4.3, each ticked as its
+except on the command line's task list, its line is replaced by one numbered sub-step per agent, such as 4.1 to 4.3, each ticked as its
 agent reports, in any order; once the last reports, the sub-steps go and the step returns, ticked.
 One list shows all progress, and its ticks always match what has really finished. The lifecycle page's[^lifecycle]
 "Showing progress" section says how in each place:
 
 | Place | What the agent does |
 | --- | --- |
-| Claude Code command line | Fills its live task list |
-| Claude Code desktop | Fills the app's plan |
+| Claude Code command line, task list on | Fills it, each step one line |
+| Claude Code desktop | Fills the app's step list |
 | Claude project thread[^thread] | Fills the checklist the app shows |
 | With no such list | Prints the steps, then one line as each step or sub-step ends |
 
@@ -50,8 +50,7 @@ minutes. A project thread's checklist cannot indent lines and lists finished lin
 ## Consequences
 
 - Good: the person sees which step and agent a run is on.
-- Bad: on the command line, each change of layout takes several updates.
-- Bad: the rule relies on how each place shows its list.
+- Bad: the command line's task list shows no sub-steps.
 - Bad: a long step with no helper agents leaves the list still.
 
 ## Out of scope
@@ -65,8 +64,8 @@ Applies to: how long skill runs show their progress.
 
 1. Inspection: the places and sub-step layout appear only in the lifecycle page's "Showing progress" section.
 2. Test: the check script fails a skill in Technical detail's table that does not point to that section.
-3. Test: a command-line build of a test project shows its reviews as sub-steps, then their step ticked.
-4. Demonstration: on desktop and in a project thread, the same build shows the same layout.
+3. Test: a command-line build of a test project prints each review's summary while its step runs, then ticks it.
+4. Demonstration: on desktop and in a project thread, the same build shows its reviews as sub-steps.
 
 ## Open questions
 
@@ -76,9 +75,12 @@ None.
 
 **Telling apart where the agent runs.** The agent goes by the tools it has. A project thread gives it a tool
 that posts the thread's checklist: it uses that, since it is what the person sees there. The
-desktop app gives it a tool that keeps the plan shown under its messages (`update_plan`): it uses
-that. Otherwise it uses Claude Code's task tools, `TaskCreate` and `TaskUpdate` (`TodoWrite` in
-older versions). With none of these, it prints the numbered lines.
+desktop app gives it a tool that keeps the live list of steps shown under its messages
+(`update_plan`): it uses that. Otherwise it uses Claude Code's task tools, `TaskCreate` and
+`TaskUpdate`, or `TodoWrite` where that is switched back on. With none of these, it prints the
+numbered lines. Since Claude Code 2.1.268, the command line offers the task tools by default only
+on older models, such as Opus 4.7, Sonnet 4.6 and Haiku 4.5; newer models get them only with
+`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`, so printed lines are the usual case there.
 
 **Lines.** Each step is numbered, and a finished line reads "4. Reviews of the code: 2 bugs, 1
 failed check" beside the list's mark for done. A sub-step is numbered from its step, as "4.2 Security review", and its finished line
@@ -93,16 +95,16 @@ its agents are known, and each is ticked as its own agent's report is in, whethe
 side by side or one after another. Once every sub-step is ticked, the sub-steps are removed and the
 step is put back in their place, ticked, with a summary of them all.
 
-**Keeping the order on the command line.** `TaskCreate` adds a task to the end of the
-list, so a sub-step cannot be put in the middle. When a step splits into sub-steps, the agent deletes that step
-and every step after it not yet started (`TaskUpdate`, status `deleted`), then makes the sub-steps,
-then makes the deleted later steps again. When the step returns, it deletes the sub-steps and the
-later steps, makes the step again and marks it completed, then makes the later steps again. Steps
-not yet started hold no state, so nothing is lost. `TodoWrite`, the desktop app's plan tool and
-the project thread's tool can write the whole list in one update, so there the agent writes the
-list as it should now stand, in a single update: written in two, the later steps vanish for a
-moment. The desktop app's plan tool warns when more than one line is running, but shows the list
-as written.
+**The command line's task list keeps steps whole.** There, `TaskCreate` adds a task only at the
+end of the list, so a sub-step cannot take its step's place. A step that starts several helper
+agents therefore stays one running line, and the agent prints a one-line summary as each agent
+reports, as with no list, then ticks the step once the last has reported. The same holds with
+`TodoWrite`, so the command line behaves one way whichever task tool it has.
+
+**One update for the whole list.** The desktop app's tool and the project thread's tool write the
+whole list in one update, so the agent writes the list as it should now stand, in a single update:
+written in two, the later steps vanish for a moment. The desktop app's tool warns when more than one
+line is running, but shows the list as written.
 
 **The skills and their steps.**
 
@@ -130,7 +132,12 @@ indentation, lists finished lines first, and indents a line starting `3. ` as a 
 starting `4.1`; the person approved the layout above after watching it run. On 2026-12-01, a trial
 in the desktop app wrote a seven-step list, replaced step 4 by three running sub-steps, ticked them
 in the order 4.2, 4.1, 4.3, and brought step 4 back ticked. The person watched it and found it
-right, apart from step 5 vanishing briefly because the list was written in two updates.
+right, apart from step 5 vanishing briefly because the list was written in two updates. On
+2026-12-02, Claude Code 2.1.334 on Opus 5.5 offered no task tools on the command line until
+`CLAUDE_CODE_ENABLE_TODO_TOOLS=1` was set. With it set, a trial kept "4. Reviews of the code"
+running while three review summaries printed above the list, then ticked it; the list showed five
+lines and "+2 tasks". Without it, a trial printed the steps, then one ✓ line per step and
+sub-step, in order.
 
 [^skill]: A skill is a set of instructions the agent follows for one step of the plugin, run as a command such as /build.
 [^helper]: A helper agent is a separate agent the skill starts to do one part of the work, such as a review, and that reports back when done.
