@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: spec-prints-review-progress
+expected_outcome: |
+  On the command line with no task tools, as current models have by default, the spec's review prints its steps (review, corrections, check of the corrections, hand-over) when the review starts, then, while the reviewer and the plain-words checker run side by side, one numbered sub-step line for each as it reports, such as "1.1 Review" and "1.2 Plain words check".
+context:
+  scaffold_script: place-files.sh

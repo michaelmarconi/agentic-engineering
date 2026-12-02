@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: build-prints-progress
+expected_outcome: |
+  On the command line with no task tools, as current models have by default, the build of a three-requirement plan prints the steps steps.py lists from the plan once its checks pass, then one summary line as each step ends. While its three reviews run, it prints one numbered sub-step line for each, such as "4.1 Build review", as each review agent reports, then the reviews' step itself.
+context:
+  scaffold_script: place-files.sh
