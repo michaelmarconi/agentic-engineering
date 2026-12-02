@@ -6,6 +6,19 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.16.0] - 2026-12-02
+
+### Changed
+
+- While a step of a long run starts several helper agents, such as `/build`'s three reviews, a
+  project thread's checklist and the desktop app's list now replace that step by one numbered
+  sub-step per agent, such as "4.1 Build review", ticked as each finishes; then the step comes
+  back, ticked. With no list, the agent prints a line for each sub-step too. The command line's
+  task list keeps one line per step and prints each agent's summary instead.
+- The lifecycle's Showing progress section names the desktop app's own tool, `update_plan`: the
+  desktop app does not offer Claude Code's task tools, and the command line offers them by default
+  only with older models.
+
 ## [1.15.0] - 2026-11-26
 
 ### Fixed

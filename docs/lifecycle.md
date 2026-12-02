@@ -586,7 +586,7 @@ it ([ADR 0065](adrs/0065-show-progress-checklist.md)).
 - **Claude Code command line, with its task list on:** the agent fills that list with `TaskCreate` and `TaskUpdate`, or `TodoWrite`, each step one line, and prints a summary line as each helper agent reports.
 - **Claude Code desktop:** the agent fills the list of steps the app shows under its messages, with the app's own tool, `update_plan`, splitting steps into sub-steps.
 - **Claude project thread:** the agent fills the checklist the app shows, with the tool the thread gives it for that, splitting steps into sub-steps.
-- **With none of these tools:** the agent prints the numbered steps, then one summary line as each step or sub-step ends.
+- **With none of these tools:** the agent prints the numbered steps, then, as a step splits, its numbered sub-steps, such as "4.1 Build review", and one summary line as each step or sub-step ends.
 
 The agent tells the places apart by its tools, never by guessing. A project thread gives it a tool
 that posts the thread's checklist, and the desktop app gives it `update_plan`; it uses whichever it
