@@ -2,8 +2,9 @@
 # Change status only through the agentic plugin's skills, which check each change; a change made by hand is not checked.
 type: ADR
 number: 0062
-status: Accepted 👍
-date: 2026-11-26
+status: Superseded ↪️
+date: 2026-12-02
+superseded-by: 0065
 ---
 
 # Show progress of long skill runs on each place's task checklist, written once on the lifecycle page

@@ -579,37 +579,50 @@ way to open a file in the Files pane. Given neither, it is on the command line.
 When a skill will work for more than a minute or two without you, such as a build, an audit or a
 document's review, the agent puts its steps on the list the place you work in shows live as soon as
 that stretch starts, and updates it as each step ends, so you can tell which step it is on and what
-each finished step found. This is written once, here, and each such skill points to it
-([ADR 0062](adrs/0062-show-progress-checklist.md)).
+each finished step found. While a step runs several helper agents, such as a build's three reviews,
+you see each agent's part as it finishes. This is written once, here, and each such skill points to
+it ([ADR 0065](adrs/0065-show-progress-checklist.md)).
 
-- **Claude Code command line:** the agent fills the live task list Claude Code shows, with its task tools.
-- **Claude Code desktop:** the agent fills the same task list, with the same tools.
-- **Claude project thread:** the agent fills the checklist the app shows, with the tool the thread
-  gives it for that.
-- **With no such list:** the agent prints the numbered steps, then one summary line as each step ends.
+- **Claude Code command line, with its task list on:** the agent fills that list with `TaskCreate` and `TaskUpdate`, or `TodoWrite`, each step one line, and prints a summary line as each helper agent reports.
+- **Claude Code desktop:** the agent fills the list of steps the app shows under its messages, with the app's own tool, `update_plan`, splitting steps into sub-steps.
+- **Claude project thread:** the agent fills the checklist the app shows, with the tool the thread gives it for that, splitting steps into sub-steps.
+- **With none of these tools:** the agent prints the numbered steps, then, as a step splits, its numbered sub-steps, such as "4.1 Build review", and one summary line as each step or sub-step ends.
 
-The agent tells the places apart by its tools. A project thread gives it a tool that posts the
-thread's checklist, and it uses that, since that is what you see there. Otherwise it uses Claude
-Code's task tools, `TaskCreate` and `TaskUpdate`, or `TodoWrite` in older versions. With none of
-these, it prints the lines.
+The agent tells the places apart by its tools, never by guessing. A project thread gives it a tool
+that posts the thread's checklist, and the desktop app gives it `update_plan`; it uses whichever it
+has, since that is what you see there. Otherwise, if it has `TaskCreate` or `TodoWrite`, it uses
+them. Only with none of these does it print the lines. (Claude Code offers the command line its
+task tools by default only with older models.)
 
 Each step is numbered. When one ends, the agent marks it done with a one-line summary of what it
-found, such as "✓ 2. Column order: 2 tests pass", and marks the next as under way. A plugin hook
-reminds it each time a helper agent, such as a reviewer, finishes
-([ADR 0063](adrs/0063-scripts-list-steps-hook.md)). Agents that run side by side, as in /audit,
-report together, so their lines change together. While one long step runs, such as a slow test
-suite, the list stays still.
+found, such as "2. Column order: 2 tests pass", and marks the next as under way. Lines carry only
+the list's own marks for done, running and not started, which in a project thread and in printed
+lines are ✓, ✱ and ○, and no other emojis or words for state. In a project thread's checklist a
+step's number is written `4\.`, so the app does not indent the line and it lines up with `4.1`.
+
+**Sub-steps.** When a step starts more than one helper agent, the agent replaces that step's line
+by one sub-step per agent, numbered from it, such as "4.1 Build review", "4.2 Security review" and
+"4.3 Code review", all under way. Each is marked done with its own summary as its agent reports, in
+whatever order they finish. Once the last is done, the sub-steps go and the step is put back in
+their place, done, with a summary of them all. A step with only one helper agent stays one line.
+On the command line's task list, which can only add a task at the end, a step stays one line and
+the agent prints each agent's summary instead. The desktop app's tool and the project thread's tool
+write the whole list at once, so the agent writes the list as it should now stand in a single
+update: written in two, later steps vanish for a moment. A plugin hook reminds the agent each time
+a helper agent finishes ([ADR 0063](adrs/0063-scripts-list-steps-hook.md)). While one long step
+with no helper agents runs, such as a slow test suite, the list stays still.
 
 The steps are the same every run:
 
-| Skill | Shown from | Steps |
-| --- | --- | --- |
-| /build | the checks before building pass | the lines `python3 "${CLAUDE_PLUGIN_ROOT}/skills/build/scripts/steps.py" --plan <the plan's path>` prints: each requirement, in the order the plan lists them, then reviews of the code; corrections; check that the corrections broke nothing; give you the work and reports |
-| /audit | its script has listed the documents to check | one per spec or ADR, and the brief when it is checked; recheck the findings; report |
-| /verify | you agree the list | one per spec; report |
-| The review of a document in /brief, /spec, /adr, /plan and /practices | the review starts | review; corrections; check that the corrections broke nothing; give you the document and reports |
-| /spike | the run starts | one per run of the experiment; review of the experiment's result |
-| /deploy | you say yes | deploy; check, which can wait minutes to pass; reply |
+| Skill | Shown from | Steps | Steps that split into sub-steps |
+| --- | --- | --- | --- |
+| /build | the checks before building pass | the lines `python3 "${CLAUDE_PLUGIN_ROOT}/skills/build/scripts/steps.py" --plan <the plan's path>` prints: each requirement, in the order the plan lists them, then reviews of the code; corrections; check that the corrections broke nothing; give you the work and reports | reviews of the code: Build review, Security review, Code review |
+| /audit | its script has listed the documents to check | check each document; recheck the findings; report | check each document: one per spec or ADR, and the brief when it is checked; recheck the findings: one per document with findings |
+| /verify | you agree the list | one per spec; report | each spec: Try its examples, Try to disprove the verdicts |
+| The review of a document in /brief, /spec, /adr, /plan and /practices | the review starts | review; corrections; check that the corrections broke nothing; give you the document and reports | review: Review, Plain words check |
+| /spike | the run starts | one per run of the experiment; review of the experiment's result | none |
+| /deploy | you say yes | deploy; check, which can wait minutes to pass; reply | none |
 
 A step the run turns out not to need, such as corrections after a review that found nothing, is
-marked done with that as its summary.
+marked done with that as its summary. A step that turns out to start only one helper agent, such as
+a recheck of one document's findings, stays one line.

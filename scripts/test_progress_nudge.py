@@ -1,5 +1,5 @@
 """Tests for progress_nudge.py, the hook that prompts a progress update after each helper agent
-(docs/adrs/0063)."""
+(docs/adrs/0063, 0065)."""
 
 import json
 import os
@@ -13,7 +13,8 @@ sys.path.insert(0, HERE)
 import progress_nudge  # noqa: E402
 
 NOTE = ("If you are showing progress, then once this helper agent's report is in, update your "
-        "progress list: mark the step it ran as done, with a one-line summary of what it found.")
+        "progress list for the step or sub-step it ran, with a one-line summary of what it found, "
+        "as the lifecycle page's \"Showing progress\" section says.")
 
 
 def event(tool):
