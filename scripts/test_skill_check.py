@@ -288,7 +288,7 @@ class SkillCheck(unittest.TestCase):
                     holding.add(name)
         self.assertEqual(holding, {"brief", "spec", "adr", "plan", "spike", "practices"})
 
-    # Long runs show progress the same way in each place (ADRs 0062 and 0063)
+    # Long runs show progress the same way in each place (ADRs 0065 and 0063)
 
     def test_a_progress_skill_without_the_progress_rule_fails(self):
         for folder in ("deploy", "spec"):
@@ -312,7 +312,7 @@ class SkillCheck(unittest.TestCase):
         self.assertIn(PROGRESS_HEADING[3:], PROGRESS_RULE)
         self.assertIn("docs/lifecycle.md", PROGRESS_RULE)
 
-    def test_the_progress_skills_are_those_adr_0062_names(self):
+    def test_the_progress_skills_are_those_adr_0065_names(self):
         self.assertEqual(set(PROGRESS_SKILLS), {"build", "audit", "verify", "spike", "deploy", "brief",
                                                 "spec", "adr", "plan", "practices"})
 
@@ -330,6 +330,17 @@ class SkillCheck(unittest.TestCase):
         for words in ("Claude Code command line", "Claude Code desktop", "Claude project thread",
                       "numbered steps"):
             self.assertIn(words, text)
+
+    def test_the_progress_places_say_where_steps_split_into_sub_steps(self):
+        line, desktop, thread, fallback = PROGRESS_PLACES
+        self.assertIn("task list on", line)
+        self.assertIn("TaskCreate", line)
+        self.assertIn("each step one line", line)
+        self.assertIn("update_plan", desktop)
+        self.assertNotIn("same tools", desktop)
+        for place in (desktop, thread):
+            self.assertIn("sub-steps", place)
+        self.assertIn("each step or sub-step", fallback)
 
     def test_lifecycle_missing_the_progress_section_fails(self):
         self.put_lifecycle(self.lifecycle().replace(PROGRESS_HEADING, "## Progress"))
