@@ -341,8 +341,8 @@ PROGRESS_PLACES = (
     "with the app's own tool, `update_plan`, splitting steps into sub-steps.",
     "**Claude project thread:** the agent fills the checklist the app shows, with the tool the "
     "thread gives it for that, splitting steps into sub-steps.",
-    "**With no such list, as on the command line with current models:** the agent prints the "
-    "numbered steps, then one summary line as each step or sub-step ends.",
+    "**With none of these tools:** the agent prints the numbered steps, then one summary line as "
+    "each step or sub-step ends.",
 )
 PROGRESS_SKILLS = ("build", "audit", "verify", "spike", "deploy") + tuple(
     skill for skill in REVIEWING_SKILLS if skill not in ("spike", "feedback", "release"))

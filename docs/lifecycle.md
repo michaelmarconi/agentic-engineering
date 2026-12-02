@@ -586,13 +586,13 @@ it ([ADR 0065](adrs/0065-show-progress-checklist.md)).
 - **Claude Code command line, with its task list on:** the agent fills that list with `TaskCreate` and `TaskUpdate`, or `TodoWrite`, each step one line, and prints a summary line as each helper agent reports.
 - **Claude Code desktop:** the agent fills the list of steps the app shows under its messages, with the app's own tool, `update_plan`, splitting steps into sub-steps.
 - **Claude project thread:** the agent fills the checklist the app shows, with the tool the thread gives it for that, splitting steps into sub-steps.
-- **With no such list, as on the command line with current models:** the agent prints the numbered steps, then one summary line as each step or sub-step ends.
+- **With none of these tools:** the agent prints the numbered steps, then one summary line as each step or sub-step ends.
 
-The agent tells the places apart by its tools. A project thread gives it a tool that posts the
-thread's checklist, and the desktop app gives it `update_plan`; it uses whichever it has, since
-that is what you see there. Otherwise it uses Claude Code's task tools if it has them. With none,
-it prints the lines. Claude Code gives the command line its task tools by default only with older
-models, so on current models the printed lines are the usual case there.
+The agent tells the places apart by its tools, never by guessing. A project thread gives it a tool
+that posts the thread's checklist, and the desktop app gives it `update_plan`; it uses whichever it
+has, since that is what you see there. Otherwise, if it has `TaskCreate` or `TodoWrite`, it uses
+them. Only with none of these does it print the lines. (Claude Code offers the command line its
+task tools by default only with older models.)
 
 Each step is numbered. When one ends, the agent marks it done with a one-line summary of what it
 found, such as "2. Column order: 2 tests pass", and marks the next as under way. Lines carry only
