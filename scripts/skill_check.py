@@ -26,7 +26,7 @@ For each skills/<folder>/SKILL.md under the given plugin root (default: this plu
 
 - the skills that work for minutes without the person (PROGRESS_SKILLS) hold PROGRESS_RULE word
   for word, which points to the lifecycle page's "Showing progress" section, so each shows its
-  progress the same way in each place (docs/adrs/0062). That section holds each of PROGRESS_PLACES
+  progress the same way in each place (docs/adrs/0065). That section holds each of PROGRESS_PLACES
   word for word and names each of those skills, as /<skill>, with its steps.
 
 - the skills that write a lifecycle document (DOCUMENT_SKILLS) hold TYPE_RULE word for word, so
@@ -326,7 +326,7 @@ OLD_SHOW_RULES = (
     "if the app you run in can show them a file in a viewer, show the report file there;",
 )
 # How a long run shows its progress in each place the plugin runs, written once, in its own section
-# of the lifecycle page, for PROGRESS_RULE to point to (docs/adrs/0062). The skills that work for
+# of the lifecycle page, for PROGRESS_RULE to point to (docs/adrs/0065). The skills that work for
 # minutes without the person, named there with their steps, each hold the pointer.
 PROGRESS_RULE = (
     "From here, show your progress as the \"Showing progress\" section of "
@@ -334,13 +334,15 @@ PROGRESS_RULE = (
 )
 PROGRESS_HEADING = "## Showing progress"
 PROGRESS_PLACES = (
-    "**Claude Code command line:** the agent fills the live task list Claude Code shows, with its "
-    "task tools.",
-    "**Claude Code desktop:** the agent fills the same task list, with the same tools.",
+    "**Claude Code command line, with its task list on:** the agent fills that list with "
+    "`TaskCreate` and `TaskUpdate`, or `TodoWrite`, each step one line, and prints a summary line "
+    "as each helper agent reports.",
+    "**Claude Code desktop:** the agent fills the list of steps the app shows under its messages, "
+    "with the app's own tool, `update_plan`, splitting steps into sub-steps.",
     "**Claude project thread:** the agent fills the checklist the app shows, with the tool the "
-    "thread gives it for that.",
-    "**With no such list:** the agent prints the numbered steps, then one summary line as each step "
-    "ends.",
+    "thread gives it for that, splitting steps into sub-steps.",
+    "**With no such list, as on the command line with current models:** the agent prints the "
+    "numbered steps, then one summary line as each step or sub-step ends.",
 )
 PROGRESS_SKILLS = ("build", "audit", "verify", "spike", "deploy") + tuple(
     skill for skill in REVIEWING_SKILLS if skill not in ("spike", "feedback", "release"))
@@ -563,7 +565,7 @@ def problems(folder, text):
                      "so it must point to the lifecycle page's Review process")
     if folder in PROGRESS_SKILLS and not holds(body, PROGRESS_RULE):
         found.append("progress rule missing: a skill that works for minutes without the person must "
-                     "hold skill_check.PROGRESS_RULE word for word where that stretch starts (ADR 0062)")
+                     "hold skill_check.PROGRESS_RULE word for word where that stretch starts (ADR 0065)")
     reviews_a_file = folder in REVIEWING_SKILLS and "Document: <" in body
     if reviews_a_file and not holds(body, SHOW_RULE):
         found.append("show rule missing: a skill that writes a document must hold "

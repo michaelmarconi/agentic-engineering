@@ -138,9 +138,12 @@ the lifecycle's [Showing progress](../lifecycle.md#showing-progress) section say
 requirement, in the order the plan lists them, then the reviews, the corrections, the check of the
 corrections and the hand-over. A small script, `steps.py`, reads them from the plan, so the list and
 its numbering are the same every run, and the tests script names each requirement's step, such as
-"Step 2 of 7: Column order", before its code is written. As each step ends, Claude marks it done
-with a one-line summary of what it found; a plugin hook reminds it each time a review agent
-finishes ([ADR 0062](../adrs/0062-show-progress-checklist.md),
+"Step 2 of 7: Column order", before its code is written. As each step ends, the agent marks it done
+with a one-line summary of what it found. While the three reviews run, their step is replaced by
+one sub-step each, Build review, Security review and Code review, ticked as each finishes; then the
+step comes back, ticked. On the command line's task list the step stays one line and each review's
+summary is printed instead. A plugin hook reminds the agent each time a review agent finishes
+([ADR 0065](../adrs/0065-show-progress-checklist.md),
 [ADR 0063](../adrs/0063-scripts-list-steps-hook.md)).
 
 If a build stops halfway, for whatever reason, start a new session on the same branch and run

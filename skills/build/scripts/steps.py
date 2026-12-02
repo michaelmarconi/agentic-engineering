@@ -2,7 +2,7 @@
 """List a build's steps from its plan, numbered, so its progress list is the same every run.
 
 `/build` runs this once its checks before building pass, to fill the progress list the lifecycle
-page's "Showing progress" section describes (docs/adrs/0062, docs/adrs/0063). The steps are each
+page's "Showing progress" section describes (docs/adrs/0065, docs/adrs/0063). The steps are each
 requirement the plan's Specs section names, in the order listed there, read with the parsing
 `scripts/status_check.py` already has, then four fixed steps: "Reviews of the code",
 "Corrections", "Check that the corrections broke nothing" and "Give the person the work and
