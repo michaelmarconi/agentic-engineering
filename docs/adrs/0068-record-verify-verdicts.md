@@ -17,38 +17,41 @@ already checked?
 
 Chosen: the verify script writes one file per spec under `docs/verification/`, with one row per
 example giving its last verdict, the commit and the date, and never the evidence. The person
-commits it, as with the documents the other skills write. A verify run is slow and costly when the
-product reaches real services, so a record that saves repeating a check saves more than it costs.
+commits it, as with the documents the other skills write. A verify run can be slow and costly, so a
+record that saves repeating a check saves more than it costs.
 
 ## Background
 
 [ADR 0051](0051-every-file-outside-scratchpad.md) keeps each run's report in the session's
 scratchpad[^scratchpad], which is cleared when the session ends. Some projects verify one spec
-over several runs across weeks. No later run can then tell which examples passed, so the person
-repeats costly checks or works out by hand what is left.
+over several runs. No later run can then tell which examples passed, so the person
+repeats costly checks or works out by hand what is left. This ADR replaces only one sentence of
+[ADR 0040](0040-verify-built-product-outside.md), which created verify: that it "changes no file in
+the repository".
 
 ## Options
 
 | Option | Outcome | Why |
 | --- | --- | --- |
 | No record; people keep reports by hand | Rejected | The cost that prompted the change stays |
-| One record file per spec, verdicts only | Chosen | Each spec's results change on their own, as one file per document does elsewhere |
+| One record file per spec, verdicts only | Chosen | Each spec's results change on their own |
+| A record in the plugin's data folder | Rejected | Kept per computer and deleted on uninstall, so other computers, people and cloud sessions never see it |
 | One record file for every spec | Rejected | Every run rewrites a file shared by unrelated specs |
 | Verdicts stored in the spec itself | Rejected | An accepted spec would change at every run |
-| Verify commits the record itself | Rejected | Verify could commit to the default branch or a colleague's branch; no skill that writes documents commits them |
+| Verify commits the record itself | Rejected | Verify has no commit step of its own, and could commit to the default branch |
 
 ## Consequences
 
-- Good: a run proposes only examples never checked, failed, whose verdict the second agent rejected, or whose requirement changed since.
+- Good: a run proposes only examples not yet passed, or whose requirement changed since.
 - Good: the record holds no evidence, so no private data from the product reaches the repository.
-- Good: deleting the record loses nothing a full run cannot rebuild.
-- Bad: the plugin writes a new kind of file into the person's repository, and verify no longer leaves it untouched.
-- Bad: until the person commits the record, the next run refuses to start, as for any uncommitted change.
+- Good: a full run can rebuild a deleted record.
+- Bad: verify now writes a new kind of file into the person's repository.
+- Bad: until the record is committed, the next run refuses to start.
 - Bad: a reader may take an old pass as current, so the file says it is history.
 
 ## Out of scope
 
-- Whether the code has changed since a pass: the record shows the commit and date, and the person judges; the audit[^audit] covers code that no longer matches its spec and writes nothing to the record.
+- Whether the code changed since a pass: the person judges from the commit and date; the audit[^audit] checks code against its spec and writes nothing to the record.
 - Where the run's report goes, which [ADR 0051](0051-every-file-outside-scratchpad.md) decides.
 - The report's layout, which [ADR 0058](0058-script-lays-out-verify-report.md) decides.
 
