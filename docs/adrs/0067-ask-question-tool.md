@@ -18,15 +18,15 @@ the session can show one?
 Chosen: the rule for how a skill asks picks by the tool the session has, not by the program it runs
 in, and plugin hooks repeat that rule whenever a question is likely to be asked:
 
-- With the question tool[^tool], it is asked on it, with no closing line; own answers go in the
-  tool's typed box, not a "My own answer" button.
+- With the question tool[^tool], the question is asked on it, with no closing line of answers;
+  own answers go in the tool's typed box, not a "My own answer" button.
 - With a decision card[^decision] instead, it is asked in words, then on the card.
-- With neither, it ends with the line "Accept, give your own answer, ignore or defer?".
+- With neither, the question ends with the line "Accept, give your own answer, ignore or defer?".
 - The answer the skill proposes is one sentence, never a list.
 - Reminders come when an asking skill starts, after each helper agent, and with the person's
   messages once questions have begun.
 
-Hooks cannot see a session's tools, so only a reminder suits every program.
+Hooks cannot see a session's tools, so only reminders suit every program.
 
 ## Background
 
@@ -42,7 +42,7 @@ instead.
 | A rule keyed on the tool, plus reminders before asking | Chosen | Works alike in every program and harms none |
 | The rule alone, with no hook | Rejected | It was not always followed, as after side conversations |
 | A hook sending the agent back after asking in plain text | Rejected | With no question tool, the agent ended with an empty reply |
-| That hook, skipped where session settings hint at no question tool | Rejected | The hints are undocumented and unclear across programs |
+| That hook, skipped where settings hint at no question tool | Rejected | The hints are undocumented and unclear across programs |
 | A reminder only after a question asked in plain text | Rejected | It fixes only later questions |
 
 ## Consequences
@@ -57,7 +57,7 @@ instead.
   [ADR 0060](0060-open-findings-check-changed.md), whose "My own answer" option this replaces.
 - How answers are saved for the correction checker, as [ADR 0050](0050-checker-hook-answers.md) and
   [ADR 0064](0064-keep-chat-messages-after-check.md) decided.
-- Runs with nobody to answer, where the closing line stays the only way to ask.
+- Unattended runs, such as tests of the skills, which can only ask in plain text.
 
 ## How we'll check
 
@@ -83,8 +83,9 @@ the plugin's shared rules on asking and on ending a review say, in this order:
    text with no line of answers, even where other instructions say to end on a plain-text question.
    A document's question offers Accept, Ignore and Defer; the person's own answer goes in the tool's
    typed box.
-2. Otherwise, with a decision card: ask in words, ending with the closing line, then post the card,
-   as before.
+2. Otherwise, with a decision card: ask in words, ending with the closing line, then post the card
+   offering Accept, Ignore and Defer, as before; the card has no typed box, so an own answer is
+   typed as a message, as the closing line invites.
 3. Otherwise: end with the closing line "Accept, give your own answer, ignore or defer?".
 
 The "Proposed:" line is one sentence, never a list. The shared rules gain one filled-in example of
