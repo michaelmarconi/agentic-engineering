@@ -277,7 +277,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/hand_over.py" --plan <the plan's path> --op
 
 If it prints a reason instead of open findings, go on to the reply. Otherwise go through them with
 the person, by the asking rule of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` ("How you are asked"),
-one finding per question with your proposal, such as fixing it on this branch, each offering Accept, My own answer, Ignore and Defer on your question tool,
+one finding per question with your proposal, such as fixing it on this branch, each offering Accept, Ignore and Defer on your question tool, your own answer in its typed box,
 or, with none, ending with the line "Accept, give your own answer, ignore or defer?". List them
 all first, numbered; chat answers count too:
 

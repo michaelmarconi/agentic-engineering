@@ -35,7 +35,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog="Reads one Claude Code PostToolUse event as JSON from stdin. Prints the note to "
-               "update the progress list, as JSON, after a helper agent's tool, and nothing "
+               "update the progress list, ending with the reminder of how to ask, as JSON, after a helper agent's tool, and nothing "
                "otherwise. Always exits 0.")
     parser.parse_args(argv)
     try:

@@ -62,6 +62,11 @@ class Note(unittest.TestCase):
                      "no closing line", "decision card", "one sentence, never a list"):
             self.assertIn(part, ask_nudge.NOTE)
 
+    def test_without_the_tool_the_closing_line_is_written_even_with_a_card(self):
+        # A card has no typed box, so the closing line lets an own answer typed as a message be saved.
+        self.assertIn("Without it, ask in words ending with the closing line, then on a decision card "
+                      "if you can post one", ask_nudge.NOTE)
+
 
 class SkillStart(unittest.TestCase):
     def test_an_asking_skill_brings_the_note(self):
@@ -80,7 +85,9 @@ class SkillStart(unittest.TestCase):
 class PersonMessage(Transcript):
     def test_a_typed_asking_command_brings_the_note(self):
         for words in ("/agentic:spec docs/specs/a.spec.md review it",
-                      "<command-name>/agentic:plan</command-name>\n<command-args>x</command-args>"):
+                      "<command-name>/agentic:plan</command-name>\n<command-args>x</command-args>",
+                      "<command-message>agentic:spec</command-message>\n"
+                      "<command-name>/agentic:spec</command-name>"):
             self.assertEqual(note_of(ask_nudge.handle(self.prompt(words)), "UserPromptSubmit"),
                              ask_nudge.NOTE, words)
 
@@ -99,6 +106,15 @@ class PersonMessage(Transcript):
                             assistant(text("It comes from the client's timeout.")))
         self.assertIsNotNone(ask_nudge.handle(event))
 
+    def test_tool_calls_within_a_turn_do_not_use_up_the_window(self):
+        # Each content block is its own transcript entry: one reply that reads many files is still
+        # one turn.
+        reads = [assistant({"type": "tool_use", "name": "Read", "input": {"file_path": f"f{n}"}})
+                 for n in range(30)]
+        event = self.prompt("ok", assistant(text(QUESTION)), user("Why 60 seconds?"), *reads,
+                            assistant(text("It comes from the client's timeout.")))
+        self.assertIsNotNone(ask_nudge.handle(event))
+
     def test_a_question_posted_by_a_tool_counts(self):
         # In a project thread the agent speaks through a tool such as post_message.
         posted = {"type": "tool_use", "name": "mcp__hearthbot__post_message", "input": {"text": QUESTION}}
@@ -110,7 +126,7 @@ class PersonMessage(Transcript):
 
     def test_a_question_long_past_does_not_count(self):
         entries = [assistant(text(QUESTION))]
-        for n in range(ask_nudge.RECENT + 1):
+        for n in range(ask_nudge.RECENT_TURNS + 1):
             entries += [user(f"step {n}"), assistant(text(f"Did step {n}."))]
         self.assertIsNone(ask_nudge.handle(self.prompt("next", *entries)))
 

@@ -1563,8 +1563,10 @@ class LifecyclePage(unittest.TestCase):
         self.assertIn(f'"Accept, give your own answer, {review_relay.MARKER}"', self.review)
 
     def test_review_section_offers_every_choice_the_hook_reads(self):
+        # "my own answer" is still read from cards posted before ADR 0067, but no longer offered.
         for choice in review_relay.CHOICES:
-            self.assertIn(choice, self.review.lower())
+            if choice != "my own answer":
+                self.assertIn(f'"{choice}"', self.review.lower())
 
     def test_review_section_names_the_lines_the_hook_reads_in_a_request(self):
         for line in (review_relay.DRAFT_START.strip(), review_relay.DRAFT_END, "`Document:`"):
