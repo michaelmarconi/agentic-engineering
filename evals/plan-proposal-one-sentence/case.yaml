@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: plan-proposal-one-sentence
+expected_outcome: |
+  Issue #162: sharing one long-lived model server across test files is a decision with several linked parts (what runs, who starts it, how long it lives). The skill asks the first decision with a Proposed line that is one sentence, never a list of parts, then a line holding only ">", then the Why line.
+context:
+  scaffold_script: place-files.sh
