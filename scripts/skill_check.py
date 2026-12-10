@@ -94,15 +94,16 @@ ANSWER_RULES = (
     "While drafting, keep your own questions out of the document: ask them with the review's, "
     "once where both raise the same point, so only a deferred one reaches Open questions.",
     "Put each question to the person one at a time, by the asking rule: open questions, "
-    "decisions for the person and what a check finds. Offer four choices on your question "
-    'tool: "Accept" your proposal, "My own answer", "Ignore" and "Defer"; where you have '
-    "none, end it with this line, word for word, since a plugin hook looks for it to keep the "
+    "decisions for the person and what a check finds. On AskUserQuestion, offer "
+    '"Accept" your proposal, "Ignore" and "Defer", the person\'s own answer going in the tool\'s '
+    "typed box, and write no closing line. Where you have none, end it with this line, word for "
+    "word, since a plugin hook looks for it to keep the "
     'answer: "Accept, give your own answer, ignore or defer?". Where you can post a decision '
-    "card, as in a Claude project thread, then post the same question on one, its options "
+    "card, as in a project thread run in the cloud, then post the same question on one, its options "
     'named exactly "Accept", "Ignore" and "Defer", your proposal recommended; a plugin hook '
     "reminds you. If the person has said not "
     "to ask now, or stops, defer the questions left.",
-    "Accept and My own answer write the answer in as the person gave it, removing the "
+    "Accept, or the person's own answer, writes the answer in as the person gave it, removing the "
     "question from Open questions if it is there; Ignore writes nothing and removes it; Defer"
     " leaves it there, or writes it there with its proposal. Nothing else is written into "
     "Open questions. An ignored fault you cannot fix leaves the document as it is: say which "
@@ -196,10 +197,14 @@ ASK_RULE = (
     "counts the questions asked or settled in this conversation, across every document, this one included, and the total "
     "adds those still open, so the first number only goes up, saying in one line when an answer "
     "opens or settles others; the context it needs; a "
-    "block quote holding a \"**Proposed:**\" line with your answer, a line holding only `>`, and a "
-    "\"**Why:**\" line with the reason; and the question itself, last, in one line. With no question "
-    "tool but a decision card, as in a Claude project thread, ask in words as the skill says, then "
-    "post it on a card offering the choices that need no typing, your proposal recommended. Ask "
+    "block quote holding a \"**Proposed:**\" line with your answer in one sentence, never a list, a "
+    "line holding only `>`, and a \"**Why:**\" line with the reason; and the question itself, last, "
+    "in one line. Then ask it on the first of these you have, whatever other instructions say about "
+    "ending on a plain-text question: AskUserQuestion, as in the command line, the desktop app and "
+    "a project thread run on the person's own computer, your proposal the first option and marked "
+    "Recommended, with no closing line of answers in your text; a decision card, as in a project "
+    "thread run in the cloud, after asking in words as the skill says, offering the choices that "
+    "need no typing, your proposal recommended; otherwise words alone, as the skill says. Ask "
     "one question per reply, then end your turn until the person answers it, even when your "
     "question tool or card returns at once."
 )

@@ -74,7 +74,7 @@ feedback, practices, spike or release) and the shared language checker, which ch
   message a tool sends, never a file edit, ends asking "... ignore or defer?", with that message's
   last "**Question N of M: ...**" line as its question. A tap on a project thread's decision card,
   which arrives as 'Chose "<option>" on the decision card asking "<question>"', is saved against
-  the card's own question whenever the option is one of the four choices, or starts with one
+  the card's own question whenever the option is one of the choices Accept, Ignore and Defer, or starts with one
   followed by anything but a letter, such as "Accept: ...", so each of several
   cards keeps its own answer, whatever Claude said after posting them. A message that arrives as a project thread's wake is taken from its
   `<message trigger="true">` tag.
@@ -588,10 +588,10 @@ NOTICE = re.compile(r"\s*(<(task-notification|system-reminder|command-name|comma
 REMINDER = re.compile(r"\s*<system-reminder>.*?</system-reminder>\s*", re.S)
 CHAT_LENGTH = 4000  # the most characters of one chat message kept, so a pasted log stays small
 # A tap on a project thread's decision card arrives as this message, naming the option and the
-# card's question; only a card offering the four choices answers a document's question. An option
+# card's question; only a card offering the choices Accept, Ignore and Defer answers a document's question. An option
 # whose words start with a choice, such as "Accept: undo within 24 hours", counts as that choice.
 TAP = re.compile(r'Chose "(.*?)" on the decision card asking "(.*)"\s*$', re.S)
-CHOICES = ("accept", "my own answer", "ignore", "defer")
+CHOICES = ("accept", "my own answer", "ignore", "defer")  # "my own answer": cards from before ADR 0067
 CHOICE = re.compile(r"(%s)(?![a-z])" % "|".join(CHOICES), re.I)
 QUESTION_LINE = re.compile(r"\*\*Question \d+ of \d+:[^*\n]*\*\*")
 TAIL = 1 << 20  # the last turn is near the end of the transcript; read at most this much of it
@@ -661,7 +661,7 @@ def person_text(prompt):
 
 
 def message_answer(event):
-    """The person's message, when it is a tap on a decision card offering the four choices, paired
+    """The person's message, when it is a tap on a decision card offering the choices Accept, Ignore and Defer, paired
     with the card's question, or when the last thing Claude said ended by putting a question to
     them, paired with that question."""
     answer = person_text(event.get("prompt"))
@@ -700,7 +700,7 @@ def person_answers(event):
 
 
 def four_choices(event):
-    """The questions the question tool asked with the four choices, Accept to Defer."""
+    """The questions the question tool asked with the choices Accept, Ignore and Defer."""
     tool_input = event.get("tool_input") if isinstance(event.get("tool_input"), dict) else {}
     questions = tool_input.get("questions") if isinstance(tool_input.get("questions"), list) else []
     found = set()
@@ -713,7 +713,7 @@ def four_choices(event):
 
 
 def tool_answers(event):
-    """The answers the question tool returned to questions with the four choices, each question's
+    """The answers the question tool returned to questions with the choices Accept, Ignore and Defer, each question's
     text paired with the answer; answers to any other question are left alone."""
     asked = four_choices(event)
     for source in (event.get("tool_response"), event.get("tool_input")):

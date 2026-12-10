@@ -6,6 +6,22 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.18.0] - 2026-12-10
+
+### Changed
+
+- Skills now ask their questions on the question tool wherever there is one: the command line,
+  the desktop app and a project thread run on your own computer. Your proposal comes first,
+  marked Recommended, with Accept, Ignore and Defer; to give your own answer, type it in the
+  tool's own box ("Type something else" or "Other"), which is kept word for word. With no
+  question tool, a project thread in the cloud still asks in words and on a decision card, and
+  anywhere else the question ends with the line "Accept, give your own answer, ignore or
+  defer?". The question tool no longer offers a "My own answer" option. ADR 0067 records the
+  choice. Fixes #161.
+- A question's Proposed line is one sentence, never a list. Fixes #162.
+- A plugin hook reminds the agent how to ask just before a question is likely: when an asking
+  skill starts, with your messages while questions are under way, and after each helper agent.
+
 ## [1.17.0] - 2026-12-10
 
 ### Changed

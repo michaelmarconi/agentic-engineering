@@ -1103,6 +1103,15 @@ class Relay(unittest.TestCase):
         prompt = self.assertAllowed(self.check())["prompt"]
         self.assertIn("Answer: Green", prompt)
 
+    def test_an_own_answer_typed_in_the_tools_box_is_kept_before_any_check(self):
+        # The question tool offers Accept, Ignore and Defer, and the person's own answer goes in
+        # its typed box (docs/adrs/0067), so it is saved at once, even after a passing review.
+        self.put(SPEC, "v1\n")
+        self.review()
+        self.answer({"Which colour?": "Teal, not green"}, options=("Accept", "Ignore", "Defer"))
+        self.put(SPEC, "v2\n")
+        self.assertIn("Answer: Teal, not green", self.assertAllowed(self.check())["prompt"])
+
     def test_an_answer_given_as_a_message_after_a_question_is_saved_word_for_word(self):
         self.checked_once()
         self.assertIsNone(self.message('Teal — "bright!"'))
@@ -1554,8 +1563,10 @@ class LifecyclePage(unittest.TestCase):
         self.assertIn(f'"Accept, give your own answer, {review_relay.MARKER}"', self.review)
 
     def test_review_section_offers_every_choice_the_hook_reads(self):
+        # "my own answer" is still read from cards posted before ADR 0067, but no longer offered.
         for choice in review_relay.CHOICES:
-            self.assertIn(choice, self.review.lower())
+            if choice != "my own answer":
+                self.assertIn(f'"{choice}"', self.review.lower())
 
     def test_review_section_names_the_lines_the_hook_reads_in_a_request(self):
         for line in (review_relay.DRAFT_START.strip(), review_relay.DRAFT_END, "`Document:`"):
