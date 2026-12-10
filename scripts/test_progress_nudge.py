@@ -10,11 +10,12 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "progress_nudge.py")
 sys.path.insert(0, HERE)
+import ask_nudge  # noqa: E402
 import progress_nudge  # noqa: E402
 
 NOTE = ("If you are showing progress, then once this helper agent's report is in, update your "
         "progress list for the step or sub-step it ran, with a one-line summary of what it found, "
-        "as the lifecycle page's \"Showing progress\" section says.")
+        "as the lifecycle page's \"Showing progress\" section says. " + ask_nudge.NOTE)
 
 
 def event(tool):

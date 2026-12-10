@@ -7,17 +7,21 @@ agent's report. Most long steps of a skill run are a helper agent's run, such as
 audit, so this is the moment the lifecycle page's "Showing progress" section asks for an update
 (docs/adrs/0065). The note works whether the agent ran in the foreground, where its report is
 already in, or in the background, where it comes later. Like card_nudge.py, its wording applies
-only where a list is shown, so a skill that shows none ignores it. Every other tool passes.
+only where a list is shown, so a skill that shows none ignores it. The note ends with
+ask_nudge.py's reminder of how to ask, since a helper agent's report, such as a review's, is often
+what the next question comes from (docs/adrs/0067). Every other tool passes.
 """
 
 import argparse
 import json
 import sys
 
+import ask_nudge
+
 TOOLS = ("Agent", "Task", "SubagentHandback")
 NOTE = ("If you are showing progress, then once this helper agent's report is in, update your "
         "progress list for the step or sub-step it ran, with a one-line summary of what it found, "
-        "as the lifecycle page's \"Showing progress\" section says.")
+        "as the lifecycle page's \"Showing progress\" section says. " + ask_nudge.NOTE)
 
 
 def handle(event):

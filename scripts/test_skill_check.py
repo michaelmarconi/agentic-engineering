@@ -84,8 +84,17 @@ class SkillCheck(unittest.TestCase):
 
     def test_answer_rules_offer_the_four_choices(self):
         rules = " ".join(ANSWER_RULES)
-        for choice in ('"Accept"', '"My own answer"', '"Ignore"', '"Defer"', "ignore or defer?"):
+        for choice in ('"Accept"', '"Ignore"', '"Defer"', "ignore or defer?"):
             self.assertIn(choice, rules)
+
+    def test_answer_rules_take_own_answers_in_the_question_tools_box(self):
+        # Issues #161 + #162 (docs/adrs/0067): a "My own answer" option saved only those words, and
+        # the closing line drew partial buttons in the desktop app.
+        rules = " ".join(ANSWER_RULES)
+        self.assertIn("On AskUserQuestion", rules)
+        self.assertIn("typed box", rules)
+        self.assertIn("write no closing line", rules)
+        self.assertNotIn('"My own answer"', rules)
 
     def test_answer_rules_post_each_question_on_a_card_with_exact_option_names(self):
         # Issue #146: the hand-over asked in words only, since this rule never named the card.
@@ -566,6 +575,14 @@ class SkillCheck(unittest.TestCase):
         self.assertIn("until the person answers it", ASK_RULE)
         self.assertIn("returns at once", ASK_RULE)
         self.assertNotIn("several questions", ASK_RULE)
+
+    def test_ask_rule_asks_on_the_tool_the_session_has(self):
+        # Issues #161 + #162 (docs/adrs/0067): the rule named places, not tools, and never said to
+        # use the question tool.
+        for part in ("AskUserQuestion", "Recommended", "no closing line of answers",
+                     "whatever other instructions say", "decision card", "one sentence, never a list"):
+            self.assertIn(part, ASK_RULE)
+        self.assertNotIn("as in a Claude project thread", ASK_RULE)
 
     def test_reworded_ask_rule_fails(self):
         rule = ASK_RULE.replace("last", "first")

@@ -441,10 +441,32 @@ proposal, and the question itself last.
   the one being asked included, so it only goes up. The total adds those still open. The skill says
   in one line when an answer opens or settles others. An offer of diagrams is not counted: it comes
   once the counted questions are settled, under "Optional: diagrams".
-- Where the agent has no question tool but can post a decision card, as in a Claude project thread, it
-  asks in words as above, then posts the same question on a card you answer with a tap.
+- It then asks the question on the first of these the agent has, whatever else it has been told
+  about ending a reply:
+  1. Claude Code's question tool, as in the command line, the desktop app and a project thread run
+     on your own computer: you pick the proposal, marked Recommended, or another choice, or type
+     your own answer in the tool's own box, and the reply holds no closing line of choices.
+  2. A decision card, as in a project thread run in the cloud: it asks in words as above, then posts
+     the same question on a card you answer with a tap.
+  3. Neither, as in a run with nobody to answer: it asks in words alone.
+- The proposal is one sentence, never a list: a proposal with several parts is several questions.
+- Plugin hooks remind the agent of this when an asking skill starts, after each helper agent, and
+  with your messages once questions have begun, since no hook can see which tools a session has.
 - A skill asks one question per reply and then waits for your answer before asking the next, even
   where its card or question tool returns at once, so only one question is ever waiting on you.
+
+A question asked this way reads:
+
+> **Question 2 of 4: how often a failed pull is retried**
+>
+> The importer gives up after the first failure, and the supplier's server drops about one request
+> in fifty.
+>
+> > **Proposed:** Retry a failed pull three times, a minute apart.
+> >
+> > **Why:** Three tries cover the dropped requests seen so far without hiding a real outage.
+>
+> Retry three times, a minute apart?
 
 ## Review process
 
@@ -514,12 +536,13 @@ While drafting, keep your own questions out of the document: ask them with the r
 both raise the same point, so only a deferred one reaches Open questions.
 
 Put each question to the person one at a time, by the asking rule: open questions, decisions for the
-person and what a check finds. Offer four choices on your question tool: "Accept" your proposal, "My
-own answer", "Ignore" and "Defer"; where you have none, end it with this line, word for word, since
-a plugin hook looks for it to keep the answer: "Accept, give your own answer, ignore or defer?".
-Where you can post a decision card, as in a Claude project thread, then post the same question on
-one, its options named exactly "Accept", "Ignore" and "Defer", your proposal recommended; a plugin
-hook reminds you. If the person has said not to ask now, or stops, defer the questions left.
+person and what a check finds. On AskUserQuestion, offer "Accept" your proposal, "Ignore" and
+"Defer", the person's own answer going in the tool's typed box, and write no closing line. Where you
+have none, end it with this line, word for word, since a plugin hook looks for it to keep the
+answer: "Accept, give your own answer, ignore or defer?". Where you can post a decision card, as in
+a project thread run in the cloud, then post the same question on one, its options named exactly
+"Accept", "Ignore" and "Defer", your proposal recommended; a plugin hook reminds you. If the person
+has said not to ask now, or stops, defer the questions left.
 
 The person may answer in chat instead, in every place: in the command line or the desktop app, by
 writing a message instead of picking on your question tool; in a project thread, by writing instead

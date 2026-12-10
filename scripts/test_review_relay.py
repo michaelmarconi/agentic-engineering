@@ -1103,6 +1103,15 @@ class Relay(unittest.TestCase):
         prompt = self.assertAllowed(self.check())["prompt"]
         self.assertIn("Answer: Green", prompt)
 
+    def test_an_own_answer_typed_in_the_tools_box_is_kept_before_any_check(self):
+        # The question tool offers Accept, Ignore and Defer, and the person's own answer goes in
+        # its typed box (docs/adrs/0067), so it is saved at once, even after a passing review.
+        self.put(SPEC, "v1\n")
+        self.review()
+        self.answer({"Which colour?": "Teal, not green"}, options=("Accept", "Ignore", "Defer"))
+        self.put(SPEC, "v2\n")
+        self.assertIn("Answer: Teal, not green", self.assertAllowed(self.check())["prompt"])
+
     def test_an_answer_given_as_a_message_after_a_question_is_saved_word_for_word(self):
         self.checked_once()
         self.assertIsNone(self.message('Teal — "bright!"'))
