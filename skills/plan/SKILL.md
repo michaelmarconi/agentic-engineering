@@ -98,6 +98,8 @@ of each who would need its reason after the build, in this order, taking the fir
   code;
 - nobody, such as for the order of the steps or which file a helper goes in: this plan.
 
+Where a decision goes is yours to work out, so leave it out of the question's Proposed line.
+
 Give any alternatives as possible answers. With no decisions, say so and go straight to writing.
 
 ## Write
