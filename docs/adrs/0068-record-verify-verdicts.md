@@ -35,7 +35,7 @@ the repository".
 | --- | --- | --- |
 | No record; people keep reports by hand | Rejected | The cost that prompted the change stays |
 | One record file per spec, verdicts only | Chosen | Each spec's results change on their own |
-| A record in the plugin's data folder | Rejected | Kept per computer and deleted on uninstall, so other computers, people and cloud sessions never see it |
+| A record in the plugin's data folder[^data] | Rejected | Kept per computer and deleted on uninstall, so other computers, people and cloud sessions never see it |
 | One record file for every spec | Rejected | Every run rewrites a file shared by unrelated specs |
 | Verdicts stored in the spec itself | Rejected | An accepted spec would change at every run |
 | Verify commits the record itself | Rejected | Verify has no commit step of its own, and could commit to the default branch |
@@ -102,4 +102,5 @@ the person to commit. `start` keeps refusing while anything is uncommitted, the 
 
 [^verify]: A verify run is the plugin's step that starts the product and checks it against its accepted specs from outside: a first agent tries each example and gives a verdict, and a second agent tries to disprove it. Neither reads the code.
 [^scratchpad]: The scratchpad is a temporary folder Claude Code gives each session.
+[^data]: The plugin's data folder is a folder Claude Code gives each plugin in the person's home folder, kept on that computer until the plugin is uninstalled.
 [^audit]: An audit is the plugin's step that reads the code beside each accepted spec and ADR and reports where they disagree.
