@@ -621,6 +621,32 @@ class Record(Reports):
         names = [row.split(" | ")[1] for row in self.rows()]
         self.assertEqual(names, ["New mail", "Empty box", "Count"])
 
+    def test_spec_unreadable_at_the_commit_leaves_the_record_alone(self):
+        self.run_both()
+        before = self.record()
+        self.start(DOC)
+        self.both()
+        self.git("mv", DOC, "docs/specs/renamed.spec.md")
+        self.git("commit", "-q", "-m", "rename", "--", DOC, "docs/specs/renamed.spec.md")
+        self.report("## What needs doing\n\nNothing.\n", commit=self.git("rev-parse", "HEAD"))
+        self.assertEqual(self.record(), before)
+
+    def test_no_checker_report_records_nothing(self):
+        self.run_both()
+        before = self.record()
+        self.start(DOC)
+        self.both(verifier=VERIFIER.replace("Count: fail", "Count: pass"), checker=None)
+        self.report("## What needs doing\n\nNothing.\n")
+        self.assertEqual(self.record(), before)
+
+    def test_repository_section_names_the_record(self):
+        text = self.run_both()
+        self.assertIn(RECORD, self.section(text, "The repository after the run"))
+
+    def test_examples_after_a_sub_heading_inside_a_requirement_are_recorded(self):
+        spec = SPEC.format(status="Accepted 👍").replace("| Example | Count |", "#### Notes\n\nSee above.\n\n| Example | Count |")
+        self.assertIn((2, "count"), verify.spec_examples(spec))
+
     def test_pipes_in_names_survive_a_round_trip(self):
         spec = SPEC.format(status="Accepted 👍").replace("| Example | Count |", "| Example | Count a\\|b |")
         self.put(DOC, spec)

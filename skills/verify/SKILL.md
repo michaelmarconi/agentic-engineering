@@ -88,10 +88,12 @@ Document: <the spec's full path>
 Repository: <root, as start printed it>
 Requirements:
 <number>. <name>
+   - <example name>
 ...
 ```
 
-Name only the agreed requirements of that spec. Give the agent nothing else, not the code, a plan,
+Name only the agreed requirements of that spec. Under a requirement only some of whose examples
+were agreed, list those examples, one indented `- ` line each; list none when all were agreed. Give the agent nothing else, not the code, a plan,
 another document or anything from this conversation: it must judge only by what the product does.
 
 When it has reported, start the `agentic:verify-checker` agent in the foreground, with the

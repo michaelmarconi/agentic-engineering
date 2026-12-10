@@ -83,6 +83,12 @@ class Keeps(Relay):
         self.agent(kind, "Document: /r/docs/specs/mail.spec.md\nError: no practice")
         self.assertEqual(self.reports()[0]["requested"], [[1, "Pull new mail"], [3, "Report the count"]])
 
+    def test_example_lines_under_a_requirement_keep_the_list_going(self):
+        kind = ("agentic:verifier", "Document: /r/docs/specs/mail.spec.md\nRepository: /r\nRequirements:\n"
+                                    "1. Pull new mail\n   - No new mail\n3. Report the count\n")
+        self.agent(kind, "Document: /r/docs/specs/mail.spec.md\nError: no practice")
+        self.assertEqual(self.reports()[0]["requested"], [[1, "Pull new mail"], [3, "Report the count"]])
+
     def test_new_verifier_report_drops_the_checkers_report_on_the_same_spec(self):
         self.agent(VERIFIER, "1.1 fail")
         self.agent(CHECKER, "1.1 confirmed")

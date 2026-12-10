@@ -209,7 +209,7 @@ def spec_examples(text):
     found, current, rule, table, in_examples = {}, None, [], None, False
     for line, is_heading in zip(body, headings_allowed(body)):
         heading = re.match(r"^###\s+(\d+)\.\s+(\S.*?)\s*$", line) if is_heading else None
-        if heading or (is_heading and re.match(r"^#{1,6}\s", line)):
+        if heading or (is_heading and re.match(r"^#{1,3}\s", line)):
             current = (int(heading.group(1)), heading.group(2)) if heading else None
             rule, table, in_examples = [], None, False
             continue
@@ -224,7 +224,7 @@ def spec_examples(text):
             table.append(line)
         else:
             table = None
-            if not in_examples:
+            if not in_examples and not (is_heading and line.startswith("#")):
                 rule.append(line)
     out = {}
     for key, (heading, name, rule_lines, table_lines) in found.items():
@@ -270,14 +270,14 @@ def write_record(root, spec, checked, short, date):
     still in the spec at the commit checked kept as they were, in the spec's order. Returns its path,
     or None when there was nothing to write."""
     shown_at = git(root, "show", f"{short}:{spec}")
-    examples = spec_examples(shown_at.stdout if shown_at.returncode == 0 else "")
-    kept = read_record(root, spec)
-    rows = {}
+    if shown_at.returncode != 0:
+        return None
+    examples, kept, rows = spec_examples(shown_at.stdout), read_record(root, spec), {}
     for number, _, name, result in checked:
         key = (number, plain(name)) if name is not None else None
         if key in examples:
             rows[key] = (result, date, short, examples[key][2])
-    if not rows and not kept:
+    if not rows:
         return None
     lines = [RECORD_TOP, "", RECORD_HEAD]
     for key, (heading, name, _) in examples.items():
@@ -302,10 +302,10 @@ def shown(root, path):
     return os.path.relpath(full, root).replace(os.sep, "/") if full.startswith(root + os.sep) else path
 
 
-def after_the_run(root, commit):
-    """Whether `commit` is still checked out, and every file that differs from it now: tracked files
+def after_the_run(root, commit, records=()):
+    """Whether `commit` is still checked out, every file that differs from it now (tracked files
     changed, added or deleted, in the working tree or by commits made during the run, and new files
-    git does not ignore."""
+    git does not ignore), and the records of verdicts this run wrote, which are named apart."""
     now = head(root)
     lines = [f"The commit checked, {commit}, is still checked out." if now == commit else
              f"The commit checked out now is {now}, not {commit}: the verdicts are for {commit}."]
@@ -318,13 +318,17 @@ def after_the_run(root, commit):
         raise Refused(str(error))
     found = [line.replace("\t", " ", 1) for line in changed.stdout.splitlines() if line.strip()]
     found += [entry for entry in entries if entry.startswith("??")]
+    found = [entry for entry in found if entry.split(" ", 1)[-1].strip() not in records]
     if found:
         lines += ["", f"These files differ from {commit}, with git's letter for each change "
                       "(M changed, A added, D deleted, ?? new and not ignored):", ""]
         lines += [f"- `{entry}`" for entry in found]
     else:
         lines += ["", "No tracked file changed and no new file appeared during the run, leaving out "
-                      "files the repository's .gitignore names."]
+                      "files the repository's .gitignore names" + (" and the run's own records." if records else ".")]
+    if records:
+        lines += ["", "The run wrote its record of verdicts, for you to commit:", ""]
+        lines += [f"- `{path}`" for path in records]
     return "\n".join(lines) + "\n"
 
 
@@ -572,7 +576,8 @@ def laid_out(root, commit, scope, kept):
             header.append(f"- **Product:** {verifier['started']}" + (f" ({path})" if len(paths) > 1 else ""))
         requested = (agents.get("verifier") or {}).get("requested") or []
         rows, notes = spec_results(path, verifier, checker, requested, path, links.requirements(path))
-        checked[path] = [row[0] for row in rows]
+        # Only verdicts the checker saw stand, so a run whose checker failed records nothing.
+        checked[path] = [row[0] for row in rows] if checker is not None and checker["error"] is None else []
         unchecked += bool(checker is None or checker["error"] is not None or verifier is None
                           or verifier["error"] is not None)
         numbers.update(row[0][0] for row in rows)
@@ -607,7 +612,7 @@ def laid_out(root, commit, scope, kept):
     top = title + "\n\n" + "\n".join(header) + "\n"
     copied = {"Result": [(None, result)] if result else [],
               "Details": details,
-              "The repository after the run": [(None, after_the_run(root, commit))],
+              "The repository after the run": [],
               "Commands": [(None, "\n\n".join(commands) + "\n")] if commands else []}
     return top, copied, checked
 
@@ -621,12 +626,14 @@ def report(project, scope, commit, data, session, own_text, now):
     try:
         own = run_report.parse("verify", own_text)
         top, copied, checked = laid_out(root, commit, scope, agent_relay.reports(data, session, "verify"))
+        short = git(root, "rev-parse", "--short=7", commit).stdout.strip() or commit[:7]
+        written = [write_record(root, path, rows, short, now.date().isoformat())
+                   for path, rows in sorted(checked.items()) if is_spec(path)]
+        # The records are written first, so this section names them among the files the run changed.
+        copied["The repository after the run"] = [(None, after_the_run(root, commit, [p for p in written if p]))]
         _, lines = run_report.write("verify", scope, root, data, own, copied, date=now.date().isoformat(), top=top)
     except run_report.ReportError as error:
         raise Refused(str(error))
-    short = git(root, "rev-parse", "--short=7", commit).stdout.strip() or commit[:7]
-    written = [write_record(root, path, rows, short, now.date().isoformat()) for path, rows in sorted(checked.items())
-               if is_spec(path)]
     lines[1:1] = [f"Record written: {path} (not committed)" for path in written if path]
     agent_relay.clear(data, session, "verify")
     return lines
