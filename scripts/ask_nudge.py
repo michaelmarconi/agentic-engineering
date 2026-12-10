@@ -31,7 +31,9 @@ NOTE = (
     "words ending with the closing line, then on a decision card if you can post one, as the asking "
     "rule says. The Proposed line is one sentence, never a list.")
 ASKING = ("brief", "spec", "adr", "plan", "spike", "practices", "build")
-COMMAND = re.compile(r"(?:^\s*|<command-name>)/(?:[\w-]+:)?(%s)(?![\w-])" % "|".join(ASKING))
+COMMAND = re.compile(r"\s*(?:<command-message>[^<]*</command-message>\s*)?(?:<command-name>)?"
+                     r"/(?:[\w-]+:)?(%s)(?![\w-])" % "|".join(ASKING))
+NOT_THE_PERSON = ("<", "[Request interrupted")  # wrappers Claude Code writes as user entries
 RECENT_TURNS = 3  # how many of the person's last messages, with the agent's replies, count as recent
 TAIL = 1 << 20  # read at most this much of the end of the transcript
 
@@ -41,16 +43,23 @@ def asking_skill(name):
     return isinstance(name, str) and name.rsplit(":", 1)[-1] in ASKING
 
 
-def person_message(entry):
-    """Whether a transcript's user entry is the person's message, not a tool's result."""
+def person_text(entry):
+    """A transcript's user entry's words when the person wrote them, or None for a tool's result,
+    a skill's loaded text or a wrapper Claude Code writes, such as a command's output."""
+    if entry.get("isMeta"):
+        return None
     message = entry.get("message") if isinstance(entry.get("message"), dict) else {}
     content = message.get("content")
     if isinstance(content, list):
-        return not any(isinstance(b, dict) and b.get("type") == "tool_result" for b in content)
-    return isinstance(content, str)
+        if any(not isinstance(b, dict) or b.get("type") != "text" for b in content):
+            return None
+        content = "\n".join(str(b.get("text", "")) for b in content)
+    if not isinstance(content, str) or content.lstrip().startswith(NOT_THE_PERSON):
+        return None
+    return content
 
 
-def recent_question(transcript):
+def recent_question(transcript, prompt=None):
     """Whether the agent put a numbered question since the person's last RECENT_TURNS messages."""
     try:
         with open(transcript, "rb") as f:
@@ -64,7 +73,11 @@ def recent_question(transcript):
             entry = json.loads(line)
         except ValueError:
             continue
-        if isinstance(entry, dict) and entry.get("type") == "user" and person_message(entry):
+        words = person_text(entry) if isinstance(entry, dict) and entry.get("type") == "user" else None
+        if words is not None:
+            if seen == 0 and prompt is not None and words.strip() == prompt.strip():
+                prompt = None  # the message being sent, if already written down
+                continue
             seen += 1
             if seen > RECENT_TURNS:
                 return False
@@ -94,9 +107,10 @@ def handle(event):
         return output(name) if asking_skill(tool_input.get("skill")) else None
     if name == "UserPromptSubmit":
         prompt = event.get("prompt")
-        if isinstance(prompt, str) and COMMAND.search(prompt):
+        if isinstance(prompt, str) and COMMAND.match(prompt):
             return output(name)
-        return output(name) if recent_question(event.get("transcript_path")) else None
+        return output(name) if recent_question(event.get("transcript_path"),
+                                              prompt if isinstance(prompt, str) else None) else None
     return None
 
 

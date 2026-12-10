@@ -550,7 +550,7 @@ of tapping the card. Take the answer from their message as you would from a pick
 only when it settles nothing. Once a check has run, a plugin hook keeps every message they write,
 in order, for the next check.
 
-Accept and an own answer write the answer in as the person gave it, removing the question from Open
+Accept, or the person's own answer, writes the answer in as the person gave it, removing the question from Open
 questions if it is there; Ignore writes nothing and removes it; Defer leaves it there, or writes it
 there with its proposal. Nothing else is written into Open questions. An ignored fault you cannot
 fix leaves the document as it is: say which rubric check it fails.

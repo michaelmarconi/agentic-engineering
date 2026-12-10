@@ -92,7 +92,8 @@ class PersonMessage(Transcript):
                              ask_nudge.NOTE, words)
 
     def test_another_command_or_plain_message_with_no_questions_passes(self):
-        for words in ("/agentic:audit", "/code-review", "please tidy the README"):
+        for words in ("/agentic:audit", "/code-review", "please tidy the README",
+                      "Here is the log: <command-name>/agentic:plan</command-name> why did it fail?"):
             self.assertIsNone(ask_nudge.handle(self.prompt(words, user("hi"), assistant(text("Done.")))), words)
 
     def test_a_message_after_a_question_brings_the_note(self):
@@ -114,6 +115,22 @@ class PersonMessage(Transcript):
         event = self.prompt("ok", assistant(text(QUESTION)), user("Why 60 seconds?"), *reads,
                             assistant(text("It comes from the client's timeout.")))
         self.assertIsNotNone(ask_nudge.handle(event))
+
+    def test_entries_the_person_did_not_write_do_not_use_up_the_window(self):
+        meta = [dict(user([text("skill body")]), isMeta=True),
+                user("<command-name>/agentic:spec</command-name>"),
+                user("<local-command-stdout>done</local-command-stdout>"),
+                user("[Request interrupted by user]"),
+                user("<system-reminder>x</system-reminder>")]
+        event = self.prompt("ok", assistant(text(QUESTION)), *meta, user("Why 60 seconds?"),
+                            assistant(text("It comes from the client's timeout.")))
+        self.assertIsNotNone(ask_nudge.handle(event))
+
+    def test_the_message_being_sent_does_not_use_up_the_window(self):
+        entries = [assistant(text(QUESTION))]
+        for n in range(ask_nudge.RECENT_TURNS - 1):
+            entries += [user(f"step {n}"), assistant(text(f"Did step {n}."))]
+        self.assertIsNotNone(ask_nudge.handle(self.prompt("next", *entries, user("next"))))
 
     def test_a_question_posted_by_a_tool_counts(self):
         # In a project thread the agent speaks through a tool such as post_message.

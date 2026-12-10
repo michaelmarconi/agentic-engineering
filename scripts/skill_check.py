@@ -103,7 +103,7 @@ ANSWER_RULES = (
     'named exactly "Accept", "Ignore" and "Defer", your proposal recommended; a plugin hook '
     "reminds you. If the person has said not "
     "to ask now, or stops, defer the questions left.",
-    "Accept and an own answer write the answer in as the person gave it, removing the "
+    "Accept, or the person's own answer, writes the answer in as the person gave it, removing the "
     "question from Open questions if it is there; Ignore writes nothing and removes it; Defer"
     " leaves it there, or writes it there with its proposal. Nothing else is written into "
     "Open questions. An ignored fault you cannot fix leaves the document as it is: say which "
