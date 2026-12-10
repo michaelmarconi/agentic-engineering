@@ -69,7 +69,8 @@ None.
 
 **Agent files.** `agents/verifier.md` and `agents/verify-checker.md` drop `tools:` and set
 `disallowedTools: Write, Edit, NotebookEdit, Agent`. With no `tools:`, a subagent inherits the
-session's built-in and MCP tools; `disallowedTools` removes those named.
+session's built-in and MCP tools; `disallowedTools` removes those named. `WebFetch` and
+`WebSearch` stay, since a product may be a web service that the agents reach by fetching its pages.
 
 **Instructions.** Each agent reaches the product only the ways the running practice names, whatever
 tool that takes, and quotes each tool's reply as evidence, as it quotes command output.
