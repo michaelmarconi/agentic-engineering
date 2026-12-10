@@ -18,12 +18,13 @@ the session can show one?
 Chosen: the rule for how a skill asks picks by the tool the session has, not by the program it runs
 in, and plugin hooks repeat that rule whenever a question is likely to be asked:
 
-- With the question tool[^tool], the question is asked on it, with no closing line of answers.
-- With no question tool but a decision card[^decision], it is asked in words, then on the card.
+- With the question tool[^tool], it is asked on it, with no closing line; own answers go in the
+  tool's typed box, not a "My own answer" button.
+- With a decision card[^decision] instead, it is asked in words, then on the card.
 - With neither, it ends with the line "Accept, give your own answer, ignore or defer?".
 - The answer the skill proposes is one sentence, never a list.
-- The reminder comes when an asking skill starts, after each helper agent, and with each of the
-  person's messages once questions have begun.
+- Reminders come when an asking skill starts, after each helper agent, and with the person's
+  messages once questions have begun.
 
 Hooks cannot see a session's tools, so only a reminder suits every program.
 
@@ -38,7 +39,7 @@ instead.
 
 | Option | Outcome | Why |
 | --- | --- | --- |
-| A rule keyed on the tool, plus reminders before asking | Chosen | Works the same in every program and harms none |
+| A rule keyed on the tool, plus reminders before asking | Chosen | Works alike in every program and harms none |
 | The rule alone, with no hook | Rejected | It was not always followed, as after side conversations |
 | A hook sending the agent back after asking in plain text | Rejected | With no question tool, the agent ended with an empty reply |
 | That hook, skipped where session settings hint at no question tool | Rejected | The hints are undocumented and unclear across programs |
@@ -47,14 +48,15 @@ instead.
 ## Consequences
 
 - Good: one rule gives a card in every program that can show one.
-- Bad: a reminder makes the tool likely, not certain; a question can still come as plain text.
+- Bad: a reminder makes the tool likely, not certain; plain-text questions can still happen.
 - Bad: each reminder adds a few dozen words, even where no question follows.
 
 ## Out of scope
 
+- The rest of [ADR 0049](0049-review-once-check-changes.md) and
+  [ADR 0060](0060-open-findings-check-changed.md), whose "My own answer" option this replaces.
 - How answers are saved for the correction checker, as [ADR 0050](0050-checker-hook-answers.md) and
   [ADR 0064](0064-keep-chat-messages-after-check.md) decided.
-- The rest of a question's layout; no hook checks it.
 - Runs with nobody to answer, where the closing line stays the only way to ask.
 
 ## How we'll check
@@ -88,7 +90,10 @@ the plugin's shared rules on asking and on ending a review say, in this order:
 The "Proposed:" line is one sentence, never a list. The shared rules gain one filled-in example of
 an asked question.
 
-**Why no "My own answer" option.** Picking such an option saves only those words; what the person
+**Why no "My own answer" option.** On 2026-12-10 the tool's own typed option opened a text box in the
+command line ("Type something else"), the desktop app and a thread on the person's computer
+("Other"), and returned the typed words as the answer, word for word. Picking a "My own answer"
+option instead saves only those words; what the person
 then types is kept only after a check ([ADR 0064](0064-keep-chat-messages-after-check.md)), and a
 review with nothing to correct runs none. The tool's own typed box returns the typed text as the
 answer, which `review_relay.py` saves at once.
