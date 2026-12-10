@@ -133,8 +133,9 @@ class Start(Repo):
         spec = json.loads(out)["specs"][0]
         self.assertEqual(spec["path"], "docs/specs/mail-pull.spec.md")
         self.assertTrue(spec["accepted"])
-        self.assertEqual(spec["requirements"], [{"number": 1, "name": "Pull new mail", "examples": 2},
-                                                {"number": 2, "name": "Report the count", "examples": 1}])
+        self.assertEqual([{k: r[k] for k in ("number", "name", "examples")} for r in spec["requirements"]],
+                         [{"number": 1, "name": "Pull new mail", "examples": 2},
+                          {"number": 2, "name": "Report the count", "examples": 1}])
 
     def test_spec_not_accepted_is_listed_with_its_status(self):
         _, out, _ = self.start("docs/specs/send.spec.md")
@@ -262,7 +263,9 @@ Commands:
 LINE = {"1. Pull new mail": 15, "New mail": 19, "No new mail": 25, "2. Report the count": 35, "Count": 39}
 
 
-class Report(Repo):
+class Reports(Repo):
+    """Helpers for the tests that keep agents' reports and write a run's report."""
+
     def keep(self, agent, document, text, requested=None):
         path = agent_relay.record_path(self.data, "s1", "verify")
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -298,6 +301,16 @@ class Report(Repo):
         short = self.git("rev-parse", "--short=7", "HEAD")
         return f"https://github.com/acme/mail/blob/{short}/{DOC}"
 
+
+    def record(self):
+        with open(os.path.join(self.repo, "docs/verification/mail-pull.verified.md"), encoding="utf-8") as f:
+            return f.read()
+
+    def rows(self):
+        return [line for line in self.record().splitlines() if line.startswith("| ") and not line.startswith("| Requirement")]
+
+
+class Report(Reports):
     def test_spec_lines_the_tests_rely_on(self):
         lines = SPEC.format(status="Accepted 👍").splitlines()
         self.assertEqual(lines[LINE["1. Pull new mail"] - 1], "### 1. Pull new mail")
@@ -538,6 +551,166 @@ class Report(Repo):
     def test_report_clears_kept_reports(self):
         self.run_both()
         self.assertEqual(agent_relay.reports(self.data, "s1", "verify"), [])
+
+
+RECORD = "docs/verification/mail-pull.verified.md"
+
+
+class Record(Reports):
+    """The lasting record of verdicts, one file per spec (ADR 0068)."""
+
+    def test_report_writes_one_row_per_example_checked(self):
+        self.run_both()
+        short = self.git("rev-parse", "--short=7", "HEAD")
+        text = self.record()
+        self.assertTrue(text.startswith("A history of verify runs, not the product's current state."))
+        self.assertIn("| Requirement | Example | Last checked | Verdict | Commit | Fingerprint |", text)
+        rows = self.rows()
+        self.assertEqual(len(rows), 3)
+        self.assertTrue(rows[0].startswith(f"| 1. Pull new mail | New mail | 2026-11-16 | pass | {short} | "))
+        self.assertTrue(rows[1].startswith(f"| 1. Pull new mail | No new mail | 2026-11-16 | not checked | {short} | "))
+        self.assertTrue(rows[2].startswith(f"| 2. Report the count | Count | 2026-11-16 | disputed | {short} | "))
+        self.assertRegex(rows[0], r"\| [0-9a-f]{8} \|$")
+
+    def test_record_holds_no_evidence(self):
+        self.run_both()
+        text = self.record()
+        for evidence in ("2 stored", "Did", "Saw", "reset script", "bin/mail"):
+            self.assertNotIn(evidence, text)
+
+    def test_report_names_the_record_to_commit(self):
+        self.start(DOC)
+        self.both()
+        code, out, err = self.report("## What needs doing\n\n1. Add a reset script.\n")
+        self.assertEqual(code, 0, err)
+        self.assertIn(f"Record written: {RECORD} (not committed)", out.splitlines()[1])
+
+    def test_spec_in_a_sub_folder_gets_a_record_in_the_same_sub_folder(self):
+        self.assertEqual(verify.record_path("docs/specs/mail/pull.spec.md"), "docs/verification/mail/pull.verified.md")
+
+    def test_examples_not_checked_this_run_keep_their_rows(self):
+        self.run_both()
+        before = self.rows()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "record")
+        only_count = VERIFIER.split("2. Report the count")[0].split("\n1. Pull")[0] + "\n2. Report the count" + \
+            VERIFIER.split("2. Report the count")[1].replace("Count: fail", "Count: pass")
+        checker = CHECKER.split("\n1. Pull")[0] + "\n2. Report the count" + \
+            CHECKER.split("2. Report the count")[1].replace("rejected", "confirmed")
+        self.start(DOC)
+        self.both(verifier=only_count, checker=checker)
+        code, _, err = self.report("## What needs doing\n\nNothing.\n", commit=self.git("rev-parse", "HEAD"))
+        self.assertEqual(code, 0, err)
+        after = self.rows()
+        self.assertEqual(after[:2], before[:2])
+        self.assertIn("| pass |", after[2])
+
+    def test_verifier_error_writes_no_rows(self):
+        self.run_both(verifier="Document: {doc}\nError: the product did not start\n", checker=None)
+        self.assertFalse(os.path.exists(os.path.join(self.repo, RECORD)))
+
+    def test_rows_of_examples_gone_from_the_spec_are_dropped(self):
+        self.run_both()
+        self.put(DOC, SPEC.format(status="Accepted 👍").replace("| Example | No new mail |", "| Example | Empty box |"))
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "spec and record")
+        self.start(DOC)
+        self.both(verifier=VERIFIER.replace("No new mail", "Empty box"), checker=CHECKER.replace("No new mail", "Empty box"))
+        code, _, err = self.report("## What needs doing\n\nNothing.\n", commit=self.git("rev-parse", "HEAD"))
+        self.assertEqual(code, 0, err)
+        names = [row.split(" | ")[1] for row in self.rows()]
+        self.assertEqual(names, ["New mail", "Empty box", "Count"])
+
+    def test_spec_unreadable_at_the_commit_leaves_the_record_alone(self):
+        self.run_both()
+        before = self.record()
+        self.start(DOC)
+        self.both()
+        self.git("mv", DOC, "docs/specs/renamed.spec.md")
+        self.git("commit", "-q", "-m", "rename", "--", DOC, "docs/specs/renamed.spec.md")
+        self.report("## What needs doing\n\nNothing.\n", commit=self.git("rev-parse", "HEAD"))
+        self.assertEqual(self.record(), before)
+
+    def test_no_checker_report_records_nothing(self):
+        self.run_both()
+        before = self.record()
+        self.start(DOC)
+        self.both(verifier=VERIFIER.replace("Count: fail", "Count: pass"), checker=None)
+        self.report("## What needs doing\n\nNothing.\n")
+        self.assertEqual(self.record(), before)
+
+    def test_repository_section_names_the_record(self):
+        text = self.run_both()
+        self.assertIn(RECORD, self.section(text, "The repository after the run"))
+
+    def test_examples_after_a_sub_heading_inside_a_requirement_are_recorded(self):
+        spec = SPEC.format(status="Accepted 👍").replace("| Example | Count |", "#### Notes\n\nSee above.\n\n| Example | Count |")
+        self.assertIn((2, "count"), verify.spec_examples(spec))
+
+    def test_pipes_in_names_survive_a_round_trip(self):
+        spec = SPEC.format(status="Accepted 👍").replace("| Example | Count |", "| Example | Count a\\|b |")
+        self.put(DOC, spec)
+        self.commit()
+        self.run_both(verifier=VERIFIER.replace("- Count:", "- Count a|b:"), checker=CHECKER.replace("- Count:", "- Count a|b:"))
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "record")
+        _, out, _ = self.start(DOC)
+        count = json.loads(out)["specs"][0]["requirements"][1]["results"][0]
+        self.assertEqual((count["example"], count["label"]), ("Count a|b", "disputed"))
+
+
+class StartReadsRecord(Reports):
+    def started(self):
+        code, out, err = self.start(DOC)
+        self.assertEqual(code, 0, err)
+        return {(r["number"], x["example"]): x for r in json.loads(out)["specs"][0]["requirements"] for x in r["results"]}
+
+    def recorded(self):
+        self.run_both()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "record")
+
+    def test_no_record_means_every_example_never_checked(self):
+        results = self.started()
+        self.assertEqual(sorted(results), [(1, "New mail"), (1, "No new mail"), (2, "Count")])
+        self.assertEqual({x["label"] for x in results.values()}, {"never checked"})
+
+    def test_each_example_labelled_from_the_record_with_date_and_commit(self):
+        self.recorded()
+        results = self.started()
+        short = self.git("rev-parse", "--short=7", "HEAD~1")
+        self.assertEqual(results[(1, "New mail")], {"example": "New mail", "label": "pass",
+                                                    "last_checked": "2026-11-16", "commit": short})
+        self.assertEqual(results[(1, "No new mail")]["label"], "not checked")
+        self.assertEqual(results[(2, "Count")]["label"], "disputed")
+
+    def test_changed_requirement_text_labels_its_examples_spec_changed_since(self):
+        self.recorded()
+        self.put(DOC, SPEC.format(status="Accepted 👍").replace("SHALL fetch each new message", "SHALL fetch every new message"))
+        self.commit()
+        results = self.started()
+        self.assertEqual(results[(1, "New mail")]["label"], "spec changed since")
+        self.assertEqual(results[(2, "Count")]["label"], "disputed")
+
+    def test_changed_example_leaves_its_neighbours_counting(self):
+        self.recorded()
+        self.put(DOC, SPEC.format(status="Accepted 👍").replace("| Then | both are stored |", "| Then | both are kept |"))
+        self.commit()
+        results = self.started()
+        self.assertEqual(results[(1, "New mail")]["label"], "spec changed since")
+        self.assertEqual(results[(1, "No new mail")]["label"], "not checked")
+
+    def test_reflowed_whitespace_is_not_a_change(self):
+        self.recorded()
+        self.put(DOC, SPEC.format(status="Accepted 👍").replace("When the owner runs a pull, the system", "When the owner runs a pull,\nthe  system"))
+        self.commit()
+        self.assertEqual(self.started()[(1, "New mail")]["label"], "pass")
+
+    def test_uncommitted_record_still_refused(self):
+        self.run_both()
+        code, _, err = self.start(DOC)
+        self.assertEqual(code, 1)
+        self.assertIn(RECORD, err)
 
 
 class Links(unittest.TestCase):

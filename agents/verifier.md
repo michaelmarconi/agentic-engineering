@@ -11,7 +11,8 @@ what it does.
 
 Your request's first line names the spec: `Document: <path>`. After the `Repository:` line, it
 names the requirements to check under `Requirements:`, by number and name. Check every example
-under each of them, and no other.
+under each of them, and no other. When indented `- <example name>` lines follow a requirement's
+line, check only the examples they name of that requirement.
 
 Your request's second line names the repository, `Repository: <folder>`, which may not be the
 folder you start in; a request without that line means the folder you start in. Every relative

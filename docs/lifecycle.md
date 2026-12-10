@@ -75,6 +75,10 @@ How long each lasts decides what may refer to it:
   repository: each is given in the reply or written to the session's scratchpad (in a session
   without one, the system's temporary folder), and lasts only as long as that folder.
 
+`/verify` also keeps a record of its verdicts in the repository, one file per spec under
+`docs/verification/`: a dated history of its runs, which it reads to propose what is left to
+check, and which nothing refers to.
+
 Each kind's file, rules and statuses are under [Documents](#documents).
 
 ### You decide
@@ -93,8 +97,8 @@ The skills draft, check and propose; you decide. Three kinds of decision are alw
   a branch of its own and pushes it, and what happens to that branch is yours to decide. It never
   starts the product, so it can run on any machine; `/verify` does that where the product runs.
   `/release` publishes and `/deploy` deploys only when you say so, and `/deploy` and `/feedback`
-  write nothing to your repository. Checks change nothing: `/verify` and `/audit` report what they
-  find, and you choose what follows.
+  write nothing to your repository. Checks change nothing but `/verify`'s record of verdicts, which
+  you commit: `/verify` and `/audit` report what they find, and you choose what follows.
 
 ### How a document is reviewed
 

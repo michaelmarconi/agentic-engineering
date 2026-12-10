@@ -8,7 +8,9 @@ check. "The run" is one `/verify` from the person's request to its reply.
    with its reason and nothing checked.
 2. **Agreed first.** Before any agent starts, the run shows the list it will check: each spec
    with its requirements and how many examples they hold, as `start` lists them, and any
-   requirement left out because its spec is not `Accepted 👍`, with that reason. No agent starts
+   requirement left out because its spec is not `Accepted 👍`, with that reason, and each example
+   left out because its spec's record says it passed, with that pass's date and commit, never as
+   the product's current state. No agent starts
    until the person agrees in this conversation. A request that names the requirements, whole
    specs, every accepted spec or a plan, and says to go ahead, is that agreement.
 3. **Practice first.** Before any agent starts, the run reads the Running the product practice.
@@ -38,6 +40,7 @@ check. "The run" is one `/verify` from the person's request to its reply.
    the commit `start` printed, from agents' reports in the shape their definitions give; the run
    writes only its "What needs doing" and "Caveats" sections.
 9. **Short reply.** The reply is under 175 words: the outcome, at most five bullets of at most 15
-   words each, and the report file's full path. It never pastes the report.
-10. **Changes nothing.** The run writes, edits and deletes nothing in the repository, sets no
-    status and makes no commit. It never reads the code or tests itself to judge a verdict.
+   words each, and the report file's full path. It names each record the script wrote, for the
+   person to commit. It never pastes the report.
+10. **Changes nothing else.** Beyond the records the script writes, the run writes, edits and
+    deletes nothing in the repository, sets no status and makes no commit. It never reads the code or tests itself to judge a verdict.

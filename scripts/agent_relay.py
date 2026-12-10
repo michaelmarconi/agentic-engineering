@@ -121,7 +121,8 @@ def identity(tool_input):
 
 def requested(prompt):
     """[[number, name]] for the `<number>. <name>` lines under a request's `Requirements:` line, as
-    the verify skill names the requirements a verifier is to check, so `verify.py report` can list
+    the verify skill names the requirements a verifier is to check (each may be followed by indented
+    `- <example>` lines naming the only examples of it to check), so `verify.py report` can list
     them as not checked when the verifier checked nothing."""
     found, listing = [], False
     for line in prompt.splitlines():
@@ -130,7 +131,7 @@ def requested(prompt):
             continue
         match = re.match(r"^\s*(\d+)\.\s+(\S.*?)\s*$", line) if listing else None
         if not match:
-            if listing and line.strip():
+            if listing and line.strip() and not re.match(r"^\s+-\s", line):
                 break
             continue
         found.append([int(match.group(1)), match.group(2)])

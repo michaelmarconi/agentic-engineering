@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Start and end a /verify run: check the repository is committed, note the commit, list the specs'
-requirements, and write the report file.
+requirements with what each spec's record says of their examples, and write the report file and the
+records.
 
 /verify runs `start` before it agrees with the person what to check, and `report` once every agent
-has reported. Neither changes anything in the repository.
+has reported. `report` writes each checked spec's record in the repository and commits nothing
+(ADR 0068); nothing else changes the repository.
 
 start [<spec path> ...] [--scratchpad <folder>] --session <id> [--project <folder>]
     Refuses while anything is uncommitted, with the same check /build makes (scripts/uncommitted.py),
@@ -17,7 +19,12 @@ start [<spec path> ...] [--scratchpad <folder>] --session <id> [--project <folde
     path that is missing or is not a *.spec.md under docs/specs/, and a plan, saying to give
     the specs it names instead. Prints JSON: root (the
     repository's full path), commit, and specs [{path, status, accepted, old_layout, requirements
-    [{number, name, examples}]}].
+    [{number, name, examples, results [{example, label, last_checked, commit}]}]}]. Each result is
+    one example of the spec as it stands, labelled from the spec's record (see report): its last
+    verdict (pass, fail, disputed or not checked) with that run's date and short commit; "spec
+    changed since" with them, when the example's fingerprint no longer matches; or "never checked",
+    with neither, when the record has no row for it. A record is a change like any other, so `start`
+    refuses until it is committed.
 
 report --scope <what was checked> --commit <commit> [--scratchpad <folder>] --session <id> [--project <folder>]
     Writes the run's report file (ADRs 0051, 0034, 0058 and 0059) with scripts/run_report.py, in the
@@ -38,12 +45,23 @@ report --scope <what was checked> --commit <commit> [--scratchpad <folder>] --se
     Prints the file's path first, then each heading and each section it filled with its length,
     and the file as written. It refuses a commit the repository does not have, and an agent report
     it cannot read, naming the agent and the line, or whose examples differ from the other agent's.
+    Then writes each checked spec's record, docs/verification/<the spec's path under docs/specs/,
+    ending .verified.md>: a line saying it is a history, not the product's current state, and one
+    table, Requirement | Example | Last checked | Verdict | Commit | Fingerprint, a row per example
+    in the spec's order. A row is replaced for each example the run gave a result, kept as it was
+    for every other example still in the spec at the commit checked, and dropped for an example no
+    longer there; a requirement the verifier reached no example of gets no row. The fingerprint is
+    the first 8 hexadecimal characters of the SHA-256 of the requirement's rule (its text before its
+    first example table) and the example's table, whitespace collapsed, from the spec at the commit
+    checked. Verdicts only: no agent's words reach the record. The second line printed names each
+    record written, "(not committed)".
 
 Exit codes: 0 done; 1 refused or failed, with the reason on stderr and nothing on stdout.
 """
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -139,8 +157,11 @@ def describe(root, path):
     except (OSError, UnicodeDecodeError) as error:
         raise Refused(f"can't read {path} ({getattr(error, 'strerror', None) or error})")
     status = lifecycle_status(text, SPEC_STATUSES)
+    listed, recorded = requirements(text), results(root, path, text)
+    for requirement in listed:
+        requirement["results"] = recorded.get(requirement["number"], [])
     return {"path": path, "status": status, "accepted": status == ACCEPTED, "old_layout": old_layout(text),
-            "requirements": requirements(text)}
+            "requirements": listed}
 
 
 def start(project, specs, data, session):
@@ -159,15 +180,132 @@ def start(project, specs, data, session):
     return {"root": root, "commit": commit, "specs": listed}
 
 
+# The lasting record of verdicts, one file per spec (ADR 0068).
+RECORD_TOP = ("A history of verify runs, not the product's current state. "
+              "Written by /agentic:verify; do not edit by hand.")
+RECORD_HEAD = ("| Requirement | Example | Last checked | Verdict | Commit | Fingerprint |\n"
+               "|---|---|---|---|---|---|")
+RECORD_ROW = re.compile(r"^\|\s*(\d+)\.\s")
+
+
+def record_path(spec):
+    """docs/verification/<same sub-path>/<subject>.verified.md for docs/specs/<sub-path>/<subject>.spec.md."""
+    parts = spec.split("/")
+    return "/".join(["docs", "verification"] + parts[2:-1] + [parts[-1][:-len(".spec.md")] + ".verified.md"])
+
+
+def cells(line):
+    """A Markdown table row's cells, split on pipes no backslash escapes, each unescaped and trimmed."""
+    found = re.split(r"(?<!\\)\|", line.strip())
+    return [c.replace("\\|", "|").strip() for c in found[1:-1]]
+
+
+def spec_examples(text):
+    """{(number, plain example name): (requirement heading, example name, fingerprint)}, in the spec's
+    order. A fingerprint is the first 8 hexadecimal characters of the SHA-256 of the requirement's
+    rule, its text before the first example table, then the example's table, every run of
+    whitespace made one space."""
+    body = section(text, "Requirements") or []
+    found, current, rule, table, in_examples = {}, None, [], None, False
+    for line, is_heading in zip(body, headings_allowed(body)):
+        heading = re.match(r"^###\s+(\d+)\.\s+(\S.*?)\s*$", line) if is_heading else None
+        if heading or (is_heading and re.match(r"^#{1,3}\s", line)):
+            current = (int(heading.group(1)), heading.group(2)) if heading else None
+            rule, table, in_examples = [], None, False
+            continue
+        if current is None:
+            continue
+        if is_heading and EXAMPLE_TABLE.match(line):
+            row = cells(line)
+            name = row[1] if len(row) > 1 else ""
+            table, in_examples = [line], True
+            found[(current[0], plain(name))] = (f"{current[0]}. {current[1]}", name, rule, table)
+        elif table is not None and line.lstrip().startswith("|"):
+            table.append(line)
+        else:
+            table = None
+            if not in_examples and not (is_heading and line.startswith("#")):
+                rule.append(line)
+    out = {}
+    for key, (heading, name, rule_lines, table_lines) in found.items():
+        joined = " ".join(" ".join(rule_lines + table_lines).split())
+        out[key] = (heading, name, hashlib.sha256(joined.encode("utf-8")).hexdigest()[:8])
+    return out
+
+
+def read_record(root, spec):
+    """{(number, plain example name): {example, label, last_checked, commit, fingerprint}} from the spec's record."""
+    try:
+        with open(os.path.join(root, record_path(spec)), encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except (OSError, UnicodeDecodeError):
+        return {}
+    rows = {}
+    for line in lines:
+        row = cells(line) if RECORD_ROW.match(line) else []
+        if len(row) == 6:
+            number = int(row[0].split(".", 1)[0])
+            rows[(number, plain(row[1]))] = {"example": row[1], "label": row[3], "last_checked": row[2],
+                                             "commit": row[4], "fingerprint": row[5]}
+    return rows
+
+
+def results(root, spec, text):
+    """{number: [{example, label, last_checked, commit}]}: each example of the spec as it stands,
+    labelled from its record: its last verdict, never checked, or spec changed since."""
+    kept, out = read_record(root, spec), {}
+    for key, (_, name, fingerprint) in spec_examples(text).items():
+        row = kept.get(key)
+        if row is None:
+            entry = {"example": name, "label": "never checked"}
+        else:
+            entry = {"example": name, "label": row["label"] if row["fingerprint"] == fingerprint else "spec changed since",
+                     "last_checked": row["last_checked"], "commit": row["commit"]}
+        out.setdefault(key[0], []).append(entry)
+    return out
+
+
+def write_record(root, spec, checked, short, date):
+    """Write the spec's record: a row for each example checked, the earlier rows of every other example
+    still in the spec at the commit checked kept as they were, in the spec's order. Returns its path,
+    or None when there was nothing to write."""
+    shown_at = git(root, "show", f"{short}:{spec}")
+    if shown_at.returncode != 0:
+        return None
+    examples, kept, rows = spec_examples(shown_at.stdout), read_record(root, spec), {}
+    for number, _, name, result in checked:
+        key = (number, plain(name)) if name is not None else None
+        if key in examples:
+            rows[key] = (result, date, short, examples[key][2])
+    if not rows:
+        return None
+    lines = [RECORD_TOP, "", RECORD_HEAD]
+    for key, (heading, name, _) in examples.items():
+        if key in rows:
+            verdict, when, commit, fingerprint = rows[key]
+        elif key in kept:
+            old = kept[key]
+            verdict, when, commit, fingerprint = old["label"], old["last_checked"], old["commit"], old["fingerprint"]
+        else:
+            continue
+        lines.append(f"| {cell(heading)} | {cell(name)} | {when} | {verdict} | {commit} | {fingerprint} |")
+    path = record_path(spec)
+    full = os.path.join(root, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    return path
+
+
 def shown(root, path):
     full = os.path.realpath(path if os.path.isabs(path) else os.path.join(root, path))
     return os.path.relpath(full, root).replace(os.sep, "/") if full.startswith(root + os.sep) else path
 
 
-def after_the_run(root, commit):
-    """Whether `commit` is still checked out, and every file that differs from it now: tracked files
+def after_the_run(root, commit, records=()):
+    """Whether `commit` is still checked out, every file that differs from it now (tracked files
     changed, added or deleted, in the working tree or by commits made during the run, and new files
-    git does not ignore."""
+    git does not ignore), and the records of verdicts this run wrote, which are named apart."""
     now = head(root)
     lines = [f"The commit checked, {commit}, is still checked out." if now == commit else
              f"The commit checked out now is {now}, not {commit}: the verdicts are for {commit}."]
@@ -180,13 +318,17 @@ def after_the_run(root, commit):
         raise Refused(str(error))
     found = [line.replace("\t", " ", 1) for line in changed.stdout.splitlines() if line.strip()]
     found += [entry for entry in entries if entry.startswith("??")]
+    found = [entry for entry in found if entry.split(" ", 1)[-1].strip() not in records]
     if found:
         lines += ["", f"These files differ from {commit}, with git's letter for each change "
                       "(M changed, A added, D deleted, ?? new and not ignored):", ""]
         lines += [f"- `{entry}`" for entry in found]
     else:
         lines += ["", "No tracked file changed and no new file appeared during the run, leaving out "
-                      "files the repository's .gitignore names."]
+                      "files the repository's .gitignore names" + (" and the run's own records." if records else ".")]
+    if records:
+        lines += ["", "The run wrote its record of verdicts, for you to commit:", ""]
+        lines += [f"- `{path}`" for path in records]
     return "\n".join(lines) + "\n"
 
 
@@ -425,6 +567,7 @@ def laid_out(root, commit, scope, kept):
     if not links.repository:
         header.append(f"- **Links:** {NO_LINKS}")
     tables, details, commands, every, rejected, unchecked, numbers = [], [], [], [], 0, 0, set()
+    checked = {}
     for path in paths:
         agents = by_spec[path]
         read = {agent: read_agent(agent, r["text"], path) for agent, r in agents.items()}
@@ -433,6 +576,8 @@ def laid_out(root, commit, scope, kept):
             header.append(f"- **Product:** {verifier['started']}" + (f" ({path})" if len(paths) > 1 else ""))
         requested = (agents.get("verifier") or {}).get("requested") or []
         rows, notes = spec_results(path, verifier, checker, requested, path, links.requirements(path))
+        # Only verdicts the checker saw stand, so a run whose checker failed records nothing.
+        checked[path] = [row[0] for row in rows] if checker is not None and checker["error"] is None else []
         unchecked += bool(checker is None or checker["error"] is not None or verifier is None
                           or verifier["error"] is not None)
         numbers.update(row[0][0] for row in rows)
@@ -467,9 +612,9 @@ def laid_out(root, commit, scope, kept):
     top = title + "\n\n" + "\n".join(header) + "\n"
     copied = {"Result": [(None, result)] if result else [],
               "Details": details,
-              "The repository after the run": [(None, after_the_run(root, commit))],
+              "The repository after the run": [],
               "Commands": [(None, "\n\n".join(commands) + "\n")] if commands else []}
-    return top, copied
+    return top, copied, checked
 
 
 def report(project, scope, commit, data, session, own_text, now):
@@ -480,10 +625,16 @@ def report(project, scope, commit, data, session, own_text, now):
     commit = found.stdout.strip()
     try:
         own = run_report.parse("verify", own_text)
-        top, copied = laid_out(root, commit, scope, agent_relay.reports(data, session, "verify"))
+        top, copied, checked = laid_out(root, commit, scope, agent_relay.reports(data, session, "verify"))
+        short = git(root, "rev-parse", "--short=7", commit).stdout.strip() or commit[:7]
+        written = [write_record(root, path, rows, short, now.date().isoformat())
+                   for path, rows in sorted(checked.items()) if is_spec(path)]
+        # The records are written first, so this section names them among the files the run changed.
+        copied["The repository after the run"] = [(None, after_the_run(root, commit, [p for p in written if p]))]
         _, lines = run_report.write("verify", scope, root, data, own, copied, date=now.date().isoformat(), top=top)
     except run_report.ReportError as error:
         raise Refused(str(error))
+    lines[1:1] = [f"Record written: {path} (not committed)" for path in written if path]
     agent_relay.clear(data, session, "verify")
     return lines
 

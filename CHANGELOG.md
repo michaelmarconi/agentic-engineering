@@ -6,6 +6,16 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.19.0] - 2026-12-10
+
+### Added
+
+- `/verify` keeps a dated record of its verdicts, one file per spec under `docs/verification/`,
+  for you to commit. It holds each example's last verdict, the date and the commit checked, never
+  the evidence. The next run leaves out of its proposal the examples that passed, saying when, and
+  offers again any whose requirement text has changed since. The record is a history of runs, not
+  the product's current state ([#163](https://github.com/michaelmarconi/agentic-engineering/issues/163)).
+
 ## [1.18.0] - 2026-12-10
 
 ### Changed
