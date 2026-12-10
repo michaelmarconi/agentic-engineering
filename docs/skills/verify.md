@@ -17,7 +17,7 @@ flowchart TD
     Practices -.->|you agree the recipe,<br/>commit it, run again| Start
     Practice -->|yes| Verifier[Verifier, one per spec:<br/>start the product, try each example,<br/>verdict and evidence]
     Verifier --> Checker[Verify-checker, one per spec:<br/>try to disprove each verdict]
-    Checker --> Report[Report file and short reply]
+    Checker --> Report[Report file, record of verdicts<br/>and short reply]
     Report -.->|you| Merge[Merge]
     Report -.->|you, the code is wrong| Plan[Correct it: /plan and /build]
     Report -.->|you, the spec is wrong| Spec[Change it: /spec]
@@ -148,8 +148,8 @@ sequenceDiagram
   [`/build`](build.md)'s reviewer and [`/audit`](audit.md) check ADRs against the code, and
   `/audit` lists any ADR check that needs something run.
 - **Touch what the practice forbids.** An example that could only be tried that way is not checked.
-- **Change your repository.** It writes no file, sets no status and makes no commit. If starting
-  the product changes a tracked file, such as a lock file, the report says so.
+- **Change your repository**, beyond its record of verdicts. It sets no status and makes no
+  commit. If starting the product changes a tracked file, such as a lock file, the report says so.
 - **Run inside a build.** `/build` never starts the product, so it can run unattended on any
   machine. `/verify` runs separately, where the product can run.
 
@@ -180,6 +180,23 @@ path. The plugin's script lays the file out from the agents' reports, copying th
 unchanged. It is kept in the session's scratchpad, a temporary folder Claude Code gives each session, outside
 your repository, at `agentic/reports/<repository>/<date>-verify-<what was checked>.md`, until
 Claude Code clears it.
+
+## The record of verdicts
+
+A check can be slow and costly, so `/verify` keeps a record of what it found, to save repeating a
+check. For each spec it checks, the plugin's script writes `docs/verification/<spec>.verified.md`,
+with a row for each example: its last verdict, the date, the commit checked and a short fingerprint
+of the requirement's text and that example. It holds verdicts only, never what the agents did or
+saw, so nothing private from the product reaches your repository. `/verify` commits nothing: commit
+the record with your branch. Until you do, the next run refuses to start, as for any other change.
+
+The record is a history of runs, not the product's current state: a pass says only that the
+product passed on that date at that commit. When you next run `/verify`, it leaves out of its
+proposal the examples that passed, showing when, and offers the rest: those never checked, failed,
+disputed or not checked, and those whose requirement or example has changed since, which it labels
+"spec changed since". Whether the code has changed since a pass is yours to judge; add a passed
+example back to the list whenever you want it checked again. Deleting the record loses nothing a
+full run cannot rebuild.
 
 You then decide what to do: merge, correct the code through a new plan, or change the spec.
 

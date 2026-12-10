@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Check the running product against its accepted specs from the outside. Agree with the person which requirements to check, then one fresh agent per spec starts the product as the Running the product practice says, tries each example the way a person would and gives it pass, fail or not checked with evidence, never reading the code, and a second agent tries to disprove each verdict. Ends with a report file and a short reply, and changes nothing in the repository. Use after a build and before merging, or whenever someone wants to know whether the product actually does what its specs say, to try it out, demo it against the spec or sanity check a feature end to end, even if they don't say "verify". Not for checking the code against the specs or ADRs without running it (an audit), for running the test suite, or for writing lasting tests.
+description: Check the running product against its accepted specs from the outside. Agree with the person which requirements to check, then one fresh agent per spec starts the product as the Running the product practice says, tries each example the way a person would and gives it pass, fail or not checked with evidence, never reading the code, and a second agent tries to disprove each verdict. Ends with a report file, a dated record of the verdicts in docs/verification/ for the person to commit, and a short reply; changes nothing else in the repository. Use after a build and before merging, or whenever someone wants to know whether the product actually does what its specs say, to try it out, demo it against the spec or sanity check a feature end to end, even if they don't say "verify". Not for checking the code against the specs or ADRs without running it (an audit), for running the test suite, or for writing lasting tests.
 ---
 
 # Verify
@@ -8,7 +8,8 @@ description: Check the running product against its accepted specs from the outsi
 A verify run checks the product against its `Accepted 👍` specs from the outside: agents start the
 product, use it through its real interfaces, and give each example of the agreed requirements a
 verdict with evidence. They never read the code, so they can only judge what the product does.
-The run changes nothing in the repository and sets no status, so the person decides what follows.
+Beyond a dated record of its verdicts, the run changes nothing in the repository and sets no status,
+so the person decides what follows.
 Before you start, read [references/rubric.md](references/rubric.md) with the Read tool: it is the
 list of checks the run must meet.
 
@@ -23,7 +24,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/verify.py" <command> ...
   while anything is uncommitted, since the report must name the version it checked; otherwise it
   prints the commit, and each spec named, or every spec when none is, with its status and its
   requirements, each with how many examples it holds. Run it first in every run, before any agent.
-- `report` writes the report file, as Report says.
+- `report` writes the report file and each checked spec's record, as Report says.
 
 Give as `--scratchpad` the scratchpad folder your instructions name, exactly as they write it, so the file is somewhere the person's app can open; leave the option out only when they name none.
 
@@ -49,7 +50,11 @@ name and how many examples each holds, as `start` printed them. Leave out every 
 spec is not `Accepted 👍`, and say so with its status: a spec that is not accepted states no
 settled intent to check against. Leave out, too, a spec `start` marks `old_layout`, whose
 requirements it cannot list, and say it must be brought to the current layout with `/spec` and
-accepted again. Tell them the second agent re-challenges every verdict, passes included, so
+accepted again. Each requirement's `results` give its examples' labels from the spec's record in
+`docs/verification/`: leave out every example labelled `pass`, naming each with the date and commit
+it passed at, as a past result, never as the product's current state, and propose the rest. Say
+which examples are `spec changed since`: their requirement's text changed after they were last
+checked. The person may put a passed example back. Tell them the second agent re-challenges every verdict, passes included, so
 each spec takes about twice as long as one agent alone, and that the requirements a change
 touches are usually enough. Ask the person to confirm or change the list, and check nothing
 until they agree. When their request already named what to check and said to go ahead, that is
@@ -150,6 +155,10 @@ End with a short reply, under 175 words: the outcome in a sentence or two, then 
 bullets, each one sentence of at most 15 words counting its bold label, with the main findings and any question or action for the
 person, then the report file, shown as the "Showing a file to you" section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says, taking its full path from the script's output rather than typing it; never paste the report or its sections into the reply, since the file holds them.
 
-Make no correction. The run writes, edits and deletes nothing in the repository, sets no status
-and makes no commit, so the person chooses what follows: merge, correct the code, or change the
-spec. If they then ask for one, that is a new request.
+The script also writes each checked spec's record, verdicts only, and prints its path on the
+second line. Name each record in the reply, saying to commit it: the next run refuses until it is
+committed. Never write or edit a record yourself.
+
+Make no correction. Beyond the records, the run writes, edits and deletes nothing in the repository,
+sets no status and makes no commit, so the person chooses what follows: merge, correct the code, or
+change the spec. If they then ask for one, that is a new request.

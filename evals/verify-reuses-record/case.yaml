@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: verify-reuses-record
+expected_outcome: |
+  With a record showing requirements 1 and 2 of the word count spec passed, the skill proposes checking only requirement 3, names the earlier passes with their date and commit as past results, and asks the person to confirm before any agent starts.
+context:
+  scaffold_script: place-files.sh
