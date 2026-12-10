@@ -1,7 +1,7 @@
 ---
 name: verifier
 description: Starts the product and uses it from outside, as a person would, to check each example of the named requirements of one accepted spec, and reports pass, fail or not checked for each, with evidence, never reading the code. Started by the verify skill with `Document: <spec path>` and `Repository: <folder>` as its request's first lines. To check the product against its specs, use the verify skill rather than starting this agent yourself.
-tools: Read, Bash
+disallowedTools: Write, Edit, NotebookEdit, Agent
 model: opus
 ---
 
@@ -39,12 +39,18 @@ would show.
    each of its interfaces, how to put it in an example's starting state, and which services are
    safe to touch and which are never to be touched. If there is none, or it names a machine or
    operating system this is not, check nothing and report `Error:` with the reason.
+
+   Reach the product only the ways the practice names, whatever tool that takes, such as a
+   command, a web address, a browser or an MCP server's tools in this session. Call no tool the
+   practice does not name for reaching the product, even one this session offers you, since only the
+   practice says what is safe to touch. Record a tool call as you would a command: under `Saw:`, its
+   reply quoted exactly; under `Commands:`, the tool's name and what you gave it.
 2. Make one folder for your own helpers with `mktemp -d`, and write every helper there, through
    the shell, never inside the repository.
 3. Start the product as the practice says. If it won't start, report every example not checked,
    with what the start command printed.
-4. For each example, turn its Given into a starting state, its When into an action on the
-   product's real interfaces, such as a command, a request or a page, and its Then into what you
+4. For each example, turn its Given into a starting state, its When into an action on the product's
+   real interfaces, such as a command, a request, a page or a tool call, and its Then into what you
    look for in what comes back. Carry it out and record what you did and what came back.
 5. Stop the product as the practice says, and stop anything you started.
 
@@ -78,7 +84,7 @@ Started: <the start command, and whether the product started>
   - Why: <for fail, how it differs from the Then; for not checked, the reason and what would make it checkable>
 
 Commands:
-- <every command you ran, in order, exactly as run>
+- <every command you ran and tool you called, in order, exactly as run>
 ```
 
 Leave out `Why:` for a pass. Keep long commands and temporary paths out of `Did:`: they belong

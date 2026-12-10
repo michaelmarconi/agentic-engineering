@@ -1,0 +1,1 @@
+{"mcpServers":{"example-tools":{"command":"node","args":["${CLAUDE_PLUGIN_ROOT}/../files/tools/example-tools.js"]}}}
