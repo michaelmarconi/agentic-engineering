@@ -489,6 +489,16 @@ class SkillCheck(unittest.TestCase):
                                          f"{SHELL_AGENT_RULE}\n")
         self.assertFails("agents/verify-checker.md: withheld tools")
 
+    def test_verify_agent_tools_line_after_a_rule_in_its_description_is_seen(self):
+        self.put_agent("verifier", f"---\nname: verifier\ndescription: a --- b\ntools: Read\n{VERIFY_TOOLS}\n"
+                                   f"---\n\n{SHELL_AGENT_RULE}\n")
+        self.assertFails("agents/verifier.md: tools line")
+
+    def test_verify_agent_withheld_tools_with_trailing_space_passes(self):
+        self.put_agent("verifier", f"---\r\nname: verifier\r\n{VERIFY_TOOLS}  \r\n---\r\n\r\n{SHELL_AGENT_RULE}\r\n")
+        done = self.check()
+        self.assertEqual(done.returncode, 0, done.stdout)
+
     def test_this_plugins_verify_agents_withhold_only_the_four_tools(self):
         for name in ("verifier", "verify-checker"):
             with open(os.path.join(ROOT, "agents", name + ".md"), encoding="utf-8") as f:

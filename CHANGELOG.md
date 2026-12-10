@@ -6,6 +6,19 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.17.0] - 2026-12-10
+
+### Changed
+
+- `/verify` can now check a product reached through a tool in your session, such as an MCP
+  server's tools or a browser. Its two agents keep every session tool except Write, Edit,
+  NotebookEdit and Agent, so they still can't edit your code or hand the work to another agent.
+  They reach the product only the ways your Running the product practice names, and quote each
+  tool's reply as evidence. ADR 0066 records the choice.
+- `/practices` accepts a tool in the session, recorded by the name the session gives it, such as
+  `mcp__<server>__*`, as a way to reach an interface in Running the product, and tries it by
+  calling it.
+
 ## [1.16.0] - 2026-12-02
 
 ### Changed
