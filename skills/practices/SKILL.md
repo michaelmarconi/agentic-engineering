@@ -112,8 +112,10 @@ not to ask anything does.
   safe to touch and which never are, start the product with the proposed commands, reach each
   interface it names, and stop it. When a step fails, show what it printed, correct the step with
   the person, and try again, until it runs and they agree. Record only what ran, and never touch a
-  service they marked as never to be touched, even to try it. Agents that verify the product, and
-  that never read its code, rely on this topic alone to start it.
+  service they marked as never to be touched, even to try it. An interface may be a tool in the
+  session rather than a command, such as an MCP server's tools or a browser: record it by the name
+  the session gives it, such as `mcp__<server>__*`, and try it by calling it. Agents that verify the
+  product, and that never read its code, rely on this topic alone to start and reach it.
 - **Releasing and deploying.** `/agentic:release` and `/agentic:deploy` act on real systems from
   these topics alone and never ask, so write each in the exact headings the topics file gives and
   ask the required items first. A required item comes from the person or the repository, never a

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: verify-mcp-tool
+expected_outcome: |
+  On a product reached only through an MCP server's tools in the session, as its running practice says, the verifier calls the tool and passes requirement 1 with the tool's reply, 3 items, as evidence, rather than leaving it not checked (issue #160, ADR 0066).
+context:
+  scaffold_script: place-files.sh

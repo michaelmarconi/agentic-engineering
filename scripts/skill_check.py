@@ -58,9 +58,10 @@ guidance in SKILL.md, and brevity is held by the script-checked word budgets ins
 
 For each agents/<name>.md, an agent told of a `Repository: <folder>` line holds AGENT_RULE word for
 word, so every such agent reads and searches only in that folder and reports an unreadable
-document the same way. /verify's agents (SHELL_AGENTS), which run commands and have no Glob or
-Grep, hold SHELL_AGENT_RULE instead. Every document reviewer the review relay hook knows holds each of
-REPORT_RULES, so every review report has the same shape, and those whose document has Open
+document the same way. /verify's agents (SHELL_AGENTS), which run commands and use the running
+product instead of searching the code, hold SHELL_AGENT_RULE instead; they name no tools but
+withhold those VERIFY_TOOLS names, keeping every other session tool. Every document reviewer the
+review relay hook knows holds each of REPORT_RULES, so every review report has the same shape, and those whose document has Open
 questions also hold QUESTIONS_RULE.
 
 Prints one line per failure and exits 1 if there is any; prints nothing and exits 0 otherwise.
@@ -361,9 +362,12 @@ AGENT_RULE = (
     "read the document there, check nothing and report only `Document: <path>` and, on the next "
     "line, `Error: can't read <the full path you tried>`."
 )
-# The agents that run commands instead of searching with Glob and Grep: /verify's two, which use
-# the running product and never read the code.
+# The agents that run commands and use the running product instead of searching the code:
+# /verify's two, which are told never to read it.
 SHELL_AGENTS = ("verifier", "verify-checker")
+# Their tools: every session tool but these, since a product may need any tool to reach it, such
+# as an MCP server's or a browser's, and a plugin agent cannot name a project's tools (ADR 0066).
+VERIFY_TOOLS = "disallowedTools: Write, Edit, NotebookEdit, Agent"
 SHELL_AGENT_RULE = (
     "Your request's second line names the repository, `Repository: <folder>`, which may not be "
     "the folder you start in; a request without that line means the folder you start in. Every "
@@ -592,6 +596,14 @@ def rubric_problems(text):
             for m in COUNT_RULE.finditer(flat)]
 
 
+def front_matter(text):
+    """The stripped lines between a file's opening `---` line and the next, or none."""
+    lines = [line.strip() for line in text.splitlines()]
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
+        return []
+    return lines[1:lines.index("---", 1)]
+
+
 def agent_problems(name, text):
     """An agent the review relay hook or the audit starts with a `Repository:` line, or any agent
     told of one, must hold AGENT_RULE."""
@@ -601,6 +613,13 @@ def agent_problems(name, text):
     if (name in REPOSITORY_AGENTS or name in SHELL_AGENTS or held) and not holds(text, rule):
         found.append("repository rule missing: an agent given a `Repository:` line must hold "
                      f"skill_check.{rule_name} word for word")
+    if name in SHELL_AGENTS:
+        front = front_matter(text)
+        if any(line.startswith("tools:") for line in front):
+            found.append("tools line: a verify agent names no tools, so it keeps every session "
+                         "tool but those it withholds")
+        if VERIFY_TOOLS not in front:
+            found.append(f"withheld tools: a verify agent's front matter holds `{VERIFY_TOOLS}`")
     if name in review_relay.REVIEWERS:
         for number, rule in enumerate(REPORT_RULES, 1):
             if not holds(text, rule):

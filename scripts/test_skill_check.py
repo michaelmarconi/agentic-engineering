@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "skill_check.py")
 ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, HERE)
-from skill_check import (AGENT_RULE, SHELL_AGENT_RULE, ASK_RULE, BUILD_ACCEPT_RULE, BUILD_ASK_RULE, BUILD_PATH_RULE, BUILD_REREAD_RULE, REPORT_RULE, SCRATCHPAD_RULE, ASK_SKILLS, CORRECT_RULES, DOCUMENT_SKILLS, PATH_RULE, PROPOSED_RULE,  # noqa: E402
+from skill_check import (AGENT_RULE, SHELL_AGENT_RULE, VERIFY_TOOLS, ASK_RULE, BUILD_ACCEPT_RULE, BUILD_ASK_RULE, BUILD_PATH_RULE, BUILD_REREAD_RULE, REPORT_RULE, SCRATCHPAD_RULE, ASK_SKILLS, CORRECT_RULES, DOCUMENT_SKILLS, PATH_RULE, PROPOSED_RULE,  # noqa: E402
                          QUESTIONS_RULE, REPORT_RULES, REVIEW_RULE, SHOW_RULE, ANSWER_RULES,
                          SIGNOFF_RULE, STATUS_SKILLS, TYPE_RULE, DATE_RULE, RENAME_RULE, DIAGRAM_SKILLS, DIAGRAM_RULES,
                          diagram_rules, holds, pointer, ending, ANSWERS_ENDING, FAILED_ENDING,
@@ -475,9 +475,36 @@ class SkillCheck(unittest.TestCase):
         self.assertFails("agents/verifier.md: repository rule missing")
 
     def test_verify_agent_with_the_shell_agent_rule_passes(self):
-        self.put_agent("verifier", f"---\nname: verifier\n---\n\n{SHELL_AGENT_RULE}\n")
+        self.put_agent("verifier", f"---\nname: verifier\n{VERIFY_TOOLS}\n---\n\n{SHELL_AGENT_RULE}\n")
         done = self.check()
         self.assertEqual(done.returncode, 0, done.stdout)
+
+    def test_verify_agent_naming_its_tools_fails(self):
+        self.put_agent("verifier", f"---\nname: verifier\ntools: Read, Bash\n{VERIFY_TOOLS}\n---\n\n"
+                                   f"{SHELL_AGENT_RULE}\n")
+        self.assertFails("agents/verifier.md: tools line")
+
+    def test_verify_agent_without_the_withheld_tools_fails(self):
+        self.put_agent("verify-checker", f"---\nname: verify-checker\ndisallowedTools: Write, Edit\n---\n\n"
+                                         f"{SHELL_AGENT_RULE}\n")
+        self.assertFails("agents/verify-checker.md: withheld tools")
+
+    def test_verify_agent_tools_line_after_a_rule_in_its_description_is_seen(self):
+        self.put_agent("verifier", f"---\nname: verifier\ndescription: a --- b\ntools: Read\n{VERIFY_TOOLS}\n"
+                                   f"---\n\n{SHELL_AGENT_RULE}\n")
+        self.assertFails("agents/verifier.md: tools line")
+
+    def test_verify_agent_withheld_tools_with_trailing_space_passes(self):
+        self.put_agent("verifier", f"---\r\nname: verifier\r\n{VERIFY_TOOLS}  \r\n---\r\n\r\n{SHELL_AGENT_RULE}\r\n")
+        done = self.check()
+        self.assertEqual(done.returncode, 0, done.stdout)
+
+    def test_this_plugins_verify_agents_withhold_only_the_four_tools(self):
+        for name in ("verifier", "verify-checker"):
+            with open(os.path.join(ROOT, "agents", name + ".md"), encoding="utf-8") as f:
+                front = f.read().split("---")[1]
+            self.assertIn(VERIFY_TOOLS, front.splitlines(), name)
+            self.assertFalse([l for l in front.splitlines() if l.startswith("tools:")], name)
 
     def test_document_skill_without_type_rule_fails(self):
         self.put("spec", skill_md(name="spec"))

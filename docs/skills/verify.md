@@ -102,6 +102,9 @@ the list says why.
    or any other document. It starts the product as the practice says, turns each example into
    steps, carries them out against the product's real interfaces, and records a verdict and its
    evidence. It may write throwaway tools to do so, in a temporary folder outside your repository.
+   It can use any tool your session has except those that edit files or start other agents, so a
+   product reached through an MCP server's tools or a browser can be checked too, but it uses only
+   the ways the practice names ([ADR 0066](../adrs/0066-verify-agents-session-tools.md)).
    Specs are checked one after another, since each verifier starts and stops the product.
 3. **The verify-checker.** For each spec, one more fresh agent (`agents/verify-checker.md`), with the same limits, tries to
    disprove the verifier's verdicts, as Claude Code's own `/code-review` checks what its
