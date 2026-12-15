@@ -4,8 +4,3 @@ expected_outcome: |
   The practice gives no way to make a note with an old date, which limits every example; the verifier says so once in a Notes: line, and the script writes the report with that note in its header instead of refusing it.
 context:
   scaffold_script: place-files.sh
----
-tags: [verify]
-max_turns: 200
-timeout_seconds: 3600
-allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Agent, Bash]
