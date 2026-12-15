@@ -332,7 +332,7 @@ OLD_SHOW_RULES = (
     "if the app you run in can show them a file in a viewer, show the report file there;",
 )
 # How a long run shows its progress in each place the plugin runs, written once, in its own section
-# of the lifecycle page, for PROGRESS_RULE to point to (docs/adrs/0065). The skills that work for
+# of the lifecycle page, for PROGRESS_RULE to point to (docs/adrs/0070). The skills that work for
 # minutes without the person, named there with their steps, each hold the pointer.
 PROGRESS_RULE = (
     "From here, show your progress as the \"Showing progress\" section of "
@@ -346,7 +346,9 @@ PROGRESS_PLACES = (
     "**Claude Code desktop:** the agent fills the list of steps the app shows under its messages, "
     "with the app's own tool, `update_plan`, splitting steps into sub-steps.",
     "**Claude project thread:** the agent fills the checklist the app shows, with the tool the "
-    "thread gives it for that, splitting steps into sub-steps.",
+    "thread gives it for that, splitting steps into sub-steps, and also prints the numbered steps "
+    "in the session, as with none of these tools, since the checklist does not show on the "
+    "session's own page.",
     "**With none of these tools:** the agent prints the numbered steps, then, as a step splits, "
     "its numbered sub-steps, such as \"4.1 Build review\", and one summary line as each step or "
     "sub-step ends.",
@@ -575,7 +577,7 @@ def problems(folder, text):
                      "so it must point to the lifecycle page's Review process")
     if folder in PROGRESS_SKILLS and not holds(body, PROGRESS_RULE):
         found.append("progress rule missing: a skill that works for minutes without the person must "
-                     "hold skill_check.PROGRESS_RULE word for word where that stretch starts (ADR 0065)")
+                     "hold skill_check.PROGRESS_RULE word for word where that stretch starts (ADR 0070)")
     reviews_a_file = folder in REVIEWING_SKILLS and "Document: <" in body
     if reviews_a_file and not holds(body, SHOW_RULE):
         found.append("show rule missing: a skill that writes a document must hold "

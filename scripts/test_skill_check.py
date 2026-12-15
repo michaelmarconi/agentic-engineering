@@ -297,7 +297,7 @@ class SkillCheck(unittest.TestCase):
                     holding.add(name)
         self.assertEqual(holding, {"brief", "spec", "adr", "plan", "spike", "practices"})
 
-    # Long runs show progress the same way in each place (ADRs 0065 and 0063)
+    # Long runs show progress the same way in each place (ADRs 0070 and 0063)
 
     def test_a_progress_skill_without_the_progress_rule_fails(self):
         for folder in ("deploy", "spec"):
@@ -321,7 +321,7 @@ class SkillCheck(unittest.TestCase):
         self.assertIn(PROGRESS_HEADING[3:], PROGRESS_RULE)
         self.assertIn("docs/lifecycle.md", PROGRESS_RULE)
 
-    def test_the_progress_skills_are_those_adr_0065_names(self):
+    def test_the_progress_skills_are_those_adr_0070_names(self):
         self.assertEqual(set(PROGRESS_SKILLS), {"build", "audit", "verify", "spike", "deploy", "brief",
                                                 "spec", "adr", "plan", "practices"})
 
@@ -350,6 +350,11 @@ class SkillCheck(unittest.TestCase):
         for place in (desktop, thread):
             self.assertIn("sub-steps", place)
         self.assertIn("each step or sub-step", fallback)
+
+    def test_a_project_thread_also_prints_its_steps_in_the_session(self):
+        # The thread's checklist does not show on the session's own page (docs/adrs/0070)
+        thread = PROGRESS_PLACES[2]
+        self.assertIn("also prints the numbered steps in the session", thread)
 
     def test_lifecycle_missing_the_progress_section_fails(self):
         self.put_lifecycle(self.lifecycle().replace(PROGRESS_HEADING, "## Progress"))

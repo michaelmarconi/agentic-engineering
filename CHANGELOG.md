@@ -6,6 +6,16 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.21.0] - 2026-12-15
+
+### Changed
+
+- In a Claude project thread, a long run such as `/build`, `/audit` or a document's review now
+  also prints its numbered steps in the session, as well as filling the thread's checklist. So
+  you can follow it on the session's own page on claude.ai too, which never shows the checklist.
+  The command line and the desktop app are unchanged
+  ([ADR 0070](docs/adrs/0070-show-progress-session.md)).
+
 ## [1.20.0] - 2026-12-15
 
 ### Fixed

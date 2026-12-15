@@ -608,18 +608,20 @@ document's review, the agent puts its steps on the list the place you work in sh
 that stretch starts, and updates it as each step ends, so you can tell which step it is on and what
 each finished step found. While a step runs several helper agents, such as a build's three reviews,
 you see each agent's part as it finishes. This is written once, here, and each such skill points to
-it ([ADR 0065](adrs/0065-show-progress-checklist.md)).
+it ([ADR 0070](adrs/0070-show-progress-session.md)).
 
 - **Claude Code command line, with its task list on:** the agent fills that list with `TaskCreate` and `TaskUpdate`, or `TodoWrite`, each step one line, and prints a summary line as each helper agent reports.
 - **Claude Code desktop:** the agent fills the list of steps the app shows under its messages, with the app's own tool, `update_plan`, splitting steps into sub-steps.
-- **Claude project thread:** the agent fills the checklist the app shows, with the tool the thread gives it for that, splitting steps into sub-steps.
+- **Claude project thread:** the agent fills the checklist the app shows, with the tool the thread gives it for that, splitting steps into sub-steps, and also prints the numbered steps in the session, as with none of these tools, since the checklist does not show on the session's own page.
 - **With none of these tools:** the agent prints the numbered steps, then, as a step splits, its numbered sub-steps, such as "4.1 Build review", and one summary line as each step or sub-step ends.
 
 The agent tells the places apart by its tools, never by guessing. A project thread gives it a tool
-that posts the thread's checklist, and the desktop app gives it `update_plan`; it uses whichever it
-has, since that is what you see there. Otherwise, if it has `TaskCreate` or `TodoWrite`, it uses
-them. Only with none of these does it print the lines. (Claude Code offers the command line its
-task tools by default only with older models.)
+that posts the thread's checklist, the desktop app gives it `update_plan`, and the command line may
+give it `TaskCreate` or `TodoWrite`. It fills every one of these lists it has, writing them and any
+printed line in the same response, so they never disagree. `update_plan` and the task tools show in
+the session itself, while the thread's checklist does not, so when that checklist is the only list
+it has, or it has none, it also prints the lines. A tool that only sends messages to a project is
+not a list. (Claude Code offers the command line its task tools by default only with older models.)
 
 Each step is numbered. When one ends, the agent marks it done with a one-line summary of what it
 found, such as "2. Column order: 2 tests pass", and marks the next as under way. Lines carry only
