@@ -496,16 +496,72 @@ class Report(Reports):
         self.assertIn("line 5", err)
         self.assertIn("passed", err)
 
-    def test_line_that_fits_no_entry_refused(self):
-        err = self.refused(checker=CHECKER.replace("2. Report the count\n", "2. Report the count\nAll good here.\n"))
-        self.assertIn("verify-checker", err)
-        self.assertIn("All good here.", err)
+    def test_line_that_fits_no_entry_kept_as_a_note(self):
+        checker = CHECKER.replace("2. Report the count\n", "2. Report the count\nAll good here.\n")
+        result = self.section(self.run_both(checker=checker), "Result")
+        self.assertIn("**1 passed, 0 failed, 1 disputed, 1 not checked.**", result)
+        self.assertIn("The checker's report on docs/specs/mail-pull.spec.md held lines outside its shape, "
+                      "kept as written:\n\n```text\nAll good here.\n```", result)
 
-    def test_example_missing_from_the_checker_refused(self):
+    def test_note_line_after_started_kept_as_a_note_before_the_shape_named_it(self):
+        verifier = VERIFIER.replace("started\n", "started\nSetup note for every example: dates are set on adding.\n", 1)
+        result = self.section(self.run_both(verifier=verifier), "Result")
+        self.assertIn("**1 passed, 0 failed, 1 disputed, 1 not checked.**", result)
+        self.assertIn("The verifier's report on docs/specs/mail-pull.spec.md held lines outside its shape", result)
+        self.assertIn("Setup note for every example: dates are set on adding.", result)
+
+    def test_stray_lines_keep_their_order_and_indented_ones_with_nothing_above(self):
+        checker = CHECKER.replace("Document: {doc}\n", "Document: {doc}\n  stray indented\nThen a sentence.\n")
+        result = self.section(self.run_both(checker=checker), "Result")
+        self.assertIn("```text\n  stray indented\nThen a sentence.\n```", result)
+
+    def test_stray_line_ends_the_example_before_it(self):
+        verifier = VERIFIER.replace('  - Saw: "2 stored"\n', '  - Saw: "2 stored"\nAside.\n  - Saw: more\n')
+        text = self.run_both(verifier=verifier)
+        self.assertIn("```text\nAside.\n  - Saw: more\n```", self.section(text, "Result"))
+        self.assertNotIn("more", self.section(text, "Details"))
+
+    def test_stray_lines_quoted_in_a_fence_longer_than_any_they_hold(self):
+        checker = CHECKER.replace("Document: {doc}\n", "Document: {doc}\n```\n")
+        self.assertIn("````text\n```\n````", self.section(self.run_both(checker=checker), "Result"))
+
+    def test_notes_line_shown_in_the_header(self):
+        verifier = VERIFIER.replace("started\n", "started\nNotes: dates are set on adding, so the sender was used.\n", 1)
+        text = self.run_both(verifier=verifier)
+        top = text.split("\n## Result", 1)[0]
+        self.assertIn("- **Product:** `bin/mail serve`, started\n"
+                      "- **Notes:** dates are set on adding, so the sender was used.\n", top)
+        self.assertNotIn("outside its shape", text)
+
+    def test_notes_continued_by_indented_lines(self):
+        verifier = VERIFIER.replace("started\n", "started\nNotes: dates are set on adding.\n  A second line.\n", 1)
+        top = self.run_both(verifier=verifier).split("\n## Result", 1)[0]
+        self.assertIn("- **Notes:** dates are set on adding.\n  A second line.\n", top)
+
+    def test_notes_line_from_the_checker_or_after_a_requirement_is_kept_as_a_note(self):
+        checker = CHECKER.replace("Document: {doc}\n", "Document: {doc}\nNotes: none\n")
+        result = self.section(self.run_both(checker=checker), "Result")
+        self.assertIn("```text\nNotes: none\n```", result)
+
+    def test_example_missing_from_the_checker_not_checked(self):
         checker = CHECKER.replace("- No new mail: confirmed\n  - Did: Looked for a way to empty the server.\n"
                                   "  - Saw: none is named\n", "")
-        err = self.refused(checker=checker)
-        self.assertIn("No new mail", err)
+        text = self.run_both(checker=checker)
+        result = self.section(text, "Result")
+        self.assertIn("| 1 | Pull new mail (line 15) | No new mail (line 25) | ⚠️ Not checked |", result)
+        self.assertIn("The checker did not report on requirement 1's example 'No new mail', so it is not checked.", result)
+        self.assertIn("**Checker** did not report.", self.section(text, "Details"))
+
+    def test_garbled_verdict_line_leaves_its_example_not_checked(self):
+        verifier = VERIFIER.replace("- Count: fail\n", "- Count - fail\n")
+        text = self.run_both(verifier=verifier)
+        result = self.section(text, "Result")
+        self.assertIn("**1 passed, 0 failed, 0 disputed, 2 not checked.**\n", result)
+        self.assertNotIn("agreed", result)
+        self.assertIn("| 2 | Report the count (line 35) | Count (line 39) | ⚠️ Not checked |", result)
+        self.assertIn("The verifier did not report on requirement 2's example 'Count', so it is not checked.", result)
+        self.assertIn("```text\n- Count - fail\n", result)
+        self.assertIn("**Verifier** did not report.", self.section(text, "Details"))
 
     def test_report_with_no_document_line_refused(self):
         err = self.refused(verifier=VERIFIER.replace("Document: {doc}\n", ""))

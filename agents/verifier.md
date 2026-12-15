@@ -71,12 +71,13 @@ not checked, never fail: it says nothing about the product. Nothing is left with
 
 ## Report
 
-Report in this shape, and nothing else, since a script lays the report out from it and refuses a
-report it cannot read:
+Report in this shape, and nothing else, since a script lays the report out from it; a line that fits
+none of its entries is only quoted under the results, outside the example it concerns:
 
 ```
 Document: <path>
 Started: <the start command, and whether the product started>
+Notes: <only if something applies to every example, such as how you set up the test data>
 
 <requirement number>. <requirement name>
 - <example name, as the spec writes it>: pass | fail | not checked
@@ -88,5 +89,5 @@ Commands:
 - <every command you ran and tool you called, in order, exactly as run>
 ```
 
-Leave out `Why:` for a pass. Keep long commands and temporary paths out of `Did:`: they belong
+Leave out `Notes:` when nothing applies to every example, and `Why:` for a pass. Keep long commands and temporary paths out of `Did:`: they belong
 under `Commands:`, which the report keeps folded away.

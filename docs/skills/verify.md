@@ -155,11 +155,14 @@ sequenceDiagram
 
 ## What you get
 
-The report opens with a short header naming the spec, the commit checked and how the product was
-started, then one line of counts and one table with a row for each example: its requirement, its
+The report opens with a short header naming the spec, the commit checked, how the product was
+started and any note the verifier made about every example, such as how it set up test data,
+then one line of counts and one table with a row for each example: its requirement, its
 name and its result, ✅ Pass, ❌ Fail, ⚠️ Disputed or ⚠️ Not checked. When the repository is on
 GitHub, each requirement and example links to its place in the spec as it was at the commit
-checked; elsewhere each gives its line number in the spec.
+checked; elsewhere each gives its line number in the spec. An example only one of the two agents
+reported is not checked, and anything an agent wrote outside its report's layout is quoted under the
+table, so a finished run always gives a report.
 
 Next comes what needs doing, with the examples grouped by cause and the fixes as a short numbered
 list. Each failure's fix is one of:

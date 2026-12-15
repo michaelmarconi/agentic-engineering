@@ -60,7 +60,8 @@ confirms nothing and rejects nothing: say so, and the verdict stays as the verif
 ## Report
 
 Report in this shape, and nothing else, with one entry for each example in the verifier's report
-and no other, since a script lays the report out from both and refuses a report it cannot read:
+and no other, since a script lays the report out from both; an example you leave out counts as not
+checked, and a line that fits none of the entries is only quoted under the results:
 
 ```
 Document: <path>
