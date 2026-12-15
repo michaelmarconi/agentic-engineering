@@ -27,15 +27,17 @@ start [<spec path> ...] [--scratchpad <folder>] --session <id> [--project <folde
     refuses until it is committed.
 
 report --scope <what was checked> --commit <commit> [--scratchpad <folder>] --session <id> [--project <folder>]
-    Writes the run's report file (ADRs 0051, 0034, 0058 and 0059) with scripts/run_report.py, in the
+    Writes the run's report file (ADRs 0051, 0034, 0069 and 0059) with scripts/run_report.py, in the
     session's scratchpad, and clears what the hook kept. Claude's own sections, "What needs doing"
     and "Caveats", arrive on stdin as Markdown under those `## ` headings. The script lays out the
     rest from each verifier's and verify-checker's report, which must keep the shape their agent
     definitions give: a title naming --scope; a header naming each spec, the commit `start`
-    printed, given as --commit, and how the verifier started the product; "Result", a line of counts
-    and one table with a row per example (a disputed verdict is one the checker rejected, and every
-    example is not checked when the checker did not report or reported an `Error:`; a verifier's
-    `Error:` gives each requirement its request named one not checked row); "Details", each
+    printed, given as --commit, how the verifier started the product and its `Notes:`; "Result", a
+    line of counts and one table with a row per example (a disputed verdict is one the checker
+    rejected, and every example is not checked when the checker did not report or reported an
+    `Error:`; a verifier's `Error:` gives each requirement its request named one not checked row; an
+    example only one agent reported is not checked, said under the table), then any lines an agent
+    wrote outside its shape, quoted as written rather than refused; "Details", each
     example's entries from both agents, word for word under one heading; "The repository after the
     run", which says whether that commit is still checked out and lists every file that differs
     from the commit, such as a lock file the product rewrote, a change committed during the run or
@@ -43,8 +45,9 @@ report --scope <what was checked> --commit <commit> [--scratchpad <folder>] --se
     commands in a collapsed block. When `origin` is on GitHub, the spec, each requirement and each
     example link to the spec at the commit checked; otherwise they give their line in the spec.
     Prints the file's path first, then each heading and each section it filled with its length,
-    and the file as written. It refuses a commit the repository does not have, and an agent report
-    it cannot read, naming the agent and the line, or whose examples differ from the other agent's.
+    and the file as written. It refuses a commit the repository does not have, and, naming the agent
+    and the line, an agent report with no `Document:` line, a verdict word it does not know or an
+    example given twice.
     Then writes each checked spec's record, docs/verification/<the spec's path under docs/specs/,
     ending .verified.md>: a line saying it is a history, not the product's current state, and one
     table, Requirement | Example | Last checked | Verdict | Commit | Fingerprint, a row per example
@@ -336,6 +339,9 @@ VERDICTS = {"verifier": ("pass", "fail", "not checked"), "verify-checker": ("con
 RESULTS = {"pass": "✅ Pass", "fail": "❌ Fail", "not checked": "⚠️ Not checked", "disputed": "⚠️ Disputed"}
 REQUIREMENT_LINE = re.compile(r"^(\d+)\.\s+(\S.*?)\s*$")
 EXAMPLE_LINE = re.compile(r"^-\s+(\S.*?):\s*([A-Za-z][A-Za-z ]*?)\s*\.?\s*$")
+# A line that fits no entry but opens with a number, perhaps after "Requirement" or markup such as
+# "### ", is taken for a requirement line written wrongly.
+GARBLED_REQUIREMENT = re.compile(r"^\W*(?:requirement\s*)?\d", re.IGNORECASE)
 LABEL = re.compile(r"^(\s*)- (Did|Saw|Why):(\s)")
 GITHUB = re.compile(r"^(?:https?://(?:[^@/]+@)?github\.com/|git@github\.com:|ssh://git@github\.com/)"
                     r"([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
@@ -428,33 +434,36 @@ def cell(text):
 
 
 def read_agent(agent, text, where):
-    """One verify agent's report as {error, started, examples [{number, requirement, name, verdict,
-    lines}], commands}, each line as the agent wrote it. Refuses a report it cannot read."""
+    """One verify agent's report as {error, started, notes, examples [{number, requirement, name,
+    verdict, lines}], commands, stray}, each line as the agent wrote it. A line that fits no entry is
+    kept in stray, not refused (ADR 0069); refuses only what would leave a verdict wrong."""
     lines = text.splitlines()
     first = next((i for i, line in enumerate(lines) if line.startswith("Document:")), None)
     if first is None:
         raise Refused(f"the {agent}'s report on {where} has no `Document:` line, so it is not in the report's "
                       "shape: start the agent again with the same request")
-    report = {"error": None, "started": None, "examples": [], "commands": []}
-    requirement, example, commands = None, None, False
+    report = {"error": None, "started": None, "notes": [], "examples": [], "commands": [], "stray": []}
+    requirement, example, commands, notes = None, None, False, False
     for number, line in enumerate(lines[first + 1:], first + 2):
         if commands:
             report["commands"].append(line)
             continue
         if not line.strip():
+            notes = False
             if example is not None:
                 example["lines"].append(line)
             continue
         if line[0].isspace():
-            if example is None:
-                raise Refused(cannot_read(agent, where, number, line))
-            example["lines"].append(line)
+            (example["lines"] if example is not None else report["notes"] if notes else report["stray"]).append(line)
             continue
-        example = None
+        example, notes = None, False
         if line.startswith("Error:") and not report["examples"]:
             report["error"] = line[len("Error:"):].strip()
         elif line.startswith("Started:") and agent == "verifier" and requirement is None:
             report["started"] = line[len("Started:"):].strip()
+        elif line.startswith("Notes:") and agent == "verifier" and requirement is None and not report["notes"]:
+            report["notes"].append(line[len("Notes:"):].strip())
+            notes = True
         elif line.rstrip() == "Commands:":
             commands = True
         elif REQUIREMENT_LINE.match(line):
@@ -471,7 +480,10 @@ def read_agent(agent, text, where):
                        "verdict": verdict, "lines": []}
             report["examples"].append(example)
         else:
-            raise Refused(cannot_read(agent, where, number, line))
+            report["stray"].append(line)
+            if GARBLED_REQUIREMENT.match(line):
+                # Examples after a garbled requirement line are not filed under the one before it.
+                requirement = None
     while report["commands"] and not report["commands"][-1].strip():
         report["commands"].pop()
     seen = set()
@@ -481,11 +493,6 @@ def read_agent(agent, text, where):
                           f"'{example['name']}' twice: start the agent again with the same request")
         seen.add(key(example))
     return report
-
-
-def cannot_read(agent, where, number, line):
-    return (f"the {agent}'s report on {where}, line {number}, fits none of its entries: {line.strip()!r}; "
-            "start the agent again with the same request")
 
 
 def entry(example):
@@ -525,24 +532,34 @@ def spec_results(path, verifier, checker, requested, where, every_requirement=()
         checker = None
     else:
         theirs = {key(e): e for e in checker["examples"]}
-        ours = {key(e) for e in verifier["examples"]}
-        for missing in [e for e in verifier["examples"] if key(e) not in theirs]:
-            raise Refused(f"the verify-checker's report on {where} has no entry for requirement {missing['number']}'s "
-                          f"example '{missing['name']}', which the verifier's has: start the checker again")
-        for extra in [e for e in checker["examples"] if key(e) not in ours]:
-            raise Refused(f"the verify-checker's report on {where} has an entry for requirement {extra['number']}'s "
-                          f"example '{extra['name']}', which the verifier's has not: start the checker again")
+    ours = {key(e): e for e in verifier["examples"]}
+    # An example only one agent reported is not checked, said under the table, rather than refused (ADR 0069).
+    only = [e for e in verifier["examples"] if checker is not None and key(e) not in theirs]
+    only += [e for e in theirs.values() if key(e) not in ours]
+    for missing in only:
+        who = "checker" if key(missing) in ours else "verifier"
+        notes.append(f"The {who} did not report on requirement {missing['number']}'s example "
+                     f"'{missing['name']}', so it is not checked.")
     rows = []
-    for example in verifier["examples"]:
-        check = theirs.get(key(example))
-        if checker is None:
+    for example in verifier["examples"] + [e for e in theirs.values() if key(e) not in ours]:
+        mine, check = ours.get(key(example)), theirs.get(key(example))
+        if mine is None or check is None:
             result = "not checked"
         elif check["verdict"] == "rejected":
             result = "disputed"
         else:
-            result = example["verdict"]
-        rows.append(((example["number"], example["requirement"], example["name"], result), example, check))
+            result = mine["verdict"]
+        rows.append(((example["number"], example["requirement"], example["name"], result), mine, check))
+    rows.sort(key=lambda row: row[0][0])
     return rows, notes
+
+
+def stray_note(agent, path, lines):
+    """A note quoting, as written, the lines of an agent's report that fit none of its entries."""
+    listed = "\n".join(lines)
+    fence = "`" * max(3, 1 + max((len(run) for run in re.findall(r"`+", listed)), default=0))
+    return (f"The {'verifier' if agent == 'verifier' else 'checker'}'s report on {path} held lines outside its "
+            f"shape, kept as written:\n\n{fence}text\n{listed}\n{fence}")
 
 
 def counts_line(results, rejected, every_spec_checked):
@@ -556,7 +573,7 @@ def counts_line(results, rejected, every_spec_checked):
 
 def laid_out(root, commit, scope, kept):
     """(top, {heading: [(title or None, text)]}): the report's title and header, and the sections
-    the script writes, from the verify agents' reports (ADR 0058)."""
+    the script writes, from the verify agents' reports (ADR 0069)."""
     links = Links(root, commit)
     by_spec = {}
     for report in kept:
@@ -574,12 +591,20 @@ def laid_out(root, commit, scope, kept):
         verifier, checker = read.get("verifier"), read.get("verify-checker")
         if verifier and verifier["started"]:
             header.append(f"- **Product:** {verifier['started']}" + (f" ({path})" if len(paths) > 1 else ""))
+        if verifier and any(line.strip() for line in verifier["notes"]):
+            # Each continuing line is set two spaces in, so it stays inside the bullet whatever its own indent.
+            shown_notes = [verifier["notes"][0]] + ["  " + line.strip() for line in verifier["notes"][1:]]
+            header.append("- **Notes:** " + "\n".join(shown_notes).strip() + (f" ({path})" if len(paths) > 1 else ""))
         requested = (agents.get("verifier") or {}).get("requested") or []
         rows, notes = spec_results(path, verifier, checker, requested, path, links.requirements(path))
-        # Only verdicts the checker saw stand, so a run whose checker failed records nothing.
-        checked[path] = [row[0] for row in rows] if checker is not None and checker["error"] is None else []
+        notes += [stray_note(agent, path, read[agent]["stray"]) for agent in ("verifier", "verify-checker")
+                  if read.get(agent) and read[agent]["stray"]]
+        # Only verdicts the checker saw stand, so a run whose checker failed records nothing, and an
+        # example only one agent reported keeps its earlier row.
+        checked[path] = ([row[0] for row in rows if row[1] is not None and row[2] is not None]
+                         if checker is not None and checker["error"] is None else [])
         unchecked += bool(checker is None or checker["error"] is not None or verifier is None
-                          or verifier["error"] is not None)
+                          or verifier["error"] is not None or any(r[1] is None or r[2] is None for r in rows))
         numbers.update(row[0][0] for row in rows)
         table = (["", f"{links.spec(path)}"] if len(paths) > 1 else []) + [
             "", "| # | Requirement | Example | Result |", "|--:|---|---|---|"]
@@ -587,16 +612,16 @@ def laid_out(root, commit, scope, kept):
             example = links.example(path, number, name) if name is not None else "—"
             table.append(f"| {number} | {links.requirement(path, number, requirement)} | {example} | {RESULTS[result]} |")
             every.append(result)
-            rejected += bool(theirs and theirs["verdict"] == "rejected")
-            if ours is None:
+            rejected += result == "disputed"
+            if ours is None and theirs is None:
                 continue
-            body = ["**Verifier**", "", entry(ours), ""]
+            body = ["**Verifier** did not report.", ""] if ours is None else ["**Verifier**", "", entry(ours), ""]
             if theirs is None:
                 body += ["**Checker** did not report."]
             else:
                 body += [f"**Checker** ({theirs['verdict']})", "", entry(theirs)]
             details.append((f"{number}. {example} — {RESULTS[result]}", "\n".join(body) + "\n"))
-        tables += table + ([""] + notes if notes else [])
+        tables += table + (["", "\n\n".join(notes)] if notes else [])
         for agent in ("verifier", "verify-checker"):
             if read.get(agent) and read[agent]["commands"]:
                 listed = "\n".join(read[agent]["commands"])

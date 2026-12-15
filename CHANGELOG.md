@@ -6,6 +6,16 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.20.0] - 2026-12-15
+
+### Fixed
+
+- `/verify` no longer throws away a finished run because one agent wrote a line outside its
+  report's layout. The line is quoted under the results, and an example only one agent reported
+  shows as not checked. The verifier can now add a `Notes:` line for what applies to every example,
+  such as how it set up test data, and the report's header shows it
+  ([#168](https://github.com/michaelmarconi/agentic-engineering/issues/168)).
+
 ## [1.19.0] - 2026-12-10
 
 ### Added
