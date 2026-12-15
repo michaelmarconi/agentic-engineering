@@ -33,7 +33,7 @@ helper agent[^helper], it still shows one sub-step per agent, except on the comm
 
 [ADR 0065](0065-show-progress-checklist.md)[^adr] chose one list per place, so a project thread got only
 its checklist. The thread's session has a page showing everything the session writes, but not the
-checklist, so a person watching it during a long build sees nothing move.
+checklist, so a person watching it during a long build sees nothing move. This ADR replaces [ADR 0065](0065-show-progress-checklist.md) whole, so it repeats its sub-step rule.
 
 ## Options
 
@@ -117,7 +117,7 @@ line is running, but shows the list as written.
 
 | Skill | Shown when | Steps | Steps that split into sub-steps |
 | --- | --- | --- | --- |
-| /build, which builds code from a plan (the document describing the work) | the checks before building pass | one per requirement of the plan, in the order the plan lists them; reviews of the code; corrections; check that the corrections broke nothing; give the person the work and reports | reviews of the code: build review, security review, code review |
+| /build, which builds code from a plan (the document describing the work) | the checks before building pass | one per requirement of the plan, in the order the plan lists them; reviews of the code; corrections; check that the corrections broke nothing; give the person the work and reports | reviews of the code: build review (the work against its plan), security review, code review (bugs in the code) |
 | /audit, which looks for code and documents that disagree | its script has listed the documents to check | check each document; recheck the findings; report | check each document: one per spec[^spec] or ADR, and the brief[^brief] when it is checked; recheck the findings: one per document with findings |
 | /verify, which tries the running product against its specs | the person agrees the list | one per spec; report | each spec: try its examples, then try to disprove the verdicts |
 | Document review in the commands that write documents: /brief, /spec, /adr, /plan, /practices | the review starts | review; corrections; check that the corrections broke nothing; give the person the document and reports | review: review against the skill's list of pass-or-fail checks; check for words a newcomer could not follow |
