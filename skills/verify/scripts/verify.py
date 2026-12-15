@@ -45,8 +45,9 @@ report --scope <what was checked> --commit <commit> [--scratchpad <folder>] --se
     commands in a collapsed block. When `origin` is on GitHub, the spec, each requirement and each
     example link to the spec at the commit checked; otherwise they give their line in the spec.
     Prints the file's path first, then each heading and each section it filled with its length,
-    and the file as written. It refuses a commit the repository does not have, and an agent report
-    it cannot read, naming the agent and the line, or whose examples differ from the other agent's.
+    and the file as written. It refuses a commit the repository does not have, and, naming the agent
+    and the line, an agent report with no `Document:` line, a verdict word it does not know or an
+    example given twice.
     Then writes each checked spec's record, docs/verification/<the spec's path under docs/specs/,
     ending .verified.md>: a line saying it is a history, not the product's current state, and one
     table, Requirement | Example | Last checked | Verdict | Commit | Fingerprint, a row per example
@@ -338,6 +339,9 @@ VERDICTS = {"verifier": ("pass", "fail", "not checked"), "verify-checker": ("con
 RESULTS = {"pass": "✅ Pass", "fail": "❌ Fail", "not checked": "⚠️ Not checked", "disputed": "⚠️ Disputed"}
 REQUIREMENT_LINE = re.compile(r"^(\d+)\.\s+(\S.*?)\s*$")
 EXAMPLE_LINE = re.compile(r"^-\s+(\S.*?):\s*([A-Za-z][A-Za-z ]*?)\s*\.?\s*$")
+# A line that fits no entry but opens with a number, perhaps after "Requirement" or markup such as
+# "### ", is taken for a requirement line written wrongly.
+GARBLED_REQUIREMENT = re.compile(r"^\W*(?:requirement\s*)?\d", re.IGNORECASE)
 LABEL = re.compile(r"^(\s*)- (Did|Saw|Why):(\s)")
 GITHUB = re.compile(r"^(?:https?://(?:[^@/]+@)?github\.com/|git@github\.com:|ssh://git@github\.com/)"
                     r"([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
@@ -477,6 +481,9 @@ def read_agent(agent, text, where):
             report["examples"].append(example)
         else:
             report["stray"].append(line)
+            if GARBLED_REQUIREMENT.match(line):
+                # Examples after a garbled requirement line are not filed under the one before it.
+                requirement = None
     while report["commands"] and not report["commands"][-1].strip():
         report["commands"].pop()
     seen = set()
@@ -584,14 +591,18 @@ def laid_out(root, commit, scope, kept):
         verifier, checker = read.get("verifier"), read.get("verify-checker")
         if verifier and verifier["started"]:
             header.append(f"- **Product:** {verifier['started']}" + (f" ({path})" if len(paths) > 1 else ""))
-        if verifier and verifier["notes"]:
-            header.append(f"- **Notes:** " + "\n".join(verifier["notes"]) + (f" ({path})" if len(paths) > 1 else ""))
+        if verifier and any(line.strip() for line in verifier["notes"]):
+            # Each continuing line is set two spaces in, so it stays inside the bullet whatever its own indent.
+            shown_notes = [verifier["notes"][0]] + ["  " + line.strip() for line in verifier["notes"][1:]]
+            header.append("- **Notes:** " + "\n".join(shown_notes).strip() + (f" ({path})" if len(paths) > 1 else ""))
         requested = (agents.get("verifier") or {}).get("requested") or []
         rows, notes = spec_results(path, verifier, checker, requested, path, links.requirements(path))
         notes += [stray_note(agent, path, read[agent]["stray"]) for agent in ("verifier", "verify-checker")
                   if read.get(agent) and read[agent]["stray"]]
-        # Only verdicts the checker saw stand, so a run whose checker failed records nothing.
-        checked[path] = [row[0] for row in rows] if checker is not None and checker["error"] is None else []
+        # Only verdicts the checker saw stand, so a run whose checker failed records nothing, and an
+        # example only one agent reported keeps its earlier row.
+        checked[path] = ([row[0] for row in rows if row[1] is not None and row[2] is not None]
+                         if checker is not None and checker["error"] is None else [])
         unchecked += bool(checker is None or checker["error"] is not None or verifier is None
                           or verifier["error"] is not None or any(r[1] is None or r[2] is None for r in rows))
         numbers.update(row[0][0] for row in rows)

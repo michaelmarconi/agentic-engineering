@@ -525,6 +525,28 @@ class Report(Reports):
         checker = CHECKER.replace("Document: {doc}\n", "Document: {doc}\n```\n")
         self.assertIn("````text\n```\n````", self.section(self.run_both(checker=checker), "Result"))
 
+    def test_examples_after_a_garbled_requirement_line_are_not_filed_under_the_one_before(self):
+        verifier = VERIFIER.replace("2. Report the count\n", "Requirement 2 - Report the count\n")
+        text = self.run_both(verifier=verifier)
+        result = self.section(text, "Result")
+        self.assertNotIn("| 1 | Pull new mail (line 15) | Count", result)
+        self.assertIn("| 2 | Report the count (line 35) | Count (line 39) | ⚠️ Not checked |", result)
+        self.assertIn("```text\nRequirement 2 - Report the count\n- Count: fail\n", result)
+
+    def test_examples_after_a_numbered_heading_are_not_filed_under_the_one_before(self):
+        verifier = VERIFIER.replace("2. Report the count\n", "### 2) Report the count\n")
+        result = self.section(self.run_both(verifier=verifier), "Result")
+        self.assertNotIn("| 1 | Pull new mail (line 15) | Count", result)
+
+    def test_notes_continuation_lines_stay_inside_the_bullet(self):
+        verifier = VERIFIER.replace("started\n", "started\nNotes: setup\n ## Caveats\n", 1)
+        top = self.run_both(verifier=verifier).split("\n## Result", 1)[0]
+        self.assertIn("- **Notes:** setup\n  ## Caveats\n", top)
+
+    def test_empty_notes_line_writes_no_header_line(self):
+        verifier = VERIFIER.replace("started\n", "started\nNotes:\n", 1)
+        self.assertNotIn("**Notes:**", self.run_both(verifier=verifier))
+
     def test_notes_line_shown_in_the_header(self):
         verifier = VERIFIER.replace("started\n", "started\nNotes: dates are set on adding, so the sender was used.\n", 1)
         text = self.run_both(verifier=verifier)
@@ -686,6 +708,21 @@ class Record(Reports):
         self.git("commit", "-q", "-m", "rename", "--", DOC, "docs/specs/renamed.spec.md")
         self.report("## What needs doing\n\nNothing.\n", commit=self.git("rev-parse", "HEAD"))
         self.assertEqual(self.record(), before)
+
+    def test_example_only_one_agent_reported_keeps_its_earlier_row(self):
+        self.start(DOC)
+        self.both()
+        self.assertEqual(self.report("## Caveats\n\n- None.\n")[0], 0)
+        before = [row for row in self.rows() if "| No new mail |" in row]
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "record")
+        self.start(DOC)
+        checker = CHECKER.replace("- No new mail: confirmed\n  - Did: Looked for a way to empty the server.\n"
+                                  "  - Saw: none is named\n", "")
+        self.both(checker=checker)
+        code, out, err = self.report("## Caveats\n\n- None.\n")
+        self.assertEqual(code, 0, err)
+        self.assertEqual([row for row in self.rows() if "| No new mail |" in row], before)
 
     def test_no_checker_report_records_nothing(self):
         self.run_both()
