@@ -143,7 +143,7 @@ with a one-line summary of what it found. While the three reviews run, their ste
 one sub-step each, Build review, Security review and Code review, ticked as each finishes; then the
 step comes back, ticked. On the command line's task list the step stays one line and each review's
 summary is printed instead. A plugin hook reminds the agent each time a review agent finishes
-([ADR 0065](../adrs/0065-show-progress-checklist.md),
+([ADR 0070](../adrs/0070-show-progress-session.md),
 [ADR 0063](../adrs/0063-scripts-list-steps-hook.md)).
 
 If a build stops halfway, for whatever reason, start a new session on the same branch and run

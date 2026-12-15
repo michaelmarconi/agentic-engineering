@@ -1,5 +1,5 @@
 """Tests for progress_nudge.py, the hook that prompts a progress update after each helper agent
-(docs/adrs/0063, 0065)."""
+(docs/adrs/0063, 0070)."""
 
 import json
 import os
