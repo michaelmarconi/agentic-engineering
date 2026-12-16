@@ -6,6 +6,16 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.21.1] - 2026-12-16
+
+### Fixed
+
+- In the Code tab of the Claude desktop app, `/build`, `/audit`, `/verify` and `/spike` now write
+  their files into the session's scratchpad, so you can open the report from the reply. Their
+  scripts used to refuse the desktop app's scratchpad, because its path holds no session id, and
+  the report ended up in a folder the app cannot open
+  ([ADR 0071](docs/adrs/0071-scratchpad-hooks-name.md), #171).
+
 ## [1.21.0] - 2026-12-15
 
 ### Changed
