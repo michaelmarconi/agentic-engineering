@@ -93,6 +93,23 @@ class Repo(unittest.TestCase):
         return self.git("log", "--format=%s").splitlines()
 
 
+class DesktopScratchpad(Repo):
+    """Issue #171: the desktop app's scratchpad names no session in its path (docs/adrs/0071)."""
+
+    def test_report_written_in_a_scratchpad_with_no_session_id_in_its_path(self):
+        desktop = os.path.join(self.tmp.name, "s", "398314914402", "scratchpad")
+        os.makedirs(desktop)
+        self.put("src/thing.py", "print('thing')\n")
+        out = io.StringIO()
+        with redirect_stdout(out), mock.patch("sys.stdin", io.StringIO("")):
+            code = hand_over.main(["--repo", self.dir, "--plan", PLAN, "--message", "Build the thing",
+                                   "--scratchpad", desktop, "--session", "s1", "--report", "-",
+                                   "--release-note", NOTE])
+        self.assertEqual(code, 0, out.getvalue())
+        path, _ = self.report_file(out.getvalue())
+        self.assertTrue(path.startswith(os.path.join(desktop, "agentic") + os.sep), path)
+
+
 class Commit(Repo):
     def test_work_committed_with_the_message(self):
         self.put("src/thing.py", "print('thing')\n")
