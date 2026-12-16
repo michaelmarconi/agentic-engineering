@@ -25,8 +25,8 @@ every app, and a report is read once, soon after its run.
 
 [ADR 0051](0051-every-file-outside-scratchpad.md) chose the scratchpad, and had scripts accept only a
 path ending in the session's own id, the only layout Claude Code then used. The Claude Code desktop
-app now puts the scratchpad at a path with no session id in it. Scripts there refuse the folder
-Claude is told to use, so a build's report lands where the app cannot open it. This ADR replaces
+app now puts the scratchpad at a path with no session id in it. Scripts there refuse that
+folder, so a build's report lands where the app cannot open it. This ADR replaces
 [ADR 0051](0051-every-file-outside-scratchpad.md) whole, so it repeats its choice of folder.
 
 ## Options
@@ -44,6 +44,7 @@ Claude is told to use, so a build's report lands where the app cannot open it. T
 - Good: a script and the hooks always use the same folder, so a build's records and its report stay together.
 - Bad: a report is gone once the scratchpad is cleared; a copy attached in a project thread stays.
 - Bad: a script run before any hook has run in the session can only accept the older layout.
+- Bad: untested, at the person's word: that the desktop app opens files at the new path.
 
 ## Out of scope
 
