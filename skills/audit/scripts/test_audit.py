@@ -781,12 +781,18 @@ class Report(Project):
         _, text = self.written(self.report("", "--scope", "all"))
         self.assertNotIn("left from an audit", text)
 
-    def test_another_sessions_scratchpad_refused(self):
-        other = os.path.join(self.tmp.name, "s0", "scratchpad")
+    def test_folder_not_named_scratchpad_refused(self):
+        other = os.path.join(self.tmp.name, "s1", "notes")
         os.makedirs(other)
         done = self.run_audit("start", "--scratchpad", other, "--session", "s1")
         self.assertEqual(done.returncode, 1)
-        self.assertIn("is not the scratchpad of session s1", done.stderr)
+        self.assertIn("is not a folder named scratchpad", done.stderr)
+
+    def test_scratchpad_with_no_session_id_in_its_path_accepted(self):
+        desktop = os.path.join(self.tmp.name, "s", "398314914402", "scratchpad")
+        os.makedirs(desktop)
+        done = self.run_audit("start", "--scratchpad", desktop, "--session", "s1")
+        self.assertEqual(done.returncode, 0, done.stderr)
 
     def test_nothing_written_in_the_project(self):
         self.init()

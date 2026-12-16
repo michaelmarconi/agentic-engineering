@@ -1,5 +1,5 @@
 """Tests for plugin_folder.py, which says where the plugin keeps the files it writes outside the
-repository: the session's scratchpad (docs/adrs/0051)."""
+repository: the session's scratchpad (docs/adrs/0071)."""
 
 import os
 import stat
@@ -41,10 +41,18 @@ class Given(Base):
         self.assertEqual(plugin_folder.root(self.scratchpad + "/", SESSION),
                          os.path.join(self.scratchpad, "agentic"))
 
-    def test_another_sessions_scratchpad_refused(self):
-        with self.assertRaises(plugin_folder.FolderError) as caught:
-            plugin_folder.root(self.scratchpad, "another-session")
-        self.assertIn("another-session", str(caught.exception))
+    def test_scratchpad_with_no_session_id_in_its_path_accepted(self):
+        # The desktop app's layout (docs/adrs/0071): the path names no session.
+        desktop = os.path.join(self.tmp.name, "claude-0", "s", "398314914402", "scratchpad")
+        os.makedirs(desktop)
+        self.assertEqual(plugin_folder.root(desktop, SESSION), os.path.join(desktop, "agentic"))
+
+    def test_file_named_scratchpad_refused(self):
+        path = os.path.join(self.tmp.name, "s", "1", "scratchpad")
+        os.makedirs(os.path.dirname(path))
+        open(path, "w").close()
+        with self.assertRaises(plugin_folder.FolderError):
+            plugin_folder.root(path, SESSION)
 
     def test_mistyped_path_refused(self):
         mistyped = self.scratchpad.replace("/claude-0/", "/claude-0-")

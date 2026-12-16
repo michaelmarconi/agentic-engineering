@@ -58,7 +58,7 @@ Exit codes: 0 when every step that applied succeeded, or --open-findings found f
 commit, the push or the report file failed, or --reviews-passed was given for a plan that is not
 `Ready to build 🟢` (the plan is then left as it is, and the rest still runs); 2 when it refused to
 start, could not use Claude's sections, was given an unusable release note or a --scratchpad that
-is not this session's, changing nothing in the repository; 3 when
+is not an existing folder named scratchpad, changing nothing in the repository; 3 when
 --open-findings found nothing that can be accepted.
 """
 

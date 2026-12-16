@@ -181,13 +181,13 @@ class Refusals(Project):
             self.assertIn("Ready to run 🟢", done.stderr)
             self.assertEqual(self.text(), before)
 
-    def test_refuses_another_sessions_scratchpad(self):
+    def test_refuses_a_folder_not_named_scratchpad(self):
         self.put(record())
-        other = os.path.join(self.tmp.name, "s0", "scratchpad")
+        other = os.path.join(self.tmp.name, "s1", "notes")
         os.makedirs(other)
         done = self.run_spike(data=other)
         self.assertEqual(done.returncode, 1)
-        self.assertIn("is not the scratchpad of session s1", done.stderr)
+        self.assertIn("is not a folder named scratchpad", done.stderr)
         self.assertNotIn("### Run", self.text())
 
     def test_refuses_a_record_without_a_command(self):
