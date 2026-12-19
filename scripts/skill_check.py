@@ -120,7 +120,7 @@ ANSWER_RULES = (
 )
 
 # The skills that write a lifecycle document, which names its kind in its frontmatter's `type:`.
-DOCUMENT_SKILLS = ("brief", "spec", "adr", "plan", "spike")
+DOCUMENT_SKILLS = ("brief", "domain", "spec", "adr", "plan", "spike")
 # The skills that run the review sequence on a document. Its shared steps are written once, in the
 # Review process section of the lifecycle page, and each skill holds one sentence pointing there,
 # naming the ending it follows (docs/adrs/0053). /build reviews code by its own sequence.

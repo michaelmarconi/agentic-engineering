@@ -30,7 +30,7 @@ above the project still reads and searches the right one. Everything it saves is
 relative paths. It refuses the start when none of the files exists, or when they sit in different
 repositories. A draft has no file, so its requests are left as they are.
 
-Every review has two parts that run side by side: the skill's own reviewer (spec, brief, adr, plan,
+Every review has two parts that run side by side: the skill's own reviewer (spec, brief, domain, adr, plan,
 feedback, practices, spike or release) and the shared language checker, which checks the wording (see docs/adrs/0013).
 
 - Before either starts, it saves the document's text. A part joins the latest review of that
@@ -135,6 +135,7 @@ RUNS = "background-runs.json"  # beside the reviews; their names are hashes, so 
 REVIEWERS = {
     "spec-reviewer": ("spec", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "brief-reviewer": ("brief", ["docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
+    "domain-reviewer": ("domain", ["docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "adr-reviewer": ("adr", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "feedback-reviewer": ("feedback", []),
     "release-reviewer": ("release", []),

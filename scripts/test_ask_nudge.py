@@ -70,7 +70,7 @@ class Note(unittest.TestCase):
 
 class SkillStart(unittest.TestCase):
     def test_an_asking_skill_brings_the_note(self):
-        for name in ("agentic:brief", "agentic:spec", "agentic:adr", "agentic:plan", "agentic:spike",
+        for name in ("agentic:brief", "agentic:domain", "agentic:spec", "agentic:adr", "agentic:plan", "agentic:spike",
                      "agentic:practices", "agentic:build", "spec", "another-plugin:plan"):
             self.assertEqual(note_of(ask_nudge.handle(skill(name)), "PostToolUse"), ask_nudge.NOTE, name)
 

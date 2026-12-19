@@ -198,7 +198,7 @@ class Relay(unittest.TestCase):
 
     def test_checkers_of_other_documents_may_read_spike_records(self):
         for agent, path in (("adr", "docs/adrs/0001-use-x.md"), ("plan", "docs/plans/2026-10-29-x.md"),
-                            ("brief", "docs/brief.md")):
+                            ("brief", "docs/brief.md"), ("domain", "docs/domain.md")):
             self.put(path, "v1\n")
             self.review(agent=f"agentic:{agent}-reviewer", prompt=f"Document: {path}\nReview.")
             self.put(path, "v2\n")

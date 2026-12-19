@@ -1,0 +1,47 @@
+# Domain model rubric
+
+Each check passes or fails. `/domain` reads this while writing; the domain model reviewer reads it
+while checking, and quotes the domain model as evidence for every failure.
+
+1. **Shape.** Its frontmatter holds only `type: Domain`; the domain model has no status, so no
+   `status:`. Under a title naming the product comes one sentence saying what the document covers.
+   With more than one area, an Overview section comes next, holding one Mermaid `classDiagram` of
+   the core concepts, names only, and a short paragraph saying how they fit together. Then come the
+   areas, each a `##` section opening with one Mermaid `classDiagram`, then one `###` entry per
+   concept in its diagram. Open questions comes last. Nothing explains the notation or how the
+   document is built.
+2. **Entry layout.** Every entry is a paragraph defining the concept, then three bullets in this
+   order: `**Example:**`, `**Not to be confused with:**` and `**Avoid:**`.
+3. **Is, not happens.** Every definition says what something is. None says what happens, when, or
+   what the product does in response, such as "a new task goes into the inbox" or "done tasks are
+   hidden after 30 days": that belongs in a spec. A condition that tells one thing from another,
+   such as "a project with no task on next actions", is a definition and passes.
+4. **No data model.** No definition and no diagram names a type, a format, a limit, an identifier,
+   a timestamp kept for the software's own sake, storage or any technology, such as "title: string",
+   "at most 200 characters", "id" or "kept in SQLite". What a concept holds is named as the person
+   would name it on paper, such as "due date".
+5. **Diagrams match entries.** Every box in an area's diagram has an entry in that area, and every
+   entry is a box in its area's diagram. Every box in the Overview has an entry somewhere. A concept
+   lists what it holds in its own area's diagram only, and appears as a bare name in any other.
+6. **Lines say how many.** Every line between two boxes, other than a `<|--` "kind of" line, has a
+   name and a count on each end, such as `"*" --> "0..1" : part of`.
+7. **Diagrams stay small.** No diagram holds more than about ten boxes.
+8. **One meaning each.** No concept has two entries, no two concepts mean the same thing, and no
+   concept's name appears among another concept's words to avoid.
+9. **Avoided words unused.** No sentence in the document uses a word that an entry says to avoid,
+   for the concept it is avoided for.
+10. **Nothing guessed.** The domain model states only what the person said or showed, or what an
+    established method they named defines. It carries no guesses, hedges ("probably", "we assume",
+    "likely") or inline markers such as [A] or [?]. Each question asks one thing.
+11. **References.** The domain model does not refer to the brief, a spec, an ADR, a plan or a spike
+    record in any way: no hyperlink, path or title. Those can change or be deleted without the
+    domain model being touched, so the reference would go stale. It refers to outside material only
+    by a web link. It never refers, by hyperlink, path or title, to material handed over in the
+    conversation, to anything outside the repository, or to a file under `docs/` that is not a
+    lifecycle document. Code is named only as plain text, such as a path in backticks, never linked.
+12. **Proposed answers.** Each open question's "**Proposed:**" line makes one proposal, a single
+    decision the person can accept in a word or replace, and its "**Why:**" line gives the reason,
+    which the proposal does not repeat; a second proposal hidden in either line fails, since it
+    belongs in a question of its own. The layout itself, a numbered heading, the context and a block
+    quote holding both lines, is checked by the status hook, not here. Where nothing the person
+    said, showed or named points to an answer, it proposes no guess: it says what would settle it.

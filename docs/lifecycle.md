@@ -14,7 +14,7 @@ The [README](../README.md) lists the skills and covers installing the plugin.
 flowchart LR
     subgraph Decide[Decide what to build]
         direction LR
-        Brief --> Spec --> Spike --> ADR
+        Brief --> Domain[Domain model] --> Spec --> Spike --> ADR
     end
     subgraph Make[Build it]
         direction LR
@@ -52,23 +52,24 @@ flowchart LR
 
 ### The documents
 
-The lifecycle keeps its thinking in five kinds of document, each a Markdown file in your
+The lifecycle keeps its thinking in six kinds of document, each a Markdown file in your
 repository's `docs/` folder:
 
 - **Brief:** what the product is, who it is for and why.
+- **Domain model:** the concepts the product works with, what each means and how they relate.
 - **Spec:** what one capability of the product should do, and how we will know it does.
 - **ADR:** an architecture decision record, one technical decision and why it was made.
 - **Plan:** one piece of work that builds part of a spec or an ADR.
 - **Spike record:** one hypothesis tested by a throwaway experiment, with its code, every run's
   output and the finding.
 
-Every kind but the brief has a status, which says how far along the document is, not whether the
+Every kind but the brief and the domain model has a status, which says how far along the document is, not whether the
 software does what it says: that is found by checking the software against it.
 
 How long each lasts decides what may refer to it:
 
-- **Lasting:** the brief, specs and ADRs, the project's record. They stay while true, and change by
-  being edited (the brief and specs) or superseded (ADRs).
+- **Lasting:** the brief, the domain model, specs and ADRs, the project's record. They stay while
+  true, and change by being edited (the brief, the domain model and specs) or superseded (ADRs).
 - **Temporary:** plans and spike records. Once built or finished they are never changed again, and
   they may be deleted whenever nobody needs them, so nothing [refers](#references) to them.
 - **Throwaway:** the reports of reviews, `/build`, `/verify` and `/audit`. They never enter the
@@ -195,6 +196,22 @@ in place.
   `/audit` finds any later. You settle it once, by changing the spec, superseding the ADR or
   changing the brief.
 
+### Domain model
+
+File: `docs/domain.md`, one per product.
+
+The domain model has no status, like the brief: it is edited in place as the product's concepts
+settle and change.
+
+- **What something is, never what happens.** Each concept is defined by what it is, what it holds
+  in the words a person would use on paper and how it relates to the others, drawn as UML class
+  diagrams. What happens belongs in a spec, and how data is stored, its types and identifiers, in
+  an ADR and the code.
+- **Specs copy its words.** A spec states in its own words the concepts it relies on and never
+  refers to the domain model, so a spec stays as it was accepted. `/domain` lists the specs a
+  change to the model leaves disagreeing with it, and you settle each by changing the spec or the
+  model.
+
 ### Spec
 
 File: `docs/specs/**/<subject>.spec.md`, one per capability.
@@ -287,9 +304,9 @@ stateDiagram-v2
 - **Frontmatter**, the settings block at the top of the file:
 
   ```yaml
-  type: ADR               # Brief, Spec, ADR, Plan or Spike, so the title never says it
+  type: ADR               # Brief, Domain, Spec, ADR, Plan or Spike, so the title never says it
   number: 0007            # ADRs only: the four digits the file name starts with
-  status: Accepted 👍     # all but the brief: word, then emoji
+  status: Accepted 👍     # all but the brief and the domain model: word, then emoji
   date: 2026-11-19        # the day the status was set
   ```
 
@@ -342,8 +359,8 @@ flowchart LR
 - A plan refers to the specs and ADRs it builds, and a spike record to the document waiting on
   its finding: once built or finished, each is a record of how those documents stood.
 - An ADR refers to other ADRs by number, linked to their files, since a decided ADR never moves.
-- Nothing refers to a temporary document. Otherwise the brief, specs and ADRs never refer to one
-  another in any way: either end could change or be deleted without the other being touched. A
+- Nothing refers to a temporary document. Otherwise the brief, the domain model, specs and ADRs
+  never refer to one another in any way: either end could change or be deleted without the other being touched. A
   spec or ADR that uses a spike's finding states its evidence in its own words.
 - **Documents stand on their own.** Every document links only to the lifecycle's documents, as
   above, and to the web. Material it was drafted from, such as notes, a requirements document or a
@@ -648,7 +665,7 @@ The steps are the same every run:
 | /build | the checks before building pass | the lines `python3 "${CLAUDE_PLUGIN_ROOT}/skills/build/scripts/steps.py" --plan <the plan's path>` prints: each requirement, in the order the plan lists them, then reviews of the code; corrections; check that the corrections broke nothing; give you the work and reports | reviews of the code: Build review, Security review, Code review |
 | /audit | its script has listed the documents to check | check each document; recheck the findings; report | check each document: one per spec or ADR, and the brief when it is checked; recheck the findings: one per document with findings |
 | /verify | you agree the list | one per spec; report | each spec: Try its examples, Try to disprove the verdicts |
-| The review of a document in /brief, /spec, /adr, /plan and /practices | the review starts | review; corrections; check that the corrections broke nothing; give you the document and reports | review: Review, Plain words check |
+| The review of a document in /brief, /domain, /spec, /adr, /plan and /practices | the review starts | review; corrections; check that the corrections broke nothing; give you the document and reports | review: Review, Plain words check |
 | /spike | the run starts | one per run of the experiment; review of the experiment's result | none |
 | /deploy | you say yes | deploy; check, which can wait minutes to pass; reply | none |
 

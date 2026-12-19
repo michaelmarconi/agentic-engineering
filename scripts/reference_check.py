@@ -2,7 +2,7 @@
 """Refuse a lifecycle document that links to anything but another lifecycle document or the web.
 
 Claude Code runs this as a PreToolUse hook on Write, Edit and MultiEdit, from status_check.sh.
-It reads the hook's JSON from stdin and, for the project's docs/brief.md, a *.spec.md under its
+It reads the hook's JSON from stdin and, for the project's docs/brief.md, its docs/domain.md, a *.spec.md under its
 docs/specs/, or a *.md directly in its docs/adrs/, docs/plans/ or docs/spikes/ (the project
 being the git repository holding the file, or the session folder when none does: docs/adrs/0046), works out what the file would contain after the edit. It reads every
 inline link and image, `[text](target)` or `[text](<target>)`, every reference definition,
@@ -13,7 +13,7 @@ outside code spans and fenced code blocks, and refuses the edit if it adds a tar
 - an absolute path, or one starting `~`;
 - a relative path that leaves the project;
 - a relative path to anything in the project, file or folder, code included, that is not a
-  lifecycle document: the brief, a spec, an ADR, a plan or a spike record;
+  lifecycle document: the brief, the domain model, a spec, an ADR, a plan or a spike record;
 - in an ADR, a relative path to an ADR under docs/adrs/ with no file of exactly that name, so
   that a link to an earlier ADR, such as `[ADR 0001](0001-example-subject.md)`, leads to it on
   every system, whatever its file names' case rules.
@@ -54,7 +54,7 @@ is_brief = status_check.is_brief
 
 
 def is_lifecycle_document(path):
-    return (is_brief(path) or status_check.is_spec(path) or status_check.is_adr(path)
+    return (is_brief(path) or status_check.is_domain(path) or status_check.is_spec(path) or status_check.is_adr(path)
             or status_check.is_plan(path) or status_check.is_spike(path))
 
 
@@ -122,6 +122,8 @@ def check(payload):
         return None
     if is_brief(path):
         kind = "brief"
+    elif status_check.is_domain(path):
+        kind = "domain model"
     elif status_check.is_spec(path):
         kind = "spec"
     elif status_check.is_adr(path):
