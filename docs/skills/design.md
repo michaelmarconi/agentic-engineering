@@ -150,10 +150,12 @@ Run `/agentic:design` and say what you want:
 - **Change:** change a design. `/design` makes a new canvas from the saved copy, never reopening an
   old one, and gives you its address. You work on it as for a new design.
 - **Save:** copy the canvas into the repository. `/design` asks for the canvas's address unless it
-  made the canvas in the same session, and for a design not saved before, its title. It downloads every frame, image, note and the page
-  script from the canvas, then its script saves them under `canvas/`, keeps the fonts its frames
-  use as files, points each frame at the saved copies, writes `design.md` and returns it to
-  `Draft 📝`. Then it has the design reviewed.
+  made the canvas in the same session, and for a design not saved before, its title. It downloads
+  every frame, image, note and the page script from the canvas, then its script saves them under
+  `canvas/`, keeps the fonts its frames use as files, points each frame at the saved copies, writes
+  `design.md` and returns it to `Draft 📝`. Then it has the design reviewed. Once the review has
+  ended, it offers to delete the canvases it made for this design, since the next change starts
+  from a new one; it deletes one only if you say so.
 - **Accept:** mark a design `Accepted 👍` once you have looked at it and signed it off.
 
 Each frame on the canvas becomes one frame of the design. When `/design` saves, it asks you to
@@ -162,17 +164,19 @@ one question at a time, as [the lifecycle page](../lifecycle.md#asking-you-quest
 
 ## Looking at a design
 
-You always look at a design as saved in the repository, never on a canvas, since the saved copy is
-what you sign off and what gets built. In each place the plugin runs:
+You always look at a design as saved in the repository, since the saved copy is what you sign off
+and what gets built. In each place the plugin runs:
 
 - **Claude Code command line and desktop:** `/design` names each frame's saved file for you to open
   in a browser. It opens with no network.
-- **Claude project thread:** a thread shows pictures but not web pages, so `/design` draws each
-  frame from the saved copy in a browser and attaches one picture per frame. Where the session has
-  no browser to draw with, it says so and names the saved files instead.
+- **Claude project thread:** a thread can't show a saved frame, so `/design` makes a new canvas from
+  the saved copy, as Change does, and links it. Where the connector isn't turned on, it draws each
+  frame in a browser and attaches one picture per frame instead, and where the session has no
+  browser either, it says so and names the saved files.
 
-A picture is only a view: the browser that draws it may lack something the saved copy holds, so
-the saved files remain the design. `design.md` itself is shown to you as
+A canvas made this way is only a view of the saved copy, and a picture may lack something the
+saved copy holds, such as a font the drawing browser can't show, so the saved files remain the
+design. `design.md` itself is shown to you as
 [Showing a file to you](../lifecycle.md#showing-a-file-to-you) says.
 
 ## Review
