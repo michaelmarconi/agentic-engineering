@@ -729,7 +729,7 @@ def check(payload):
         except (OSError, UnicodeDecodeError) as error:
             return f"{os.path.basename(path)}: could not read the {kind} to check its status ({error})."
     old = lifecycle_status(before, statuses) if before is not None else None
-    name = os.path.basename(path)
+    name = document_name(path, kind)
     after = after_edit(payload.get("tool_name"), tool_input, before)
     if after is None:
         if old in statuses:
@@ -864,7 +864,7 @@ def title_problem(path, kind, before, after):
 
 
 def lifecycle_problem(path, kind, statuses, rules, before, after, old, new, written):
-    name = os.path.basename(path)
+    name = document_name(path, kind)
     if old not in statuses and new not in statuses:
         # A new document is refused any lifecycle status, even one only another kind uses, as
         # `Built ✅` on a spec; a new ADR is refused any status at all.
@@ -912,7 +912,7 @@ def spec_rules(path, before, after, old, new):
     return None
 
 
-FRAME_ROW = re.compile(r"^\|\s*`([^`]+)`\s*\|")
+FRAME_ROW = re.compile(r"^\|\s*`([^`]+)`[^|]*\|")
 
 
 def design_frames(text):
@@ -922,7 +922,7 @@ def design_frames(text):
 
 def design_rules(path, before, after, old, new):
     """A design is `Draft 📝` or `Accepted 👍`, as a spec is, and is accepted only with a frame."""
-    name = os.path.basename(os.path.dirname(path))
+    name = document_name(path, "design")
     if old not in SPEC_STATUSES:
         return None
     if new == old:

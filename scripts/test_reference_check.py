@@ -359,6 +359,13 @@ class Designs(Workspace):
         reason = self.write("[login](../../specs/login.spec.md)\n", self.design)
         self.assertIn("../../specs/login.spec.md", reason)
 
+    def test_a_design_may_not_link_within_itself(self):
+        self.assertIn("#frames", self.write("See [the frames](#frames).\n", self.design))
+
+    def test_refusals_name_the_designs_folder(self):
+        reason = self.write("[x](https://example.com)\n", self.design)
+        self.assertTrue(reason.startswith("checkout-flow.design:"), reason)
+
     def test_a_design_naming_its_files_as_plain_text_passes(self):
         self.assertIsNone(self.write("| `checkout-flow/x` | `canvas/Main.dc.html` | The basket |\n", self.design))
 

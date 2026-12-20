@@ -179,6 +179,9 @@ class Relay(unittest.TestCase):
         self.assertIn(os.path.join(ROOT, "skills", "plan", "references", "rubric.md"), prompt)
         self.assertIn("docs/specs/, docs/adrs/, docs/plans/", prompt)
 
+    def test_checker_of_a_plan_may_read_the_designs_it_names(self):
+        self.assertIn("docs/designs/", review_relay.REVIEWERS["plan-reviewer"][1])
+
     def test_checker_of_a_plan_may_read_the_practices_it_keeps_to(self):
         plan = "docs/plans/2026-10-29-x.md"
         self.put(plan, "v1\n")

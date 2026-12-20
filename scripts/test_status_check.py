@@ -2232,6 +2232,15 @@ class Design(DesignWorkspace):
         self.put(design())
         self.assertIn("'checkout'", self.edit("# Checkout flow", "# Payment flow"))
 
+    def test_refusals_name_the_designs_folder(self):
+        self.put(design())
+        reason = self.edit("date: 2026-11-10\n", "date: 2026-11-10\ndate: 2026-11-10\n")
+        self.assertTrue(reason.startswith("checkout-flow.design:"), reason)
+
+    def test_a_frame_cell_may_hold_more_than_its_name(self):
+        frames = "| `checkout-flow/order-summary` (three items) | `canvas/Main.dc.html` | The basket |"
+        self.assertIsNone(self.accept(frames=frames))
+
     def test_other_files_in_a_design_left_alone(self):
         path = os.path.join(self.tmp.name, "docs", "designs", "checkout-flow.design", "canvas", "Main.dc.html")
         self.assertIsNone(self.write("<!doctype html>\n", path))

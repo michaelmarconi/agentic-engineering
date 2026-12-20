@@ -119,8 +119,9 @@ import agent_relay  # noqa: E402
 import plugin_folder  # noqa: E402
 import run_report  # noqa: E402
 
-KINDS = {"spec": SPEC_STATUSES, "ADR": ADR_STATUSES, "plan": STATUSES, "spike record": SPIKE_STATUSES}
-SETTLED = {"spec": ACCEPTED, "ADR": ACCEPTED, "plan": READY, "spike record": READY_TO_RUN}
+KINDS = {"spec": SPEC_STATUSES, "ADR": ADR_STATUSES, "plan": STATUSES, "spike record": SPIKE_STATUSES,
+         "design": SPEC_STATUSES}
+SETTLED = {"spec": ACCEPTED, "ADR": ACCEPTED, "plan": READY, "spike record": READY_TO_RUN, "design": ACCEPTED}
 # Statuses after which a document is never edited, so a layout finding could never be acted on.
 FROZEN = {"ADR": (ACCEPTED, REJECTED, SUPERSEDED), "plan": (BUILT,), "spike record": FINISHED}
 ADR_NAME = re.compile(r"^(\d{4})-.*\.md$", re.IGNORECASE)
@@ -156,12 +157,14 @@ def kind_of(relative):
         return "plan"
     if len(parts) == 3 and lower[:2] == ["docs", "spikes"] and lower[-1].endswith(".md"):
         return "spike record"
+    if len(parts) == 4 and lower[:2] == ["docs", "designs"] and lower[2].endswith(".design") and lower[3] == "design.md":
+        return "design"
     return None
 
 
 def named_like_a_document(kind, name):
     """Whether a file with no status is still clearly meant as a lifecycle document."""
-    if kind == "spec":
+    if kind in ("spec", "design"):
         return True
     if kind == "ADR":
         return bool(ADR_NAME.match(name))
@@ -225,16 +228,20 @@ def body(text):
 def allowed_reference(source_kind, target_kind):
     if source_kind == "ADR":
         return target_kind == "ADR"
+    if source_kind == "plan" and target_kind == "design":
+        return True
     return source_kind in ("plan", "spike record") and target_kind in ("spec", "ADR")
 
 
 def reference_problems(relative, kind, text, documents, project):
     """Each other lifecycle document this one links to or names by file, against the rule."""
-    if kind not in ("brief", "spec", "ADR", "plan", "spike record"):
+    if kind not in ("brief", "spec", "ADR", "plan", "spike record", "design"):
         return []
     by_name = {}
     for other in documents:
-        by_name.setdefault(other.rsplit("/", 1)[-1].lower(), []).append(other)
+        # A design is named by its folder, since every design's file is design.md.
+        parts = other.rsplit("/", 2)
+        by_name.setdefault((parts[-2] if documents[other][0] == "design" else parts[-1]).lower(), []).append(other)
     folder = os.path.dirname(os.path.join(project, relative))
     named = set()
     for line in body(text):

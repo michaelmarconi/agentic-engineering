@@ -221,7 +221,8 @@ File: `docs/adrs/NNNN-<subject>.md`, in one flat folder.
   number in its `supersedes:` and `superseded-by:` fields.
 - **Only a person decides an ADR.** A person accepts or rejects it by explicitly signing off its
   final, reviewed text. No skill or agent does it for them.
-- **No separate design document.** `Accepted 👍` ADRs and the code are the design.
+- **No separate document for software design.** `Accepted 👍` ADRs and the code are the design of
+  the software. How its screens look is a different thing, kept in designs.
 
 ```mermaid
 stateDiagram-v2

@@ -1,6 +1,7 @@
 """Tests for steps.py, which lists a build's steps from its plan (docs/adrs/0063)."""
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -54,6 +55,19 @@ class StepsTest(unittest.TestCase):
 
     def run_script(self, *args):
         return subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, text=True)
+
+    def test_frames_a_plan_builds_against_follow_its_requirements(self):
+        text = PLAN.replace("## ADRs", "## Designs\n\n- [Checkout flow](../designs/checkout-flow.design/design.md)\n"
+                            "  - `checkout-flow/order-summary`\n  - `checkout-flow/order-summary-empty`\n\n## ADRs")
+        self.assertEqual(steps.steps(self.write(text)),
+                         ["Column order", "Empty report", "Bad file", "checkout-flow/order-summary",
+                          "checkout-flow/order-summary-empty"] + FIXED)
+
+    def test_a_plan_naming_designs_alone_lists_its_frames(self):
+        text = re.sub(r"## Specs\n\n.*?\n\n## ADRs", "## Specs\n\nNone.\n\n## Designs\n\n"
+                      "- [Checkout flow](../designs/checkout-flow.design/design.md)\n  - `checkout-flow/order-summary`\n\n## ADRs",
+                      PLAN, flags=re.S)
+        self.assertEqual(steps.steps(self.write(text)), ["checkout-flow/order-summary"] + FIXED)
 
     def test_requirements_in_plan_order_then_the_fixed_steps(self):
         self.assertEqual(steps.steps(self.plan),

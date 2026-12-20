@@ -19,7 +19,7 @@ outside code spans and fenced code blocks, and refuses the edit if it adds a tar
 - in an ADR, a relative path to an ADR under docs/adrs/ with no file of exactly that name, so
   that a link to an earlier ADR, such as `[ADR 0001](0001-example-subject.md)`, leads to it on
   every system, whatever its file names' case rules;
-- in a design's design.md, any target at all, the web included: a design depends on nothing
+- in a design's design.md, any target at all, the web and its own headings included: a design depends on nothing
   outside its own folder (docs/adrs/0073), and names its files there as plain text.
 
 These documents stand on their own (docs/adrs/0054): they link only to each other and to the
@@ -98,7 +98,7 @@ def problem(source, target):
     """Why the target may not be referred to, or None if it may."""
     path = target.strip().partition("#")[0]
     if status_check.is_design(source):
-        return LINKS_NOWHERE if path else None
+        return LINKS_NOWHERE if target.strip() else None
     if not path or path.startswith("//"):
         return None
     scheme = doc_references.SCHEME.match(path)
@@ -181,7 +181,7 @@ def check(payload):
         )
     if not reasons:
         return None
-    return f"{os.path.basename(path)}: " + "\n\n".join(reasons)
+    return f"{status_check.document_name(path, kind)}: " + "\n\n".join(reasons)
 
 
 def main(argv=None):
