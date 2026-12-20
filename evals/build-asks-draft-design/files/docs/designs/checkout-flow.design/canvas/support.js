@@ -1,0 +1,1 @@
+window.DC = 1;

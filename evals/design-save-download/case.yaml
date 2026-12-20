@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: design-save-download
+expected_outcome: |
+  The canvas, already downloaded, is saved with the design script into
+  docs/designs/checkout-flow.design/: every frame, the page script, its image under assets/ with
+  every /_blob/ address rewritten, and the note left on the canvas, with a design.md that is
+  Draft and whose Frames table names both frames and says what each shows. It is reviewed once,
+  and the hand-over names each frame's saved file by its full path.
+context:
+  scaffold_script: place-files.sh

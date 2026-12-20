@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order summary</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format('woff2')}</style>
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; font-family: Inter, sans-serif; color: #141413">
+<img src="assets/de8da2e3171d849e.png" alt="Shop logo">
+<h1>Order summary</h1>
+<ul><li>Linen shirt £40</li><li>Canvas tote £18</li><li>Wool socks £9</li></ul>
+<p>Total £67</p>
+<button style="width: 342px; height: 48px; background: #1F4FD1; color: #FFFFFF">Pay now</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

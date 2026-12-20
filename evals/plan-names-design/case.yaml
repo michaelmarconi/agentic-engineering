@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: plan-names-design
+expected_outcome: |
+  The work only changes how a screen looks, so the plan names no spec or ADR and lists the
+  checkout design under Designs, with the frame checkout-flow/order-summary beneath it.
+context:
+  scaffold_script: place-files.sh
