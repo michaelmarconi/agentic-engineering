@@ -33,7 +33,9 @@ while checking, and quotes the domain model as evidence for every failure.
    avoid as a name for the concept it is avoided for.
 10. **Nothing guessed.** The domain model states only what the person said or showed, or what an
     established method they named defines. It carries no guesses, hedges ("probably", "we assume",
-    "likely") or inline markers such as [A] or [?]. Each question asks one thing.
+    "likely") or inline markers such as [A] or [?]. A default the person did not give, such as how
+    many of one thing another may have, is never stated as fact: it is a question, with that default
+    proposed. Each question asks one thing.
 11. **References.** The domain model does not refer to the brief, a spec, an ADR, a plan or a spike
     record in any way: no hyperlink, path or title. Those can change or be deleted without the
     domain model being touched, so the reference would go stale. It refers to outside material only
@@ -47,3 +49,8 @@ while checking, and quotes the domain model as evidence for every failure.
     belongs in a question of its own. The layout itself, a numbered heading, the context and a block
     quote holding both lines, is checked by the status hook, not here. Where nothing the person
     said, showed or named points to an answer, it proposes no guess: it says what would settle it.
+13. **Fits the brief.** No concept, relationship or count contradicts the brief's Goals, Out of
+    scope or Constraints, such as a concept for payments when the brief puts taking payment out of
+    scope. Concepts the brief doesn't mention never fail this check. A contradiction fails, and the
+    writer puts it to the person, proposing one of its two answers: change the domain model to fit,
+    or the person changes the brief. With no brief, this check passes.

@@ -40,12 +40,18 @@ diagram stays small, at about ten concepts, and a concept lists what it holds in
 Run `/domain` and say what you want: a new domain model, or a concept to add, rename or change.
 
 - **Drafts from the conversation.** It drafts from what you said and what you point it to, reads
-  the existing domain model and the brief, and, where your product follows an established method
+  the existing domain model, the brief and the specs, whose words are the first candidates for
+  concepts, and, where your product follows an established method
   you name, such as Getting Things Done, draws on what that method means by its terms. It does not
   read the code on its own, since what a repository stores today can quietly pass for what the
   product means.
+- **Agrees the areas first.** Before writing any entry, it plays back the areas and the concepts
+  in each and asks whether they are right, unless you asked it to write the whole model now.
+- **Fits the brief.** A concept that contradicts the brief, such as payments when the brief puts
+  taking payment out of scope, is put to you: change the model, or change the brief with `/brief`.
 - **Keeps other stages out.** Behaviour, rules and limits you can see go in a spec, so it suggests
-  `/spec`; types, storage and identifiers go in an ADR, so it suggests `/adr`.
+  `/spec`; types, storage and identifiers go in an ADR, so it suggests `/adr`, and never asks you a
+  technical question itself.
 - **One question at a time.** When there are questions, it tells you how many there are and asks
   them one at a time, each with a proposed answer, as
   [the lifecycle page](../lifecycle.md#what-every-document-shares) shows.
@@ -60,7 +66,7 @@ Run `/domain` and say what you want: a new domain model, or a concept to add, re
 Before you see the domain model, `/domain` has its reviewer agent (`agents/domain-reviewer.md`)
 check it against a short list of pass-or-fail checks: every entry has the same layout, every
 definition says what something is rather than what happens, nothing names a type, an identifier or
-a technology, the diagrams and the entries name the same concepts, every relationship says how many
+a technology, nothing contradicts the brief, the diagrams and the entries name the same concepts, every relationship says how many
 of each sit on either end, and no word it says to avoid is used. Beside the reviewer, the language
 checker agent (`agents/language-checker.md`) reads it for words a newcomer could not follow, by the
 [Plain words](../lifecycle.md#plain-words) rule. The review then runs as

@@ -44,8 +44,9 @@ So the domain model holds:
 
 When the person gives you something that belongs elsewhere, leave it out and say where it goes:
 behaviour, a rule or a limit a person can see goes in a spec, so suggest `/spec`; a field type,
-an identifier, storage or any technology they have decided goes in an ADR, so suggest `/adr`, and
-one they have not decided becomes a question for them.
+an identifier, storage or any technology goes in an ADR, so suggest recording it with `/adr` if it
+is decided and deciding it there if not. Never ask a question whose answer is a technical choice,
+nor make it an open question: the domain model says what things are, never how they are kept.
 
 ## Layout
 
@@ -65,16 +66,22 @@ so a name of several words is written `class NextAction["Next action"]`. Keep ea
 an area grows past that, propose splitting it. Write no key to the notation and no note about how
 the document is built: the reader knows UML, and the document describes the product, not itself.
 
-The areas and what goes in each are shaped with the person. Propose them, draw them and show the
-person the result. Once they have regrouped them, keep their grouping: change an area or a diagram
-only where the person's request touches it.
+Once the person has regrouped the areas, keep their grouping: change an area or a diagram only
+where the person's request touches it.
 
 ## What to read
 
 The domain model records what the person means by their product's words, which only they know.
 Draft from what they said in this conversation and from what they point you to. If
-`docs/domain.md` exists, read it and change it rather than starting again. Read `docs/brief.md` if
-it exists, so the concepts fit the product it describes. Where the person names an established
+`docs/domain.md` exists, read it and change it rather than starting again, and before adding a
+concept look for one that already covers it under any name or word to avoid: change that one
+instead, because two entries for one concept will drift apart. Read `docs/specs/` if it holds
+specs: the concepts they already use are the first candidates, and where two specs mean different
+things by one word, that is a question for the person. Read `docs/brief.md` if it exists, so the
+concepts fit the product. Only an outright contradiction with its Goals, Out of scope or
+Constraints is raised, such as a concept for something the brief puts out of scope (rubric check
+13). Ask about it, proposing one of its two answers: change the domain model to fit, or the person
+changes the brief with `/brief`. Never edit the brief, or offer to. Where the person names an established
 method or standard their product follows, such as Getting Things Done, you may draw on what it
 means by its terms, and say so in the conversation. Don't read anything else on your own, not the
 code or a connected service: what a repository stores today can quietly pass for what the product
@@ -85,6 +92,18 @@ means. If something would help, ask first and read it only if they say yes.
 Usually the person has already talked the concepts through. Draft from that, carrying over every
 fact they gave; where the conversation changed its mind, the latest word wins. Only when there is
 nothing to draw on, ask what the product works with first.
+
+Settle what the model covers before its entries. Propose the areas and the concepts in each as a
+short list, play it back to the person and ask whether they have it right, before you write any
+entry, unless they have already agreed it in this conversation. If they asked you to write it now,
+or not to stop and ask, draft it all and play the areas back at the hand-over instead, so they can
+regroup them there.
+
+Add only concepts, relationships and counts the person asked for or agreed to. A default you would
+choose, such as how many projects a task may belong to, is never written as a fact: it is a
+question, with the default as the proposed answer. Words whose meaning is plain from the
+conversation or the product are settled from that context, not asked about. If the person asks
+what you think, recommend something and wait for them to accept it.
 
 Write only what they said, showed you or what the method they named defines. Where something is
 not known, leave it out and ask them about it, each question asking one thing. A question goes into Open questions only when the person defers it or has said not to ask now; until then it stays out of the document and is asked in the conversation. Write each open question as a heading, `### 1. <what is to be settled>`, numbered in order, then the context it needs, then a block quote holding a line starting `> **Proposed:**` with the answer you would choose, then a line holding only `>`, then a line starting `> **Why:**` with the reason, so the person can find the proposal at a glance and accept it in a word or give another. Each question holds one proposal, so a question with two answers is two questions, and a plugin hook refuses Open questions laid out any other way. Where only the person can know the answer, "Proposed:" says what would settle it instead, never a guess. When they want the domain model to refer to the brief, a spec, an ADR, a plan or a spike record,
