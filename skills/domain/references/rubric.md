@@ -14,9 +14,9 @@ while checking, and quotes the domain model as evidence for every failure.
 2. **Entry layout.** Every entry is a paragraph defining the concept, then three bullets in this
    order: `**Example:**`, `**Not to be confused with:**` and `**Avoid:**`.
 3. **Is, not happens.** Every definition says what something is. None says what happens, when, or
-   what the product does in response, such as "a new task goes into the inbox" or "done tasks are
-   hidden after 30 days": that belongs in a spec. A condition that tells one thing from another,
-   such as "a project with no task on next actions", is a definition and passes.
+   what the product does in response, such as "a returned book goes back on the shelf" or "members
+   are emailed when a loan is overdue": that belongs in a spec. A condition that tells one thing from another,
+   such as "a loan past its return date", is a definition and passes.
 4. **No data model.** No definition and no diagram names a type, a format, a limit, an identifier,
    a timestamp kept for the software's own sake, storage or any technology, such as "title: string",
    "at most 200 characters", "id" or "kept in SQLite". What a concept holds is named as the person

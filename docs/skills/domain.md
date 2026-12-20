@@ -13,11 +13,11 @@ the product's concepts settle and change.
 
 It comes after the [brief](brief.md) and before the [specs](spec.md) that use its words. Writing
 the concepts down first means each small spec can rely on them instead of working out again what a
-task, a project or an inbox is.
+member, a book or a loan is.
 
 The domain model says what things are, never what happens. A sentence that says what happens,
-such as "a new task goes into the inbox", belongs in a spec. What a concept holds is named in the
-words a person would use if the product were kept on paper, such as a task's title and due date.
+such as "a returned book goes back on the shelf", belongs in a spec. What a concept holds is named in the
+words a person would use if the product were kept on paper, such as a book's title and author.
 How the software stores it, its types, identifiers and tables, is the data model: decided in
 [ADRs](adr.md) and kept in the code.
 
@@ -42,7 +42,7 @@ Run `/domain` and say what you want: a new domain model, or a concept to add, re
 - **Drafts from the conversation.** It drafts from what you said and what you point it to, reads
   the existing domain model, the brief and the specs, whose words are the first candidates for
   concepts, and, where your product follows an established method
-  you name, such as Getting Things Done, draws on what that method means by its terms. It does not
+  you name, such as double-entry bookkeeping, draws on what that method means by its terms. It does not
   read the code on its own, since what a repository stores today can quietly pass for what the
   product means.
 - **Agrees the areas first.** Before writing any entry, it plays back the areas and the concepts

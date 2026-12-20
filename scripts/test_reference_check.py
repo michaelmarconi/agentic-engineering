@@ -106,7 +106,7 @@ class RefusedReferences(Workspace):
     def test_the_domain_model_is_checked(self):
         domain = self.at("docs/domain.md")
         self.assertRefused(self.write("From [notes](notes/kickoff.pdf).\n", domain), "notes/kickoff.pdf")
-        self.assertIsNone(self.write("See [GTD](https://gettingthingsdone.com).\n", domain))
+        self.assertIsNone(self.write("See [UML](https://www.uml.org).\n", domain))
 
     def test_a_link_to_the_domain_model_is_refused(self):
         # Specs copy its words instead, so they stay as accepted when the model changes.

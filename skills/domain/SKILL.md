@@ -26,16 +26,18 @@ Never rename a document once its review has started: the review hook keeps the r
 ## What goes in
 
 One question sorts each sentence: does it say what something is, or what happens? What something
-is goes in; what happens belongs in a spec. A second question sorts what a concept holds: would it
-still be true if the product were kept on paper? A task's title, notes and due date would, so they
+is goes in; what happens belongs in a spec. A concept known for what happens to it is defined by
+the state that marks it: a draft is "a post not yet published", not "where a post waits until it
+is published". A second question sorts what a concept holds: would it
+still be true if the product were kept on paper? A book's title and author would, so they
 go in; an identifier, a timestamp kept for syncing or the fact that a title is text would not, so
 they are the data model, decided in ADRs and kept in the code.
 
 So the domain model holds:
 
 - **Concepts:** the things the people using the product talk about, each defined by what it is,
-  such as a task, a project or the inbox where new tasks land. A condition that tells one thing from
-  another, such as a project with no next task, is a concept too: its definition says what it is,
+  such as a member, a book or a loan. A condition that tells one thing from another, such as an
+  overdue loan, is a concept too: its definition says what it is,
   and what the product does about it belongs in a spec.
 - **What each holds,** in the person's words, with no types, formats, limits or identifiers.
 - **How they relate:** each relationship named, with how many sit on each end, and which concepts
@@ -51,7 +53,7 @@ nor make it an open question: the domain model says what things are, never how t
 ## Layout
 
 The document is grouped into areas, each a `## <Area>` section that answers one part of the
-product, such as the work a task belongs to or the lists a task sits on. Each area opens with one
+product, such as the books a library holds or the loans its members take out. Each area opens with one
 Mermaid `classDiagram` of its concepts, then gives each concept its own `### <Concept>` entry in
 the same order. Every entry has the same layout: a paragraph defining the concept, then three
 bullets, `**Example:**`, `**Not to be confused with:**` and `**Avoid:**`. With more than one area,
@@ -62,7 +64,7 @@ In a diagram, a box lists what its concept holds, one plain name a line. A conce
 holds in one diagram only, its own area's, and appears elsewhere as a bare name. Every line between
 two boxes carries a short name and how many sit on each end, such as `"*" --> "0..1" : part of`;
 `<|--` shows that one concept is a kind of another. A box takes its concept's heading as its label,
-so a name of several words is written `class NextAction["Next action"]`. Keep each diagram to about ten concepts: when
+so a name of several words is written `class OverdueLoan["Overdue loan"]`. Keep each diagram to about ten concepts: when
 an area grows past that, propose splitting it. Write no key to the notation and no note about how
 the document is built: the reader knows UML, and the document describes the product, not itself.
 
@@ -82,7 +84,7 @@ concepts fit the product. Only an outright contradiction with its Goals, Out of 
 Constraints is raised, such as a concept for something the brief puts out of scope (rubric check
 13). Ask about it, proposing one of its two answers: change the domain model to fit, or the person
 changes the brief with `/brief`. Never edit the brief, or offer to. Where the person names an established
-method or standard their product follows, such as Getting Things Done, you may draw on what it
+method or standard their product follows, such as double-entry bookkeeping, you may draw on what it
 means by its terms, and say so in the conversation. Don't read anything else on your own, not the
 code or a connected service: what a repository stores today can quietly pass for what the product
 means. If something would help, ask first and read it only if they say yes.
@@ -100,7 +102,7 @@ or not to stop and ask, draft it all and play the areas back at the hand-over in
 regroup them there.
 
 Add only concepts, relationships and counts the person asked for or agreed to. A default you would
-choose, such as how many projects a task may belong to, is never written as a fact: it is a
+choose, such as how many copies of a book one loan may cover, is never written as a fact: it is a
 question, with the default as the proposed answer. Words whose meaning is plain from the
 conversation or the product are settled from that context, not asked about. If the person asks
 what you think, recommend something and wait for them to accept it.

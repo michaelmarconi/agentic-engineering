@@ -572,7 +572,7 @@ class Window(Project):
         self.put("docs/domain.md", "---\ntype: Domain\n---\n\n# Product\n")
         self.commit("Add model", date="2026-10-01T12:00:00+00:00")
         self.assertFalse(self.ok("last", "7", "days")["domain_changed"])
-        self.put("docs/domain.md", "---\ntype: Domain\n---\n\n# Product\n\nNow with tasks.\n")
+        self.put("docs/domain.md", "---\ntype: Domain\n---\n\n# Product\n\nNow with loans.\n")
         self.commit("Edit model", date="2026-11-01T12:00:00+00:00")
         self.assertTrue(self.ok("last", "7", "days")["domain_changed"])
 
