@@ -29,8 +29,9 @@ Commands:
   font files and each frame's link at the saved stylesheet, keeping the original address in
   `data-source-href` for `rebuild`.
 - `offline <design folder>`: lists every address in the saved canvas that would load from the
-  network (a `src`, a stylesheet or icon `<link>`, a CSS `url()` or `@import`; a link to a web
-  page is not loaded), every font a frame names first that no saved `@font-face` provides, and
+  network (a `src`, `srcset` or `poster`, a stylesheet or icon `<link>`, a CSS `url()` or
+  `@import`, from another site or from the root of the one serving the page; a link to a web
+  page, and a `preconnect` or `dns-prefetch` hint, load nothing), every font a frame names first that no saved `@font-face` provides, and
   every font list that names no font at all, leaving the look to the device.
 - `rebuild <design folder> --to <folder>`: writes the files a new canvas needs under
   `<folder>/project/`, with the original Google Fonts links back and the page script as
@@ -59,6 +60,10 @@ import status_check  # noqa: E402
 BLOB = re.compile(r"/_blob/([A-Za-z0-9_-]+)")
 TEXT = (".html", ".htm", ".css", ".json", ".js", ".svg", ".md", ".txt")
 SUPPORT = re.compile(r'(<script\s+src=")(?:\./|(?:\.\./)+)?support\.js(")')
+# What the save adds, apart from the canvas's own files: each image named by its content's hash,
+# and each Google font file and stylesheet `fonts` saves, named by its address's hash.
+SAVED_IMAGE = re.compile(r"^[0-9a-f]{16}\.[A-Za-z0-9]+$")
+SAVED_FONT = re.compile(r"^[0-9a-f]{12}\.(?:css|woff2|woff|ttf|otf)$")
 ASSET_REF = re.compile(r"(?:\.\./)*assets/([0-9a-f]{16}\.[A-Za-z0-9]+)")
 LINK_TAG = re.compile(r"<link\b[^>]*>", re.I)
 ATTR = r'\s{0}\s*=\s*"([^"]*)"'
@@ -67,9 +72,7 @@ CSS_URL = re.compile(r"url\(\s*(['\"]?)([^'\")]+)\1\s*\)")
 GENERIC = {"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif",
            "ui-sans-serif", "ui-monospace", "ui-rounded", "emoji", "math", "fangsong", "-apple-system",
            "blinkmacsystemfont", "inherit", "initial", "unset", "revert"}
-FRONTMATTER_DATE = re.compile(r"^date:.*$", re.M)
-FRONTMATTER_STATUS = re.compile(r"^status:.*$", re.M)
-ROW = re.compile(r"^\|\s*`([^`]+)`[^|]*\|[^|]*\|(.*)\|\s*$")
+ROW = re.compile(r"^\|\s*`([^`]+)`([^|]*)\|[^|]*\|(.*)\|\s*$")
 ATTRIBUTES = "*/canvas/** linguist-generated\n"
 
 
@@ -122,7 +125,12 @@ def frames_of(index, subject):
     order += [path for path in boards if path not in order]
     frames, seen = [], {}
     for path in order:
-        title = (boards[path] or {}).get("title") or os.path.basename(path)[:-len(".dc.html")]
+        base = os.path.basename(path)
+        title = (boards[path] or {}).get("title") or (base[:-len(".dc.html")] if base.endswith(".dc.html")
+                                                     else os.path.splitext(base)[0])
+        if not slug(title):
+            raise Refused(f"The frame {path} is titled {title!r}, which gives no words to name it by. "
+                          "Retitle it on the canvas in words, then save again.")
         name = f"{subject}/{slug(title)}"
         if name in seen:
             raise Refused(f"The frames {seen[name]} and {path} both give the name {name}. Retitle one on the "
@@ -151,27 +159,58 @@ def new_design_md(title, frames):
     )
 
 
-def frames_table(frames, shows):
-    rows = "".join(f"| `{name}` | `canvas/{path}` | {shows.get(name, '')} |\n" for name, path in frames)
+def frames_table(frames, shows, notes=None):
+    notes = notes or {}
+    rows = "".join(f"| `{name}`{notes.get(name, ' ')}| `canvas/{path}` | {shows.get(name, '')} |\n"
+                   for name, path in frames)
     return "| Frame | File | Shows |\n|---|---|---|\n" + rows
 
 
+def headings(lines):
+    """{index: heading line} for each heading outside a code fence."""
+    found, fence = {}, None
+    for i, line in enumerate(lines):
+        mark = re.match(r"^\s*(```|~~~)", line)
+        if mark:
+            fence = None if fence == mark.group(1) else (fence or mark.group(1))
+        elif fence is None and line.startswith("#"):
+            found[i] = line.strip()
+    return found
+
+
+def frontmatter_set(text, key, value):
+    """Set `key: value` in the frontmatter block alone, adding the line before its end if missing."""
+    lines = text.splitlines(keepends=True)
+    if not lines or lines[0].strip() != "---":
+        return text
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    if end is None:
+        return text
+    for i in range(1, end):
+        if re.match(rf"^{key}\s*:", lines[i]):
+            lines[i] = f"{key}: {value}\n"
+            return "".join(lines)
+    lines.insert(end, f"{key}: {value}\n")
+    return "".join(lines)
+
+
 def updated_design_md(text, frames):
-    shows = {}
+    shows, notes = {}, {}
     for line in status_check.section(text, "Frames") or []:
         row = ROW.match(line)
         if row:
-            shows[row.group(1).strip()] = row.group(2).strip()
-    text = FRONTMATTER_STATUS.sub(f"status: {status_check.DRAFT}", text, count=1)
-    text = FRONTMATTER_DATE.sub(f"date: {today()}", text, count=1)
+            notes[row.group(1).strip()] = row.group(2) if row.group(2).strip() else " "
+            shows[row.group(1).strip()] = row.group(3).strip()
+    text = frontmatter_set(text, "status", status_check.DRAFT)
+    text = frontmatter_set(text, "date", today())
     lines = text.splitlines(keepends=True)
-    start = next((i for i, line in enumerate(lines) if line.strip().lower() == "## frames"), None)
-    table = f"## Frames\n\n{frames_table(frames, shows)}\n"
+    marks = headings(lines)
+    start = next((i for i, line in marks.items() if line.lower() == "## frames"), None)
+    table = f"## Frames\n\n{frames_table(frames, shows, notes)}\n"
     if start is None:
-        end_at = next((i for i, line in enumerate(lines) if line.strip().lower() == "## open questions"), len(lines))
+        end_at = next((i for i, line in marks.items() if line.lower() == "## open questions"), len(lines))
         return "".join(lines[:end_at]) + table + "".join(lines[end_at:])
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ") or lines[i].startswith("# ")),
-               len(lines))
+    end = next((i for i in sorted(marks) if i > start and re.match(r"^#{1,2} ", marks[i])), len(lines))
     return "".join(lines[:start]) + table + "".join(lines[end:])
 
 
@@ -232,7 +271,12 @@ def save(folder, download, title):
         canvas_dir = os.path.join(folder, "canvas")
         old_fonts = os.path.join(canvas_dir, "fonts")
         if os.path.isdir(old_fonts):
-            shutil.copytree(old_fonts, os.path.join(staging, "fonts"))
+            # Fonts saved by `fonts` are kept; the canvas's own fonts, just copied, win.
+            for relative in files_under(old_fonts):
+                target = os.path.join(staging, "fonts", relative)
+                if not os.path.exists(target):
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    shutil.copyfile(os.path.join(old_fonts, relative), target)
         if os.path.isdir(canvas_dir):
             shutil.rmtree(canvas_dir)
         os.makedirs(folder, exist_ok=True)
@@ -328,8 +372,22 @@ def fonts(folder, download):
     return []
 
 
+# Attributes whose address a browser loads, in any quoting, and `<link>` kinds that load nothing.
+LOADING_ATTR = re.compile(r"""\s(src|srcset|imagesrcset|poster|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))""", re.I)
+NOT_LOADED = ("canonical", "alternate", "preconnect", "dns-prefetch")
+
+
+def srcset(value):
+    return [part.strip().split()[0] for part in value.split(",") if part.strip()]
+
+
 def loads(url):
-    return bool(re.match(r"(?:[a-z][a-z0-9+.-]*:)?//", url.strip(), re.I)) and not url.strip().lower().startswith("data:")
+    """True for an address that needs the network: another site, or the root of the one serving
+    the page, which a saved file opened with no network does not have."""
+    url = url.strip()
+    if url.lower().startswith("data:") or url.startswith("#") or not url:
+        return False
+    return bool(re.match(r"(?:[a-z][a-z0-9+.-]*:)?//", url, re.I)) or url.startswith("/")
 
 
 def families(value):
@@ -353,12 +411,14 @@ def offline(folder):
         text = read_text(os.path.join(canvas_dir, relative))
         shown = relative.replace(os.sep, "/")
         if relative.endswith((".html", ".htm")):
-            for value in re.findall(r'\ssrc\s*=\s*"([^"]*)"', text, re.I):
-                if loads(value):
-                    found.append(f"{shown}: loads {value}")
+            for name, quoted, single, bare in LOADING_ATTR.findall(text):
+                value = quoted or single or bare
+                for address in (srcset(value) if name.lower() in ("srcset", "imagesrcset") else [value]):
+                    if loads(address):
+                        found.append(f"{shown}: loads {address}")
             for tag in LINK_TAG.findall(text):
                 href, rel = attr(tag, "href"), (attr(tag, "rel") or "").lower()
-                if href and loads(href) and rel not in ("canonical", "alternate"):
+                if href and loads(href) and rel not in NOT_LOADED:
                     found.append(f"{shown}: loads {unescape(href)}")
         for block in re.findall(r"@font-face\s*{([^}]*)}", text, re.I):
             family = re.search(r"font-family\s*:\s*([^;]+)", block, re.I)
@@ -374,11 +434,11 @@ def offline(folder):
         for url in re.findall(r"@import\s+(?:url\()?\s*['\"]?([^'\");\s]+)", text, re.I):
             if loads(url):
                 found.append(f"{shown}: loads {url}")
-        for value in re.findall(r"font-family\s*:\s*([^;\"}]+)", without_faces, re.I):
+        for value in re.findall(r"(?<![-\w])font-family\s*:\s*([^;\"}]+)", without_faces, re.I):
             declarations.append((shown, value.strip()))
     for shown, value in declarations:
         named = [name for name in families(value) if name.lower() not in GENERIC]
-        if "{{" in value:
+        if "{{" in value or "var(" in value.lower():
             continue
         if not named:
             found.append(f"{shown}: `font-family: {value}` names no font, so each device shows its own; "
@@ -397,8 +457,9 @@ def rebuild(folder, out):
         shutil.rmtree(project)
     uploads = set()
     for relative in files_under(canvas_dir):
-        top = relative.split(os.sep, 1)[0]
-        if relative == "support.js" or top in ("assets", "fonts"):
+        top, _, rest = relative.partition(os.sep)
+        if relative == "support.js" or (top == "assets" and SAVED_IMAGE.match(rest)) \
+                or (top == "fonts" and SAVED_FONT.match(rest)):
             continue
         source, target = os.path.join(canvas_dir, relative), os.path.join(project, relative)
         if not relative.endswith(TEXT):

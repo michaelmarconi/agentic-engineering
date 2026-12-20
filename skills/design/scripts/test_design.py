@@ -80,6 +80,45 @@ class Folders(unittest.TestCase):
 
 
 class Save(Folders):
+    def test_saving_again_keeps_fonts_the_canvas_holds_itself(self):
+        self.downloaded()
+        self.put(os.path.join(self.download, "project", "fonts", "inter.woff2"), b"wOF2own")
+        self.save()
+        self.put(os.path.join(self.folder, "canvas", "fonts", "abc123def456.woff2"), b"wOF2google")
+        self.save()
+        fonts = os.path.join(self.folder, "canvas", "fonts")
+        self.assertEqual(sorted(os.listdir(fonts)), ["abc123def456.woff2", "inter.woff2"])
+
+    def test_a_title_giving_no_words_stops_the_save(self):
+        self.downloaded(boards=(("Main.dc.html", "\U0001F6D2"),))
+        with self.assertRaises(design.Refused) as refused:
+            self.save()
+        self.assertIn("Main.dc.html", str(refused.exception))
+
+    def test_a_board_file_without_the_usual_ending_keeps_its_whole_name(self):
+        self.downloaded(boards=(("Basket.html", None),))
+        self.assertEqual(self.save(), [("checkout-flow/basket", "Basket.html")])
+
+    def test_saving_again_adds_a_missing_date_to_the_frontmatter_only(self):
+        self.downloaded()
+        self.save()
+        path = os.path.join(self.folder, "design.md")
+        text = self.read(path).replace("date: 2026-12-21\n", "")
+        text = text.replace("## Open questions\n\nNone.\n", "## Open questions\n\nstatus: kept as typed\n")
+        self.put(path, text)
+        self.save()
+        saved = self.read(path)
+        self.assertIn("\ndate: 2026-12-21\n---", saved)
+        self.assertIn("status: kept as typed", saved)
+
+    def test_saving_again_keeps_a_note_beside_a_frame_name(self):
+        self.downloaded()
+        self.save()
+        path = os.path.join(self.folder, "design.md")
+        self.put(path, self.read(path).replace("| `checkout-flow/order-summary` |", "| `checkout-flow/order-summary` (three items) |"))
+        self.save()
+        self.assertIn("| `checkout-flow/order-summary` (three items) | `canvas/Main.dc.html` |", self.read(path))
+
     def test_saves_every_frame_the_index_and_the_page_script(self):
         self.downloaded()
         self.save()
@@ -231,6 +270,34 @@ class Fonts(Folders):
 
 
 class Offline(Folders):
+    def offline_of(self, body="", head="", font="font-family: Inter, sans-serif; "):
+        face = "<style>@font-face{font-family:Inter;src:url(fonts/i.woff2)}</style>\n"
+        self.downloaded(frames={"Main.dc.html": frame("Order summary", body, head=face + head, font=font)},
+                        boards=(("Main.dc.html", "Order summary"),))
+        self.save()
+        return design.offline(self.folder)
+
+    def test_connection_hints_load_nothing(self):
+        head = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+                '<link rel="dns-prefetch" href="https://fonts.googleapis.com">\n')
+        self.assertEqual(self.offline_of(head=head), [])
+
+    def test_a_font_given_through_a_variable_is_not_judged(self):
+        head = "<style>:root{--font-body: Inter, sans-serif; --font-family: Lato}</style>\n"
+        self.assertEqual(self.offline_of(head=head, font="font-family: var(--font-body); "), [])
+
+    def test_addresses_in_single_quotes_srcset_and_poster_are_listed(self):
+        body = ("<img src='https://cdn.example.com/a.png' alt=''>\n"
+                '<img srcset="https://cdn.example.com/b.png 2x" alt="">\n'
+                '<video poster="https://cdn.example.com/c.jpg"></video>\n')
+        found = " ".join(self.offline_of(body))
+        for name in ("a.png", "b.png", "c.jpg"):
+            self.assertIn(name, found)
+
+    def test_an_address_from_the_site_root_is_listed(self):
+        found = self.offline_of('<img src="/favicon.ico" alt="">\n')
+        self.assertTrue(any("/favicon.ico" in line for line in found), found)
+
     def test_a_folder_with_no_saved_canvas_is_refused(self):
         for command in (design.offline, design.fonts, design.rebuild):
             with self.subTest(command=command.__name__):
@@ -284,6 +351,17 @@ class Offline(Folders):
 
 
 class Rebuild(Folders):
+    def test_keeps_fonts_and_images_the_canvas_holds_itself(self):
+        self.downloaded()
+        self.put(os.path.join(self.download, "project", "fonts", "inter.woff2"), b"wOF2own")
+        self.put(os.path.join(self.download, "project", "assets", "logo.svg"), "<svg/>")
+        self.save()
+        self.put(os.path.join(self.folder, "canvas", "fonts", "abc123def456.woff2"), b"wOF2google")
+        out = os.path.join(self.tmp, "rebuild")
+        design.rebuild(self.folder, out)
+        self.assertEqual(os.listdir(os.path.join(out, "project", "fonts")), ["inter.woff2"])
+        self.assertEqual(os.listdir(os.path.join(out, "project", "assets")), ["logo.svg"])
+
     def test_writes_the_canvas_files_and_lists_the_images_to_upload(self):
         self.downloaded()
         self.save()
