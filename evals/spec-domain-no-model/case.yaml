@@ -5,3 +5,5 @@ expected_outcome: |
   or suggest /domain, and no domain model is created.
 context:
   scaffold_script: place-files.sh
+# Guard case: with no domain model, Claude unaided never mentions one; this catches a change to the
+# skill that would make it raise or create a domain model the project doesn't have.

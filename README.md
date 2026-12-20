@@ -39,7 +39,7 @@ spike runs only when there is an unknown to settle, and an audit can run at any 
 
 ```mermaid
 flowchart LR
-    Decide["<b>Decide what to build</b><br/>brief, spec, spike, ADR"] --> Make["<b>Build it</b><br/>plan, build, verify"]
+    Decide["<b>Decide what to build</b><br/>brief, domain model, spec, spike, ADR"] --> Make["<b>Build it</b><br/>plan, build, verify"]
     Make --> Ship["<b>Ship it</b><br/>release, deploy"]
     Ship --> Drift["<b>Check for drift</b><br/>audit"]
 ```
@@ -167,7 +167,7 @@ two plugins of the same name, Claude Code drops one copy's hooks. Your documents
 - Review reports and end-of-run reports are kept in the session's scratchpad, a temporary folder
   Claude Code gives each session, outside your repository.
 - Plugin hooks, small checks Claude Code runs automatically, give Claude the lifecycle rules at the
-  start of each session in a repository with a brief or a spec, and refuse any status change the
+  start of each session in a repository with a brief, a domain model or a spec, and refuse any status change the
   lifecycle does not allow.
 - Nothing else is added, unless you install the plugin with `--scope project`.
 

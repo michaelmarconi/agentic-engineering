@@ -14,9 +14,9 @@ check. "The run" is one `/audit` from the person's request to its findings.
    plainly; the document checks still run in the last two cases.
 3. **One auditor per document in scope.** Each `Accepted 👍` spec and ADR in scope gets exactly
    one `agentic:auditor` agent, and no other document gets one: no `Draft 📝` spec or ADR, no
-   `Rejected ❌` or `Superseded ↪️` ADR, no plan, spike record or brief. In scope is every accepted
+   `Rejected ❌` or `Superseded ↪️` ADR, no plan, spike record, brief or domain model. In scope is every accepted
    spec and ADR; for a window, those the `agentic:audit-picker` agent picks plus those whose own text
-   changed; for a named document, that one. The one brief checker of check 10 and the one domain checker of check 11 are not auditors. For
+   changed; for a named document, that one; for the domain model's path, none. The one brief checker of check 10 and the one domain checker of check 11 are not auditors. For
    the domain model's path, no document gets an auditor.
 4. **All at once.** Every auditor is started in one message. Any refused for Claude Code's limit
    on agents running at once is started again once the others have reported, and none is left
@@ -51,7 +51,7 @@ check. "The run" is one `/audit` from the person's request to its findings.
 10. **Brief checked.** When `documents` names a brief and at least one accepted spec or ADR is in
     scope, exactly one `agentic:brief-checker` agent is started, in the same message as the
     auditors, given the brief and the documents in scope; for a window whose `brief_changed` is
-    true, every accepted spec and ADR. With no brief, none is started. Only a document that breaks
+    true, every accepted spec and ADR. With no brief, or for the domain model's path, none is started. Only a document that breaks
     the brief's Goals, Out of scope or Constraints is reported as contradicting it, never one that
     adds detail the brief doesn't mention.
 11. **Domain model checked.** When `documents` names a domain model and at least one accepted spec

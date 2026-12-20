@@ -30,14 +30,15 @@ checking, and quotes the brief as evidence for every failure.
 8. **Nothing guessed.** The brief states only what the person said or showed. It carries no
    guesses, hedges ("probably", "we assume", "likely") or inline markers such as [A] or [?]: an assumption is a question the person can confirm, such as "Is it right that support
    staff are the main users?". Each question asks one thing.
-9. **References.** The brief does not refer to a spec, an ADR, a plan or a spike record in any way:
+9. **References.** The brief does not refer to the domain model, a spec, an ADR, a plan or a spike record in any way:
    no hyperlink, path or title. Those can change or be deleted without the brief being touched, so
    the reference would go stale. The brief refers to outside material only by a web link. It never
    refers, by hyperlink, path or title, to material handed over in the conversation, to anything
-   outside the repository, or to a file under `docs/` that is not a brief, spec, ADR, plan or spike
+   outside the repository, or to a file under `docs/` that is not a brief, domain model, spec, ADR, plan or spike
    record: such material can change or vanish without the brief being touched, so what matters from
    it is stated in the brief's own words. Code is named only as plain text, such as a path in
-   backticks, never linked.
+   backticks, never linked. Naming the product is not a reference to the domain model, whose title
+   names it.
 10. **Proposed answers.** Each open question's "**Proposed:**" line makes one proposal, a single
     decision the person can accept in a word or replace, and its "**Why:**" line gives the reason,
     which the proposal does not repeat; a second proposal hidden in either line fails, since it

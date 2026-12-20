@@ -48,7 +48,8 @@ Read what the person asked for:
 For a window, run `window` first. If it refuses, stop with its reason: check nothing, not even
 the documents, and never fall back to a full audit. Then run `documents` in every case. For the
 domain model, when `documents` names it as `domain`, start only the domain checker below, given
-every accepted spec, and no auditor or brief checker. For any other
+every accepted spec, and no auditor or brief checker; with no accepted spec, say there is none to
+check it against and report only the domain model's own problems. For any other
 named document, if it is not among `documents`' accepted specs and ADRs, stop and say why: it
 doesn't exist, or it isn't `Accepted 👍` and so states no settled intent. Report nothing else,
 not even problems `documents` found: the person asked about that one document only.

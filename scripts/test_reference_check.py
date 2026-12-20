@@ -118,6 +118,15 @@ class RefusedReferences(Workspace):
             self.assertIn(link, reason, source)
             self.assertIn("in its own words", reason, source)
 
+    def test_the_domain_model_links_to_no_other_lifecycle_document(self):
+        # It names the product's concepts in its own words, so a spec's change never changes it.
+        domain = self.at("docs/domain.md")
+        self.put(self.spec)
+        reason = self.write("As [the spec](specs/x.spec.md) says.\n".replace("specs/x.spec.md",
+                            os.path.relpath(self.spec, os.path.dirname(domain))), domain)
+        self.assertIsNotNone(reason)
+        self.assertIn("domain model links to no other", reason)
+
     def test_a_link_to_code_is_refused(self):
         self.put(self.at("src/app.py"))
         self.assertRefused(self.write("Checked in [app.py](../../src/app.py).\n", self.adr), "../../src/app.py")

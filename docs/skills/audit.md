@@ -141,8 +141,8 @@ read on the branch you have checked out.
 - `/agentic:audit <document>` checks one accepted spec or ADR. Its report lists only that
   document's problems, and leaves out the plans and spike records to consider deleting and the
   unfinished spike records, which belong to a full run or a window.
-- `/agentic:audit docs/domain.md` checks every accepted spec against the domain model, and nothing
-  else.
+- `/agentic:audit docs/domain.md` checks every accepted spec against the domain model, and the
+  domain model's own problems, and nothing else.
 
 A changed file is any file a window's commits added, changed, renamed or deleted, tests and
 configuration included. For a window, one agent, the audit picker (`agents/audit-picker.md`), reads the changes beside the text of every

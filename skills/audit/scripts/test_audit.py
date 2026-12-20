@@ -576,6 +576,13 @@ class Window(Project):
         self.commit("Edit model", date="2026-11-01T12:00:00+00:00")
         self.assertTrue(self.ok("last", "7", "days")["domain_changed"])
 
+    def test_renaming_a_file_to_the_domain_model_in_the_window_is_a_change_to_it(self):
+        self.put("docs/concepts.md", "---\ntype: Domain\n---\n\n# Product\n")
+        self.commit("Add concepts", date="2026-10-01T12:00:00+00:00")
+        os.rename(os.path.join(self.project, "docs/concepts.md"), os.path.join(self.project, "docs/domain.md"))
+        self.commit("Make it the model", date="2026-11-01T12:00:00+00:00")
+        self.assertTrue(self.ok("last", "7", "days")["domain_changed"])
+
     def test_a_window_that_leaves_the_brief_alone_says_so(self):
         self.put("docs/brief.md", "# Product\n\nWhat it is.\n")
         self.commit("Add brief", date="2026-10-01T12:00:00+00:00")
@@ -748,6 +755,13 @@ class Report(Project):
         self.assertIn("Change the spec.", domain)
         self.assertIn("### Domain checker\n\nDisagrees: statement", domain)
         self.assertIn("### Checker: docs/specs/statement-import.spec.md\n\nConfirmed: statement", domain)
+
+    def test_naming_the_domain_model_reports_only_its_own_problems(self):
+        self.put("docs/domain.md", "---\ntype: Brief\n---\n\n# Product\n")
+        _, text = self.written(self.report("", "--scope", "docs/domain.md"))
+        problems = text[text.index("## Problems with the documents"):]
+        self.assertIn("docs/domain.md: type:", problems)
+        self.assertNotIn("statement-import.spec.md", problems)
 
     def test_documents_problems_written_by_the_script(self):
         _, text = self.written(self.report("", "--scope", "all"))
