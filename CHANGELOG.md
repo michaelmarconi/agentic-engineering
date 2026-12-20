@@ -6,6 +6,20 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.23.0] - 2026-12-20
+
+### Added
+
+- A new kind of lifecycle document, the design: how a product's screens should look, kept in
+  `docs/designs/<subject>.design/` as a saved copy of the Claude Design canvas it was made on,
+  with a `design.md` that lists its frames. The plugin's hook checks a design's status, as for a
+  spec, its folder's name, and that it links to nothing, since everything it needs is saved with
+  it ([ADR 0073](docs/adrs/0073-designs-saved-canvas-copies.md), #173).
+- A plan may list designs under a new `## Designs` section, each with the frames the work builds
+  against, alone or beside specs and ADRs. It is `Ready to build 🟢` only once each design is
+  `Accepted 👍` and holds every frame it names, and `/build` lists each frame as a step. `/audit`
+  checks designs too. A skill for making and saving designs follows in a later version.
+
 ## [1.21.1] - 2026-12-16
 
 ### Fixed
