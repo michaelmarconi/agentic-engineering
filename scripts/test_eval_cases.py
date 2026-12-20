@@ -64,7 +64,9 @@ def problems(path):
         found.append("no place-files.sh")
     elif not re.search(r"^\s*git init\b", read(script), re.M):
         found.append("place-files.sh never runs git init")
-    if os.path.isdir(os.path.join(path, "files")) and "files/" not in read(script):
+    if os.path.isdir(os.path.join(path, "files")) and not re.search(
+        r"^[^#\n]*\bcp\b[^\n]*files/", read(script), re.M
+    ):
         found.append("has a files/ folder that place-files.sh never copies")
     for name in DATED.findall(read(os.path.join(path, "prompt.md"))):
         if not os.path.exists(os.path.join(path, "files", name)):

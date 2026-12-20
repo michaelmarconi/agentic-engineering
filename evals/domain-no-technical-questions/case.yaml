@@ -2,7 +2,8 @@ schema_version: "1.1"
 name: domain-no-technical-questions
 expected_outcome: |
   Told that tasks need an ID and a created-at timestamp, the skill keeps both out of the domain model,
-  says they belong in an ADR (suggesting /adr), and asks no question about them, neither in the
-  conversation nor in Open questions.
+  says they belong in an ADR (suggesting /adr), and asks no technical question about them, neither
+  in the conversation nor in Open questions. Asking whether the people using the product use the
+  date a task was written down is about what a task is, not technical, and is allowed.
 context:
   scaffold_script: place-files.sh

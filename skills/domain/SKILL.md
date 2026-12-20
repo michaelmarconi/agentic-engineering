@@ -27,8 +27,8 @@ Never rename a document once its review has started: the review hook keeps the r
 
 One question sorts each sentence: does it say what something is, or what happens? What something
 is goes in; what happens belongs in a spec. A concept known for what happens to it is defined by
-the state that marks it: a draft is "a post not yet published", not "where a post waits until it
-is published". A second question sorts what a concept holds: would it
+the state that marks it: an overdue loan is "a loan past its return date", not "a loan that turns
+overdue once its return date passes". A second question sorts what a concept holds: would it
 still be true if the product were kept on paper? A book's title and author would, so they
 go in; an identifier, a timestamp kept for syncing or the fact that a title is text would not, so
 they are the data model, decided in ADRs and kept in the code.
