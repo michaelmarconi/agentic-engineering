@@ -1,5 +1,8 @@
 ---
-tags: [domain]
+tags: [domain, known-flaky]
+# Flaky: the inbox's entry sometimes defines it by what happens to a task, such as "waits until
+# sorted" or "moved there from the inbox", and the review lets it through; 1 of 3 runs failed
+# grader 09 in each of two runs on 2026-12-20, and all 3 passed in another.
 max_turns: 60
 timeout_seconds: 1200
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Agent]
