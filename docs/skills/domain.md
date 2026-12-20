@@ -59,7 +59,8 @@ Run `/domain` and say what you want: a new domain model, or a concept to add, re
   concepts it relies on in its own words, so a spec stays as you accepted it. After a change,
   `/domain` searches the specs for each changed concept, its old name and its words to avoid, and
   lists every spec that now disagrees, quoting both. It changes no spec: you settle each by
-  changing the spec with `/spec`, or the model.
+  changing the spec with `/spec`, or the model. [`/spec`](spec.md) checks each spec it writes
+  against the model too, and [`/audit`](audit.md) checks the accepted specs against it at any time.
 
 ## Review
 

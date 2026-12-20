@@ -208,9 +208,11 @@ settle and change.
   the concepts and how they connect (UML class diagrams). What happens belongs in a spec, and how data is stored, its types and identifiers, in
   an ADR and the code.
 - **Specs copy its words.** A spec states in its own words the concepts it relies on and never
-  refers to the domain model, so a spec stays as it was accepted. `/domain` lists the specs a
-  change to the model leaves disagreeing with it, and you settle each by changing the spec or the
-  model.
+  refers to the domain model, so a spec stays as it was accepted. Three skills find where a spec
+  and the model disagree: `/domain` lists the specs a change to the model leaves disagreeing with
+  it, `/spec` asks you about a disagreement as the spec is written, and `/audit` finds any later.
+  A concept a spec needs that the model lacks is no disagreement: `/spec` names it, for you to add
+  with `/domain`. You settle each disagreement by changing the spec or the model.
 
 ### Spec
 
@@ -663,7 +665,7 @@ The steps are the same every run:
 | Skill | Shown from | Steps | Steps that split into sub-steps |
 | --- | --- | --- | --- |
 | /build | the checks before building pass | the lines `python3 "${CLAUDE_PLUGIN_ROOT}/skills/build/scripts/steps.py" --plan <the plan's path>` prints: each requirement, in the order the plan lists them, then reviews of the code; corrections; check that the corrections broke nothing; give you the work and reports | reviews of the code: Build review, Security review, Code review |
-| /audit | its script has listed the documents to check | check each document; recheck the findings; report | check each document: one per spec or ADR, and the brief when it is checked; recheck the findings: one per document with findings |
+| /audit | its script has listed the documents to check | check each document; recheck the findings; report | check each document: one per spec or ADR, and the brief and the domain model when they are checked; recheck the findings: one per document with findings |
 | /verify | you agree the list | one per spec; report | each spec: Try its examples, Try to disprove the verdicts |
 | The review of a document in /brief, /domain, /spec, /adr, /plan and /practices | the review starts | review; corrections; check that the corrections broke nothing; give you the document and reports | review: Review, Plain words check |
 | /spike | the run starts | one per run of the experiment; review of the experiment's result | none |

@@ -48,7 +48,7 @@ flowchart LR
 |---|---|---|
 | Decide what to build | [`/agentic:brief`](docs/skills/brief.md) | Writes or changes the product brief: what the product is, who it is for and why |
 | | [`/agentic:domain`](docs/skills/domain.md) | Writes or changes the domain model: the concepts the product works with, what each means and how they relate |
-| | [`/agentic:spec`](docs/skills/spec.md) | Writes or changes the spec for one capability: what it should do, with worked examples, and how you will know it does |
+| | [`/agentic:spec`](docs/skills/spec.md) | Writes or changes the spec for one capability: what it should do, with worked examples, and how you will know it does, in the domain model's words |
 | | [`/agentic:spike`](docs/skills/spike.md) | Settles one unknown with a throwaway experiment, before it is built on |
 | | [`/agentic:adr`](docs/skills/adr.md) | Records one technical decision and why it was made |
 | Build it | [`/agentic:plan`](docs/skills/plan.md) | Plans one piece of work against its specs and decisions |
@@ -56,7 +56,7 @@ flowchart LR
 | | [`/agentic:verify`](docs/skills/verify.md) | Starts the product and checks it against its specs from the outside, as a person would, before you merge |
 | Ship it | [`/agentic:release`](docs/skills/release.md) | Makes a numbered release with reviewed release notes, by the project's recorded steps |
 | | [`/agentic:deploy`](docs/skills/deploy.md) | Puts one release into one environment with your yes, checks it works and rolls back if not |
-| Check for drift | [`/agentic:audit`](docs/skills/audit.md) | Finds where the code and its documents no longer agree, and changes nothing |
+| Check for drift | [`/agentic:audit`](docs/skills/audit.md) | Finds where the code and its documents, or the specs and the brief or domain model, no longer agree, and changes nothing |
 | Alongside | [`/agentic:practices`](docs/skills/practices.md) | Records how the project is built, tested and released, for coding agents to follow |
 | | [`/agentic:feedback`](docs/skills/feedback.md) | Drafts a GitHub issue about the plugin itself |
 
@@ -65,7 +65,7 @@ the matching skill.
 
 Three things hold it together:
 
-- **Short documents.** A brief, specs, decision records (ADRs), plans and spike records, each a
+- **Short documents.** A brief, a domain model, specs, decision records (ADRs), plans and spike records, each a
   Markdown file under `docs/`. Specs are edited as you learn, a wrong decision is replaced by a new
   one, and a plan is done with once built.
 - **Independent reviewers.** Every document and every build is checked by a separate agent that
