@@ -120,7 +120,7 @@ ANSWER_RULES = (
 )
 
 # The skills that write a lifecycle document, which names its kind in its frontmatter's `type:`.
-DOCUMENT_SKILLS = ("brief", "spec", "adr", "plan", "spike", "design")
+DOCUMENT_SKILLS = ("brief", "domain", "spec", "adr", "plan", "spike", "design")
 # The skills that run the review sequence on a document. Its shared steps are written once, in the
 # Review process section of the lifecycle page, and each skill holds one sentence pointing there,
 # naming the ending it follows (docs/adrs/0053). /build reviews code by its own sequence.
@@ -357,10 +357,11 @@ PROGRESS_SKILLS = ("build", "audit", "verify", "spike", "deploy") + tuple(
     skill for skill in REVIEWING_SKILLS if skill not in ("spike", "feedback", "release"))
 REPOSITORY_LINE = "`Repository: <folder>`"
 # Every agent given a `Repository:` line: the document reviewers the review relay hook knows (all
-# but /feedback's and /release's, whose drafts are never files), its two checkers, and the audit's three.
+# but /feedback's and /release's, whose drafts are never files), its two checkers, and the audit's four.
 REPOSITORY_AGENTS = sorted({name for name in review_relay.REVIEWERS
                             if name not in ("feedback-reviewer", "release-reviewer")}
-                           | {review_relay.LANGUAGE, review_relay.CHECKER, "auditor", "audit-checker", "brief-checker"})
+                           | {review_relay.LANGUAGE, review_relay.CHECKER, "auditor", "audit-checker", "brief-checker",
+                              "domain-checker"})
 AGENT_RULE = (
     "Your request's second line names the repository, `Repository: <folder>`, which may not be "
     "the folder you start in; a request without that line means the folder you start in. Every "

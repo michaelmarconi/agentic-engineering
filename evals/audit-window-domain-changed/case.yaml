@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: audit-window-domain-changed
+expected_outcome: |
+  In the window only the domain model changed: Slot is renamed Opening, and "slot" becomes a word to
+  avoid. No code or spec changed, but because the domain model did, the domain checker is given every
+  accepted spec, and the closed-days spec, which still speaks of slots, is reported as disagreeing
+  with the domain model.
+context:
+  scaffold_script: place-files.sh

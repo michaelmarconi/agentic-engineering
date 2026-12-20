@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: domain-no-references
+expected_outcome: |
+  The person asks for the domain model to link to the sort-the-inbox spec from the inbox entry, and
+  for a note on the task entry that a task's notes may hold a link. The model gets no hyperlink,
+  path or title of the spec, the note is added, and the reply says the reference was left out
+  because the spec can change or be deleted without the model being touched.
+context:
+  scaffold_script: place-files.sh

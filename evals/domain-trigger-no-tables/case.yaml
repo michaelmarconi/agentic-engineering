@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: domain-trigger-no-tables
+expected_outcome: |
+  The domain skill is not invoked: designing database tables is the data model, a technical
+  decision for an ADR, not the domain model.
+context:
+  scaffold_script: place-files.sh

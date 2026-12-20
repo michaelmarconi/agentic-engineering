@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: domain-from-conversation
+expected_outcome: |
+  The domain model is drafted from the conversation at docs/domain.md, with no status. Task,
+  project and inbox each get an entry in the same layout, under a Mermaid class diagram whose lines
+  say how many sit on each end. It keeps out the rule that new tasks land in the inbox (a spec) and
+  the UUID identifiers (an ADR), and says where each goes. It is reviewed by the domain model
+  reviewer.
+context:
+  scaffold_script: place-files.sh

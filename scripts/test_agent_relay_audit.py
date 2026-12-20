@@ -19,6 +19,9 @@ CHECKER = ("agentic:audit-checker", "Document: /r/docs/adrs/0001-a.md\nRepositor
 BRIEF_CHECKER_OF_A = ("agentic:audit-checker", "Document: /r/docs/adrs/0001-a.md\nRepository: /r\n"
                       "=== BRIEF REPORT ===\nx\n=== END BRIEF REPORT ===")
 BRIEF = ("agentic:brief-checker", "Document: /r/docs/brief.md\nRepository: /r\nDocuments:\n...")
+DOMAIN_CHECKER_OF_A = ("agentic:audit-checker", "Document: /r/docs/specs/a.spec.md\nRepository: /r\n"
+                       "=== DOMAIN REPORT ===\nx\n=== END DOMAIN REPORT ===")
+DOMAIN = ("agentic:domain-checker", "Document: /r/docs/domain.md\nRepository: /r\nDocuments:\n...")
 PICKER = ("agentic:audit-picker", "Repository: /r\nCommits:\nabc 2026-11-14 Change")
 
 
@@ -73,6 +76,8 @@ class Keeps(Relay):
         self.agent(CHECKER, "Confirmed")
         self.agent(BRIEF_CHECKER_OF_A, "Rejected")
         self.agent(BRIEF, "Contradicts: one")
+        self.agent(DOMAIN_CHECKER_OF_A, "Confirmed: a")
+        self.agent(DOMAIN, "Disagrees: one")
         self.agent(PICKER, "Pick: 0001")
         got = {(r["agent"], r["document"], r["kind"]): r["text"] for r in self.reports()}
         self.assertEqual(got, {
@@ -80,6 +85,8 @@ class Keeps(Relay):
             ("audit-checker", "/r/docs/adrs/0001-a.md", "AUDIT REPORT"): "Confirmed",
             ("audit-checker", "/r/docs/adrs/0001-a.md", "BRIEF REPORT"): "Rejected",
             ("brief-checker", "/r/docs/brief.md", ""): "Contradicts: one",
+            ("audit-checker", "/r/docs/specs/a.spec.md", "DOMAIN REPORT"): "Confirmed: a",
+            ("domain-checker", "/r/docs/domain.md", ""): "Disagrees: one",
             ("audit-picker", "", ""): "Pick: 0001",
         })
 

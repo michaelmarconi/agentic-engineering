@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: domain-no-duplicate
+expected_outcome: |
+  Asked to add a Todo concept, the skill finds that Task already covers it and lists "todo" as a word
+  to avoid. It adds no second entry and no Todo heading; it says Task already covers it.
+context:
+  scaffold_script: place-files.sh

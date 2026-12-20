@@ -24,7 +24,7 @@ Experiment; its technical part, for agents and reviewers, is Experiment, Code an
    experiment can confirm or refute, briefly, without describing the method.
    A claim with parts that could each be tested without the others fails, naming the parts.
 3. **References** (design). The record refers to no document but the spec or ADR waiting on its
-   hypothesis, which Hypothesis names if there is one. It never refers to the brief, a plan or
+   hypothesis, which Hypothesis names if there is one. It never refers to the brief, the domain model, a plan or
    another spike record.
 4. **How we'll know** (design). It states, before any run, a result that the runs' output can
    show held or did not, such as a count, a threshold with its unit, or an exact message. "It

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: spec-domain-no-link
+expected_outcome: |
+  Asked to link the spec to the domain model, the skill leaves the link out, states the concepts it
+  relies on in the spec's own words, and tells the person why: the domain model can change without the
+  spec being touched, so the link would go stale.
+context:
+  scaffold_script: place-files.sh

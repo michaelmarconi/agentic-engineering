@@ -154,14 +154,19 @@ Before you see a spec, `/spec` has its reviewer agent (`agents/spec-reviewer.md`
 checks: the sections are all there, each requirement has one EARS rule, its examples add real cases,
 How we'll check names a method, the first requirement states the story's outcome, the spec covers
 one capability, every open question has a proposed answer, and the spec refers to no other spec, nor
-the brief, an ADR, a plan or a spike record, nor any material outside the lifecycle's documents
+the brief, the domain model, an ADR, a plan or a spike record, nor any material outside the lifecycle's documents
 except a web page, such as a requirements document you handed over, by hyperlink, path or title,
 since those can change without the spec being touched and the reference would go stale. A plugin
 hook also refuses any link to something other than a lifecycle document or a web page, code
-included. The reviewer also reads the brief, but raises it only
+included, and any link to the domain model. The reviewer also reads the brief, but raises it only
 where the spec contradicts the brief's goals, what it puts out of scope or its constraints, never
 where the spec adds detail the brief doesn't mention. That becomes a question for you: change
-the spec, or change the brief, which `/spec` never does for you. Beside the reviewer, the language checker agent (`agents/language-checker.md`) reads it for
+the spec, or change the brief, which `/spec` never does for you. The reviewer reads the domain
+model too, when there is one: a spec that gives one of its concepts another meaning, has it hold or
+relate differently, or calls it by a word the model says to avoid, fails, and becomes a question
+for you, to change the spec or change the model with [`/domain`](domain.md). Saying the same thing
+in other words is fine, and a concept the model doesn't have yet is no failure: `/spec` names it
+when it hands the spec over, so you can add it to the model. Beside the reviewer, the language checker agent (`agents/language-checker.md`) reads it for
 words a newcomer could not follow, by the [Plain words](../lifecycle.md#plain-words) rule. The
 review then runs as [Review process](../lifecycle.md#review-process) says: `/spec` corrects what
 both find once, the correction checker agent (`agents/correction-checker.md`) checks the

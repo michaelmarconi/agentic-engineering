@@ -18,6 +18,9 @@ case, and says so in a `# Flaky:` comment in its front matter giving why and how
 later run can tell an expected failure from a new one. A note without the tag, or the tag without
 a note, is reported.
 
+A case with a `files/` folder copies it into the case folder in its setup script: the runner
+places nothing by itself, so without the copy every grader that reads one of those files fails.
+
 A case whose session folder deliberately holds its repository one level down, as in a Claude
 project thread, starts that repository itself, so any `git init` counts.
 """
@@ -61,6 +64,10 @@ def problems(path):
         found.append("no place-files.sh")
     elif not re.search(r"^\s*git init\b", read(script), re.M):
         found.append("place-files.sh never runs git init")
+    if os.path.isdir(os.path.join(path, "files")) and not re.search(
+        r"^[^#\n]*\bcp\b[^\n]*files/", read(script), re.M
+    ):
+        found.append("has a files/ folder that place-files.sh never copies")
     for name in DATED.findall(read(os.path.join(path, "prompt.md"))):
         if not os.path.exists(os.path.join(path, "files", name)):
             found.append(f"prompt names a new document with a fixed date: {name}")

@@ -9,7 +9,7 @@ JSON on stdout.
 
 documents
     Checks every lifecycle document under docs/ as it stands, whatever its status, and lists the
-    `Accepted 👍` specs and ADRs. The documents are docs/brief.md, *.spec.md files under
+    `Accepted 👍` specs and ADRs. The documents are docs/brief.md, docs/domain.md, *.spec.md files under
     docs/specs/, NNNN-*.md files under docs/adrs/, and *.md files directly in docs/plans/ and
     docs/spikes/; any other file there with no `status:` is not a lifecycle document and is left
     alone. Each problem names its document, its check and what is wrong:
@@ -21,8 +21,8 @@ documents
       still counts as its status, and moving the emoji after the word is an edit to the status
       line alone that the plugin allows on any document, decided ones included; a status written
       with its emoji in front that its kind of document does not have is a status problem;
-    - type: the frontmatter's `type:` is not the one for the document's kind (`Brief`, `Spec`,
-      `ADR`, `Plan` or `Spike`). A document without `type:` is not a problem: those written before
+    - type: the frontmatter's `type:` is not the one for the document's kind (`Brief`, `Domain`,
+      `Spec`, `ADR`, `Plan` or `Spike`). A document without `type:` is not a problem: those written before
       types gain one on their next edit, and decided ones may never be edited again;
     - date: a spec, ADR, plan or spike record has no `date:`, the day its status last changed, or
       one that is not a real YYYY-MM-DD date. Those written before dates are listed here so they
@@ -42,8 +42,8 @@ documents
       already lists;
     - references: a document links to another lifecycle document, or names its file, where the
       lifecycle's references rule does not allow it. Plans and spike records may name specs and
-      ADRs; an ADR may name another ADR; nothing may name a plan or spike record; otherwise the
-      brief, specs and ADRs name no other document. The frontmatter is not read;
+      ADRs; an ADR may name another ADR; nothing may name a plan or spike record; nothing may name
+      the domain model; otherwise the brief, the domain model, specs and ADRs name no other document. The frontmatter is not read;
     - supersede: an `Accepted 👍` or `Superseded ↪️` ADR's `supersedes:` names an ADR whose
       `superseded-by:` does not name it back, a `superseded-by:` names an ADR whose `supersedes:`
       does not name this one, or a `Superseded ↪️` ADR has no `superseded-by:`. A Draft or
@@ -61,7 +61,7 @@ documents
     It also lists the `Built ✅` plans, the finished spike records (`Confirmed 💡`,
     `Refuted 🚫` or `Not settled ❔`) and the unfinished ones with the date their name starts with. `lifecycle`
     is false when the project has no lifecycle document at all. `brief` is the brief's path, or null
-    when the project has none. Every path is relative to `root`,
+    when the project has none, and `domain` the domain model's. Every path is relative to `root`,
     the project's full path, which both commands print, so an agent started from another folder
     can be given whole paths.
 
@@ -69,8 +69,9 @@ window <words>
     Reads `last N days` (commits whose commit date falls in the N days before now) or
     `since <commit>` (the commits after that commit, not including it) on the checked-out branch,
     and lists the files those commits added (A), changed (M), renamed (R, with the old name) or
-    deleted (D), the `Accepted 👍` specs and ADRs whose own text changed, and `brief_changed`, true
-    when the window added, changed, renamed or deleted docs/brief.md. A merge commit counts
+    deleted (D), the `Accepted 👍` specs and ADRs whose own text changed, `brief_changed`, true
+    when the window added, changed, renamed or deleted docs/brief.md, and `domain_changed`, the same for
+    docs/domain.md. A merge commit counts
     as its change from its first parent, so work merged in the window counts even when its own
     commits are older. It also lists the window's commits, oldest first, with their dates and
     subjects, and writes nothing, so agents read the changed files themselves. It refuses, with
@@ -87,7 +88,8 @@ report --scope <what was audited> [--scratchpad <folder>] --session <id>
     session's scratchpad, and clears the kept reports. Claude's own sections arrive on stdin as Markdown under
     the report's `## ` headings. The script adds the rest word for word: the picker agent's report
     under "Documents checked", each auditor's and its checker's under "Drift", the brief checker's
-    and its checkers' under "Contradicts the brief", and the problems `documents` finds under
+    and its checkers' under "Contradicts the brief", the domain checker's and its checkers' under "Disagrees with the
+    domain model", and the problems `documents` finds under
     "Problems with the documents", beside the correction Claude names for each. `--scope` is `all`, the window's
     words, or the named document's path, read from the project or the current folder, and for a named
     document only that document's problems are added; a named path that is no lifecycle document is
@@ -119,6 +121,7 @@ import agent_relay  # noqa: E402
 import plugin_folder  # noqa: E402
 import run_report  # noqa: E402
 
+STATUSLESS = ("brief", "domain model")  # lifecycle documents with no status
 KINDS = {"spec": SPEC_STATUSES, "ADR": ADR_STATUSES, "plan": STATUSES, "spike record": SPIKE_STATUSES,
          "design": SPEC_STATUSES}
 SETTLED = {"spec": ACCEPTED, "ADR": ACCEPTED, "plan": READY, "spike record": READY_TO_RUN, "design": ACCEPTED}
@@ -149,6 +152,8 @@ def kind_of(relative):
     lower = [part.lower() for part in parts]
     if lower == ["docs", "brief.md"]:
         return "brief"
+    if lower == ["docs", "domain.md"]:
+        return "domain model"
     if len(parts) >= 3 and lower[:2] == ["docs", "specs"] and lower[-1].endswith(".spec.md"):
         return "spec"
     if len(parts) >= 3 and lower[:2] == ["docs", "adrs"] and lower[-1].endswith(".md"):
@@ -193,7 +198,7 @@ def lifecycle_documents(project):
             text = read(os.path.join(folder, name))
             if text is None:
                 text = ""
-            if kind != "brief" and status_of(text) is None and not named_like_a_document(kind, name):
+            if kind not in STATUSLESS and status_of(text) is None and not named_like_a_document(kind, name):
                 continue
             found[relative] = (kind, text)
     return found
@@ -235,7 +240,7 @@ def allowed_reference(source_kind, target_kind):
 
 def reference_problems(relative, kind, text, documents, project):
     """Each other lifecycle document this one links to or names by file, against the rule."""
-    if kind not in ("brief", "spec", "ADR", "plan", "spike record", "design"):
+    if kind not in ("brief", "domain model", "spec", "ADR", "plan", "spike record", "design"):
         return []
     by_name = {}
     for other in documents:
@@ -263,9 +268,14 @@ def reference_problems(relative, kind, text, documents, project):
         other_kind = documents[other][0]
         if allowed_reference(kind, other_kind):
             continue
-        problems.append(f"it names {other}, a {other_kind}; " + (
-            "nothing may refer to a plan or a spike record" if other_kind in ("plan", "spike record")
-            else f"a {kind} names no other lifecycle document"))
+        if other_kind in ("plan", "spike record"):
+            why = "nothing may refer to a plan or a spike record"
+        elif other_kind == "domain model":
+            why = ("nothing refers to the domain model: each document states the concepts it relies on in "
+                   "its own words")
+        else:
+            why = f"{article(kind)} {kind} names no other lifecycle document"
+        problems.append(f"it names {other}, {article(other_kind)} {other_kind}; {why}")
     return problems
 
 
@@ -410,13 +420,13 @@ def check_documents(project, only=None):
         written = field(text, "type")
         if written is not None and written != TYPES[kind]:
             add(relative, "type", f"its `type:` is '{written}'; {article(kind)} {kind} has `type: {TYPES[kind]}`")
-        current = status(kind, text) if kind != "brief" else None
+        current = status(kind, text) if kind not in STATUSLESS else None
         frozen = current in FROZEN.get(kind, ())
         settled_with_questions = kind in SETTLED and current == SETTLED[kind] and has_open_questions(text)
         laid_out = None if frozen or settled_with_questions else open_questions_problem(text)
         if laid_out:
             add(relative, "question layout", laid_out)
-        if kind != "brief":
+        if kind not in STATUSLESS:
             badly_named = name_problem(relative, kind, text, new=False)
             if badly_named:
                 add(relative, "name", badly_named.split(": ", 1)[1])
@@ -480,10 +490,12 @@ def check_documents(project, only=None):
     for document, detail in number_problems(documents):
         add(document, "number", detail)
     brief = next((relative for relative, (kind, _) in sorted(documents.items()) if kind == "brief"), None)
+    domain = next((relative for relative, (kind, _) in sorted(documents.items()) if kind == "domain model"), None)
     return {
         "root": project,
         "lifecycle": bool(documents),
         "brief": brief,
+        "domain": domain,
         "accepted": accepted,
         "problems": problems,
         "built_plans": built,
@@ -535,7 +547,7 @@ def copied_reports(project, kept, problems):
         if r["agent"] == "audit-picker":
             add("Documents checked", "Agent that picked the documents", r["text"])
     drift = sorted((r for r in kept if r["agent"] == "auditor"
-                    or (r["agent"] == "audit-checker" and r["kind"] != "BRIEF REPORT")),
+                    or (r["agent"] == "audit-checker" and r["kind"] not in ("BRIEF REPORT", "DOMAIN REPORT"))),
                    key=lambda r: (shown(project, r["document"]), AGENT_ORDER[r["agent"]]))
     for r in drift:
         name = "Auditor" if r["agent"] == "auditor" else "Checker"
@@ -546,6 +558,12 @@ def copied_reports(project, kept, problems):
     for r in sorted((r for r in kept if r["agent"] == "audit-checker" and r["kind"] == "BRIEF REPORT"),
                     key=lambda r: shown(project, r["document"])):
         add("Contradicts the brief", f"Checker: {shown(project, r['document'])}", r["text"])
+    for r in kept:
+        if r["agent"] == "domain-checker":
+            add("Disagrees with the domain model", "Domain checker", r["text"])
+    for r in sorted((r for r in kept if r["agent"] == "audit-checker" and r["kind"] == "DOMAIN REPORT"),
+                    key=lambda r: shown(project, r["document"])):
+        add("Disagrees with the domain model", f"Checker: {shown(project, r['document'])}", r["text"])
     if problems:
         add("Problems with the documents", "The documents check",
             "".join(f"- {p['document']}: {p['check']}: {p['detail']}\n" for p in problems))
@@ -648,8 +666,11 @@ def window(project, words, now):
                 if kind in ("spec", "ADR") and status(kind, text) == ACCEPTED and relative in touched]
     brief_changed = any(kind_of(path) == "brief" for change in changes
                         for path in (change["path"], change.get("from", "")))
+    domain_changed = any(kind_of(path) == "domain model" for change in changes
+                         for path in (change["path"], change.get("from", "")))
     return {"root": project, "window": description, "commits": commits, "changed": changes,
-            "changed_accepted_documents": accepted, "brief_changed": brief_changed}
+            "changed_accepted_documents": accepted, "brief_changed": brief_changed,
+            "domain_changed": domain_changed}
 
 
 def parse_now(value):
@@ -669,15 +690,15 @@ def main(argv=None):
     documents_parser = commands.add_parser(
         "documents", help="check every lifecycle document and list the accepted specs and ADRs",
         description="Check every lifecycle document as it stands, and list the accepted specs and ADRs. "
-                    "Output: JSON with root (the project's full path, which every other path is relative to), lifecycle, brief (its path, or null), accepted {specs, adrs}, problems [{document, check, detail}], "
+                    "Output: JSON with root (the project's full path, which every other path is relative to), lifecycle, brief (its path, or null), domain (the domain model's path, or null), accepted {specs, adrs}, problems [{document, check, detail}], "
                     "built_plans, finished_spikes and unfinished_spikes [{document, status, date}]. "
                     "Exit codes: 0 done, whatever it found; 1 failed, with the reason on stderr.")
     window_parser = commands.add_parser(
         "window", help="list a window of commits and the files they changed",
         description="Read `last N days` or `since <commit>` on the checked-out branch, writing nothing.\n"
                     "Output: JSON with root, window, commits [{commit, date, subject}], oldest first,\n"
-                    "changed [{status, path, from}], changed_accepted_documents and brief_changed\n"
-                    "(true when the window added, changed, renamed or deleted docs/brief.md).\n"
+                    "changed [{status, path, from}], changed_accepted_documents, brief_changed\n"
+                    "(true when the window added, changed, renamed or deleted docs/brief.md) and domain_changed (the same for docs/domain.md).\n"
                     "Exit codes: 0 done, even when the window holds no commits; 1 refused, with the\n"
                     "reason on stderr.",
         formatter_class=argparse.RawDescriptionHelpFormatter)

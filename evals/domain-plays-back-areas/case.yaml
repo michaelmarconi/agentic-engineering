@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: domain-plays-back-areas
+expected_outcome: |
+  The person describes their concepts and asks to work out the domain model together. Nothing about
+  the areas is settled, so the skill proposes the areas and the concepts in each, plays them back and
+  asks whether it has them right, before writing any entry.
+context:
+  scaffold_script: place-files.sh
