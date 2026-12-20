@@ -240,7 +240,8 @@ File: `docs/adrs/NNNN-<subject>.md`, in one flat folder.
   number in its `supersedes:` and `superseded-by:` fields.
 - **Only a person decides an ADR.** A person accepts or rejects it by explicitly signing off its
   final, reviewed text. No skill or agent does it for them.
-- **No separate design document.** `Accepted 👍` ADRs and the code are the design.
+- **No separate document for software design.** `Accepted 👍` ADRs and the code are the design of
+  the software. How its screens look is a different thing, kept in designs.
 
 ```mermaid
 stateDiagram-v2
@@ -412,7 +413,13 @@ these rules:
 - Open questions laid out any other way than above;
 - in any lifecycle document, a link to anything but another lifecycle document or the web, such as
   code, a folder, another page under `docs/`, or something outside the repository. A code file named
-  as plain text is allowed.
+  as plain text is allowed;
+- for a design, the `design.md` of a `docs/designs/<subject>.design/` folder that records how
+  screens should look: `Draft 📝` and `Accepted 👍` work as for a spec, and it is accepted only with
+  at least one frame, one screen in one state, in its Frames table. It links to nothing, not even the
+  web, since everything it needs is saved in its folder;
+- a plan set `Ready to build 🟢` while a design it lists under Designs is not `Accepted 👍` or has no
+  frame it names there. A plan may list designs alone, for work that only changes how screens look.
 
 Another hook runs before an agent creates or edits a pull request, with a GitHub tool or with
 `gh pr create` or `gh pr edit`. It refuses a description holding a link longer than 150 characters,

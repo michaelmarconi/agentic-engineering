@@ -53,6 +53,11 @@ class WithoutPython(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("needs Python 3", result.stderr)
 
+    def test_refuses_a_design_edit(self):
+        result = self.run_hook("/repo/docs/designs/checkout-flow.design/design.md")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("needs Python 3", result.stderr)
+
     def test_refuses_a_brief_edit(self):
         result = self.run_hook("/repo/docs/brief.md")
         self.assertEqual(result.returncode, 2)

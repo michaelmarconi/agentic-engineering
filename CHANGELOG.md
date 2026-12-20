@@ -6,29 +6,19 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
-## [1.22.0] - 2026-12-20
+## [1.23.0] - 2026-12-20
 
 ### Added
 
-- `/domain` writes and keeps the product's domain model at `docs/domain.md`: the concepts the
-  product works with, what each means, what it holds and how they relate, drawn as UML class
-  diagrams. It has no status and is edited in place. After a change it lists every spec that now
-  disagrees with the model, and changes none of them
-  ([#174](https://github.com/michaelmarconi/agentic-engineering/issues/174)).
-- `/spec` reads the domain model before drafting, uses its words, and puts any disagreement to you:
-  change the spec, or change the model with `/domain`. A concept the model doesn't have yet is
-  named at the hand-over.
-- `/audit` checks the accepted specs against the domain model, under a new "Disagrees with the
-  domain model" section, and `/agentic:audit docs/domain.md` checks just that.
-
-### Changed
-
-- The hook that checks links now also refuses any link between the domain model and the other
-  lifecycle documents. Specs, ADRs and the rest state the concepts they rely on in their own
-  words, so they stay as accepted when the model changes
-  ([ADR 0072](docs/adrs/0072-refuse-links-domain-model.md), which replaces ADR 0054).
-- If you already keep a file at `docs/domain.md`, the plugin now treats it as the domain model:
-  `/domain` builds on what it holds rather than starting again, and the link check applies to it.
+- A new kind of lifecycle document, the design: how a product's screens should look, kept in
+  `docs/designs/<subject>.design/` as a saved copy of the Claude Design canvas it was made on,
+  with a `design.md` that lists its frames. The plugin's hook checks a design's status, as for a
+  spec, its folder's name, and that it links to nothing, since everything it needs is saved with
+  it ([ADR 0073](docs/adrs/0073-designs-saved-canvas-copies.md), #173).
+- A plan may list designs under a new `## Designs` section, each with the frames the work builds
+  against, alone or beside specs and ADRs. It is `Ready to build 🟢` only once each design is
+  `Accepted 👍` and holds every frame it names, and `/build` lists each frame as a step. `/audit`
+  checks designs too. A skill for making and saving designs follows in a later version.
 
 ## [1.21.1] - 2026-12-16
 

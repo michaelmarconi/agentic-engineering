@@ -3,8 +3,9 @@
 
 `/build` runs this once its checks before building pass, to fill the progress list the lifecycle
 page's "Showing progress" section describes (docs/adrs/0065, docs/adrs/0063). The steps are each
-requirement the plan's Specs section names, in the order listed there, read with the parsing
-`scripts/status_check.py` already has, then four fixed steps: "Reviews of the code",
+requirement the plan's Specs section names, in the order listed there, then each frame its
+Designs section names (docs/adrs/0073), read with the parsing `scripts/status_check.py` already
+has, then four fixed steps: "Reviews of the code",
 "Corrections", "Check that the corrections broke nothing" and "Give the person the work and
 reports".
 
@@ -12,7 +13,7 @@ Output: with --plan alone, one line per step, as "1. <step>". With --step N as w
 "Step N of M: <step>", which before_code.py also prints at each requirement.
 
 Exit codes: 0 when the steps are printed; 2 when the plan cannot be read, has a line under Specs
-it cannot read, names no requirements, or --step is out of range.
+it cannot read, names no requirements or frames, or --step is out of range.
 """
 
 import argparse
@@ -31,7 +32,7 @@ class Refused(Exception):
 
 
 def steps(plan):
-    """The build's steps for the plan at that path: its requirements in order, then FIXED."""
+    """The build's steps for the plan at that path: its requirements and frames in order, then FIXED."""
     text = status_check.read(plan)
     if text is None:
         raise Refused(f"It can't read the plan {plan}.")
@@ -41,8 +42,13 @@ def steps(plan):
     if problem and not problem.startswith("`- Requirement:"):
         raise Refused(f"The plan {plan} can't be listed: {problem}.")
     names = [name for _, _, requirements in entries for name, _, _ in requirements]
+    designs, problem = status_check.named_designs(plan, text)
+    if problem:
+        raise Refused(f"The plan {plan} can't be listed: {problem}.")
+    names += [frame for _, _, frames in designs for frame in frames]
     if not names:
-        raise Refused(f"The plan {plan} names no requirements under Specs, so there are no steps to list.")
+        raise Refused(f"The plan {plan} names no requirements under Specs and no frames under Designs, "
+                      "so there are no steps to list.")
     return names + list(FIXED)
 
 

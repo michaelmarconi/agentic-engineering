@@ -484,6 +484,53 @@ class Documents(Project):
         self.assertEqual(json.loads(done.stdout)["root"], os.path.realpath(self.project))
 
 
+def design(status="Accepted 👍", title="Checkout flow", links=""):
+    return (f"---\ntype: Design\nstatus: {status}\ndate: 2026-11-01\n---\n\n# {title}\n\n## Frames\n\n"
+            "| Frame | File | Shows |\n|---|---|---|\n| `checkout-flow/order-summary` | `canvas/Main.dc.html` | The basket |\n"
+            f"{links}\n## Open questions\n\nNone.\n")
+
+
+class Designs(Project):
+    def test_a_design_with_a_bad_folder_name_is_a_problem(self):
+        self.put("docs/designs/Checkout.design/design.md", design())
+        found = {p["document"]: p["detail"] for p in self.problems("name")}
+        self.assertIn("docs/designs/Checkout.design/design.md", found)
+
+    def test_a_design_with_a_status_missing_its_emoji_is_a_problem(self):
+        self.put("docs/designs/checkout-flow.design/design.md", design(status="Accepted"))
+        self.assertEqual([p["document"] for p in self.problems("status")],
+                         ["docs/designs/checkout-flow.design/design.md"])
+
+    def test_a_good_design_has_no_problems(self):
+        self.put("docs/designs/checkout-flow.design/design.md", design())
+        self.assertEqual(self.problems(), [])
+
+    def test_the_files_of_a_saved_canvas_are_not_documents(self):
+        self.put("docs/designs/checkout-flow.design/design.md", design())
+        self.put("docs/designs/checkout-flow.design/canvas/notes.md", "# Notes\n")
+        self.assertEqual(self.problems(), [])
+
+    def test_a_plan_may_name_a_design(self):
+        self.put("docs/designs/checkout-flow.design/design.md", design())
+        self.put("docs/plans/2026-11-01-work.md", plan().replace(
+            "## Decisions", "## Designs\n\n- [Checkout flow](../designs/checkout-flow.design/design.md)\n"
+            "  - `checkout-flow/order-summary`\n\n## Decisions"))
+        self.put("docs/specs/statement-import.spec.md", spec())
+        self.assertEqual(self.problems("references"), [])
+
+    def test_a_spec_naming_a_design_is_a_problem(self):
+        self.put("docs/designs/checkout-flow.design/design.md", design())
+        self.put("docs/specs/statement-import.spec.md",
+                 spec(extra="See [the look](../designs/checkout-flow.design/design.md).\n\n"))
+        self.assertEqual([p["document"] for p in self.problems("references")],
+                         ["docs/specs/statement-import.spec.md"])
+
+    def test_mentioning_a_design_md_file_in_prose_names_no_design(self):
+        self.put("docs/designs/checkout-flow.design/design.md", design())
+        self.put("docs/specs/statement-import.spec.md", spec(extra="Each design.md is left alone.\n\n"))
+        self.assertEqual(self.problems("references"), [])
+
+
 class Window(Project):
     def setUp(self):
         super().setUp()
