@@ -1,5 +1,7 @@
 ---
-tags: [design]
+tags: [design, known-flaky]
+# Flaky: the hand-over sometimes names design.md but not a frame's saved file; 5 of 6 runs
+# named one on 2026-12-20.
 max_turns: 80
 timeout_seconds: 1800
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Agent, Bash]
