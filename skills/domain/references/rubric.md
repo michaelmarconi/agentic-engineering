@@ -16,7 +16,9 @@ while checking, and quotes the domain model as evidence for every failure.
 3. **Is, not happens.** Every definition says what something is. None says what happens, when, or
    what the product does in response, such as "a returned book goes back on the shelf" or "members
    are emailed when a loan is overdue": that belongs in a spec. A condition that tells one thing from another,
-   such as "a loan past its return date", is a definition and passes.
+   such as "a loan past its return date", is a definition and passes; one that says what a thing
+   waits for or what happens to it next, such as "where a request waits until the book comes back",
+   fails.
 4. **No data model.** No definition and no diagram names a type, a format, a limit, an identifier,
    a timestamp kept for the software's own sake, storage or any technology, such as "title: string",
    "at most 200 characters", "id" or "kept in SQLite". What a concept holds is named as the person
