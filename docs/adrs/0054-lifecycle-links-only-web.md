@@ -2,8 +2,9 @@
 # Change status only through the agentic plugin's skills, which check each change; a change made by hand is not checked.
 type: ADR
 number: 0054
-status: Accepted 👍
-date: 2026-11-20
+status: Superseded ↪️
+date: 2026-12-20
+superseded-by: 0072
 supersedes: 0026
 ---
 
