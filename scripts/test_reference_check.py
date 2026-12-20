@@ -326,5 +326,46 @@ class AnotherRepository(InSubfolder, Workspace):
         self.assertIn("outside the repository", refusal)
 
 
+class Designs(Workspace):
+    """A design links nowhere, not even to the web, and other documents may link to it (ADR 0073)."""
+
+    def setUp(self):
+        super().setUp()
+        self.design = self.at("docs/designs/checkout-flow.design/design.md")
+
+    def test_a_link_to_a_design_passes(self):
+        self.put(self.design)
+        text = "- [Checkout flow](../designs/checkout-flow.design/design.md)\n"
+        self.assertIsNone(self.write(text, self.at("docs/plans/2026-11-05-login.md")))
+
+    def test_a_link_into_a_designs_canvas_is_refused(self):
+        self.put(self.at("docs/designs/checkout-flow.design/canvas/Main.dc.html"))
+        text = "[frame](../designs/checkout-flow.design/canvas/Main.dc.html)\n"
+        reason = self.write(text, self.at("docs/plans/2026-11-05-login.md"))
+        self.assertIn("not a lifecycle document", reason)
+
+    def test_a_design_may_not_link_to_the_web(self):
+        reason = self.write("Made on [the canvas](https://claude.ai/artifact/abc).\n", self.design)
+        self.assertIn("https://claude.ai/artifact/abc", reason)
+        self.assertIn("links to nothing", reason)
+
+    def test_a_design_may_not_link_into_its_canvas(self):
+        self.put(self.at("docs/designs/checkout-flow.design/canvas/Main.dc.html"))
+        reason = self.write("[frame](canvas/Main.dc.html)\n", self.design)
+        self.assertIn("canvas/Main.dc.html", reason)
+
+    def test_a_design_may_not_link_to_another_document(self):
+        self.put(self.spec)
+        reason = self.write("[login](../../specs/login.spec.md)\n", self.design)
+        self.assertIn("../../specs/login.spec.md", reason)
+
+    def test_a_design_naming_its_files_as_plain_text_passes(self):
+        self.assertIsNone(self.write("| `checkout-flow/x` | `canvas/Main.dc.html` | The basket |\n", self.design))
+
+    def test_a_link_the_design_already_held_is_not_refused_again(self):
+        self.put(self.design, "[old](https://example.com)\n")
+        self.assertIsNone(self.write("[old](https://example.com)\n\nMore.\n", self.design))
+
+
 if __name__ == "__main__":
     unittest.main()

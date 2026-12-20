@@ -2142,6 +2142,155 @@ class NameRule(Workspace):
         self.assertIsNotNone(status_check.name_problem(self.at("specs", "Thing.spec.md"), "spec", spec(), new=False))
 
 
+def design(status="Draft 📝", questions="None.", frames=None, kind="Design", date=TODAY, title="Checkout flow"):
+    if frames is None:
+        frames = ("| `checkout-flow/order-summary` | `canvas/Main.dc.html` | The basket with three items |\n"
+                  "| `checkout-flow/order-summary-empty` | `canvas/Empty.dc.html` | The basket with nothing in it |")
+    return (
+        "---\n"
+        "# Change status only through the agentic plugin's skills, which check each change; a change made by hand is not checked.\n"
+        f"{head(kind)}"
+        f"status: {status}\n"
+        f"{dated(date)}"
+        f"---\n\n# {title}\n\n"
+        f"## Frames\n\n| Frame | File | Shows |\n|---|---|---|\n{frames}\n\n"
+        f"## Open questions\n\n{questions}\n"
+    )
+
+
+class DesignWorkspace(Workspace):
+    def setUp(self):
+        super().setUp()
+        self.path = os.path.join(self.tmp.name, "docs", "designs", "checkout-flow.design", "design.md")
+
+    def accept(self, **parts):
+        """Put a Draft design, then set it Accepted on its own."""
+        self.put(design(**parts))
+        return self.edit("status: Draft 📝", "status: Accepted 👍")
+
+
+class Design(DesignWorkspace):
+    def test_new_draft_allowed(self):
+        self.assertIsNone(self.write(design()))
+
+    def test_new_accepted_refused(self):
+        self.assertIn("Draft", self.write(design("Accepted 👍")))
+
+    def test_new_design_needs_its_type(self):
+        self.assertIn("type: Design", self.write(design(kind=None)))
+
+    def test_wrong_type_refused(self):
+        self.assertIn("type: Design", self.write(design(kind="Spec")))
+
+    def test_new_design_needs_todays_date(self):
+        self.assertIn("date", self.write(design(date="2026-01-01")))
+
+    def test_losing_status_refused(self):
+        self.put(design())
+        self.assertIn("status", self.edit("status: Draft 📝\n", ""))
+
+    def test_accept_on_its_own_allowed(self):
+        self.assertIsNone(self.accept())
+
+    def test_accept_with_other_changes_refused(self):
+        self.put(design())
+        reason = self.write(design("Accepted 👍").replace("three items", "two items"))
+        self.assertIn("on its own", reason)
+
+    def test_accept_with_open_questions_refused(self):
+        questions = "### 1. Which blue?\n\nThe brand has two.\n\n> **Proposed:** The darker.\n>\n> **Why:** Contrast."
+        self.assertIn("open questions", self.accept(questions=questions))
+
+    def test_accept_without_frames_refused(self):
+        self.assertIn("frame", self.accept(frames=""))
+
+    def test_change_to_accepted_must_return_to_draft(self):
+        self.put(design("Accepted 👍"))
+        self.assertIn("Draft", self.edit("three items", "two items"))
+
+    def test_change_returning_to_draft_allowed(self):
+        self.put(design("Accepted 👍"))
+        self.assertIsNone(self.write(design().replace("three items", "two items")))
+
+    def test_other_statuses_refused(self):
+        self.put(design())
+        self.assertIn("Accepted", self.edit("status: Draft 📝", "status: Ready to build 🟢"))
+
+    def test_folder_with_one_word_refused(self):
+        path = os.path.join(self.tmp.name, "docs", "designs", "checkout.design", "design.md")
+        self.assertIn("two to five", self.write(design(), path))
+
+    def test_folder_without_its_suffix_not_a_design(self):
+        path = os.path.join(self.tmp.name, "docs", "designs", "checkout-flow", "design.md")
+        self.assertIsNone(self.write(design("Accepted 👍"), path))
+
+    def test_folder_word_missing_from_title_refused(self):
+        path = os.path.join(self.tmp.name, "docs", "designs", "payment-flow.design", "design.md")
+        self.assertIn("'payment'", self.write(design(), path))
+
+    def test_title_must_keep_the_folders_words(self):
+        self.put(design())
+        self.assertIn("'checkout'", self.edit("# Checkout flow", "# Payment flow"))
+
+    def test_other_files_in_a_design_left_alone(self):
+        path = os.path.join(self.tmp.name, "docs", "designs", "checkout-flow.design", "canvas", "Main.dc.html")
+        self.assertIsNone(self.write("<!doctype html>\n", path))
+
+
+class PlanDesigns(PlanWorkspace):
+    def setUp(self):
+        super().setUp()
+        self.design_path = os.path.join(self.tmp.name, "docs", "designs", "checkout-flow.design", "design.md")
+        self.put_at(self.design_path, design("Accepted 👍"))
+
+    def plan_with(self, designs, specs="None.", adrs="None."):
+        return plan(specs=specs, adrs=adrs).replace("## Decisions", f"## Designs\n\n{designs}\n\n## Decisions")
+
+    def ready_with(self, designs, **parts):
+        self.put(self.plan_with(designs, **parts))
+        return self.edit("status: Draft 📝", "status: Ready to build 🟢")
+
+    LINK = "- [Checkout flow](../designs/checkout-flow.design/design.md)"
+
+    def test_a_plan_may_name_designs_alone(self):
+        self.assertIsNone(self.ready_with(f"{self.LINK}\n  - `checkout-flow/order-summary`"))
+
+    def test_designs_beside_specs_allowed(self):
+        specs = "- [Thing](../specs/big-thing.spec.md)\n  - [X](../specs/big-thing.spec.md#1-x)"
+        self.assertIsNone(self.ready_with(f"{self.LINK}\n  - `checkout-flow/order-summary`", specs=specs))
+
+    def test_designs_none_allowed(self):
+        specs = "- [Thing](../specs/big-thing.spec.md)\n  - [X](../specs/big-thing.spec.md#1-x)"
+        self.assertIsNone(self.ready_with("None.", specs=specs))
+
+    def test_nothing_to_build_names_designs(self):
+        self.assertIn("Designs", self.ready_with("None."))
+
+    def test_draft_design_refused(self):
+        self.put_at(self.design_path, design())
+        reason = self.ready_with(f"{self.LINK}\n  - `checkout-flow/order-summary`")
+        self.assertIn("`Accepted 👍`", reason)
+
+    def test_missing_design_refused(self):
+        reason = self.ready_with("- [Gone](../designs/gone-flow.design/design.md)\n  - `gone-flow/x`")
+        self.assertIn("does not exist", reason)
+
+    def test_missing_frame_refused(self):
+        reason = self.ready_with(f"{self.LINK}\n  - `checkout-flow/payment`")
+        self.assertIn("no frame named 'checkout-flow/payment'", reason)
+
+    def test_design_with_no_frames_named_refused(self):
+        self.assertIn("no frame is named", self.ready_with(self.LINK))
+
+    def test_link_to_something_else_refused(self):
+        reason = self.ready_with("- [Thing](../specs/big-thing.spec.md)\n  - `checkout-flow/order-summary`")
+        self.assertIn("is not a design", reason)
+
+    def test_unreadable_line_refused(self):
+        reason = self.ready_with(f"{self.LINK}\n  - checkout-flow/order-summary")
+        self.assertIn("cannot read the line", reason)
+
+
 class _Folder:
     """Stands in for a TemporaryDirectory whose folder another one already holds."""
 
@@ -2191,6 +2340,14 @@ class SpikeInSubfolder(InSubfolder, Spike):
 
 
 class DocumentTypeInSubfolder(InSubfolder, DocumentType):
+    pass
+
+
+class DesignInSubfolder(InSubfolder, Design):
+    pass
+
+
+class PlanDesignsInSubfolder(InSubfolder, PlanDesigns):
     pass
 
 
