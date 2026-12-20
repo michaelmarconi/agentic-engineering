@@ -1,13 +1,13 @@
 ---
 name: audit
-description: Find drift, where the code and its lifecycle documents no longer agree. A script checks every spec, ADR, plan and spike record as it stands, and one fresh agent per accepted spec and ADR checks the code against it, one more checks them against the brief, with each drift finding checked again before it is reported with a suggested correction. Covers the whole repository, the commits of a window such as "last 7 days" or "since" a commit, or one named document, and changes nothing. Use whenever someone wants to know whether the code still does what the specs say or follows the ADRs, to check for drift or out-of-date documents, or to run a scheduled audit, even if they don't say "audit". Not for reviewing one change or pull request, for security or dependency checks, or for running tests.
+description: Find drift, where the code and its lifecycle documents no longer agree. A script checks every spec, ADR, plan and spike record as it stands, and one fresh agent per accepted spec and ADR checks the code against it, one more checks them against the brief and one the specs against the domain model, with each drift finding checked again before it is reported with a suggested correction. Covers the whole repository, the commits of a window such as "last 7 days" or "since" a commit, or one named document, and changes nothing. Use whenever someone wants to know whether the code still does what the specs say or follows the ADRs, to check for drift or out-of-date documents, or to run a scheduled audit, even if they don't say "audit". Not for reviewing one change or pull request, for security or dependency checks, or for running tests.
 ---
 
 # Audit
 
 An audit finds drift: places where the code no longer does what a `Accepted 👍` spec says, or no
 longer follows a `Accepted 👍` ADR. It also finds accepted specs and ADRs that contradict the
-brief. It reports what it finds and changes nothing in the repository, so the person chooses each
+brief, and accepted specs that disagree with the domain model. It reports what it finds and changes nothing in the repository, so the person chooses each
 correction. Before you start, read
 [references/rubric.md](references/rubric.md) with the Read tool: it is the list of checks the
 audit's output must meet.
@@ -42,10 +42,13 @@ Read what the person asked for:
 
 - nothing more than an audit: every accepted spec and ADR;
 - `last N days` or `since <commit>`: a window, read on the checked-out branch;
-- a document's path: that one spec or ADR.
+- a document's path: that one spec or ADR;
+- the domain model's path: every accepted spec, checked against the domain model only.
 
 For a window, run `window` first. If it refuses, stop with its reason: check nothing, not even
-the documents, and never fall back to a full audit. Then run `documents` in every case. For a
+the documents, and never fall back to a full audit. Then run `documents` in every case. For the
+domain model, when `documents` names it as `domain`, start only the domain checker below, given
+every accepted spec, and no auditor or brief checker. For any other
 named document, if it is not among `documents`' accepted specs and ADRs, stop and say why: it
 doesn't exist, or it isn't `Accepted 👍` and so states no settled intent. Report nothing else,
 not even problems `documents` found: the person asked about that one document only.
@@ -74,7 +77,8 @@ Documents:
 The documents to check are those it picks, and every one `window` lists under
 `changed_accepted_documents`, whose own text changed. If that leaves none, say the window's
 changes touch no accepted document; when `brief_changed` is true and `documents` names a `brief`,
-still check every accepted spec and ADR against it, as below. If the picker reports an `Error:`, stop and give the person
+still check every accepted spec and ADR against it, as below, and likewise when `domain_changed` is
+true and `documents` names a `domain`, every accepted spec against it. If the picker reports an `Error:`, stop and give the person
 the error: the window was not checked, and a full audit is no substitute for it.
 
 ## Check the code
@@ -101,6 +105,19 @@ it.
 
 ```
 Document: <brief, as documents prints it>
+Repository: <root, as documents prints it>
+Documents:
+<path>
+...
+```
+
+In the same message, when `documents` names a `domain`, start one `agentic:domain-checker` agent,
+which checks specs against the domain model, not the code. Give it the accepted specs to check,
+chosen as for the brief checker, with `domain_changed` in place of `brief_changed`; ADRs are not
+its to check. Start none when there is no domain model or no spec to give it.
+
+```
+Document: <domain, as documents prints it>
 Repository: <root, as documents prints it>
 Documents:
 <path>
@@ -134,10 +151,22 @@ Brief: <brief, as documents prints it>
 === END BRIEF REPORT ===
 ```
 
-A document the brief checker lists under Not read was not checked against the brief, and if the brief
-checker reports an `Error:`, no document was.
+For each spec the domain checker names under Disagreements, do the same, with this block:
 
-A report, an auditor's, the brief checker's or a checker's, with an `Error:` line checked nothing: never count it
+```
+Document: <the spec's path>
+Repository: <root, as documents prints it>
+=== DOMAIN REPORT ===
+Domain: <domain, as documents prints it>
+<that spec's disagreements>
+=== END DOMAIN REPORT ===
+```
+
+A document the brief checker, or the domain checker, lists under Not read was not checked against the brief, and if the brief
+checker reports an `Error:`, no document was; the same goes for the domain checker and the domain
+model.
+
+A report, an auditor's, the brief or domain checker's or a checker's, with an `Error:` line checked nothing: never count it
 as no drift, or its findings as rejected. A drift finding is
 reported as drift only once its checker confirms it.
 
@@ -152,7 +181,8 @@ finding exactly as its agent gave it; you write only your own sections, as Markd
 1. `## Documents checked`: for a full audit or a named document, the documents audited. For a
    window, the picker's report is added for you.
 2. `## Documents not checked`: each document whose auditor or checker reported an `Error:`, or the
-   brief checker could not read, and the brief itself if the brief checker reported an `Error:`, with
+   brief or domain checker could not read, and the brief or the domain model itself if its checker
+   reported an `Error:`, with
    the error, saying the audit is not complete until it is run again where the document can be
    read. If the audit stopped, say why here.
 3. `## Drift`: each confirmed finding, named by its document and the auditor's number for it, with
@@ -160,16 +190,18 @@ finding exactly as its agent gave it; you write only your own sections, as Markd
    under it for you, so do not repeat the quotes.
 4. `## Contradicts the brief`: each confirmed contradiction, named the same way, with its suggested
    correction. Only the person decides which side moves.
-5. `## Problems with the documents`: the edit that corrects each problem; the problems `documents`
+5. `## Disagrees with the domain model`: each confirmed disagreement, named the same way, with its
+   suggested correction. Only the person decides which side moves.
+6. `## Problems with the documents`: the edit that corrects each problem; the problems `documents`
    found are added for you. For a named document, write corrections for its own problems only,
    and only those are added.
-6. `## Not built yet`: for each spec, how many requirements were not found, and their names.
-7. `## Checks that need a run`: each, named by its document, spec or ADR, with what to run.
-8. `## Documents to consider deleting`: for a full audit or a window, the `Built ✅` plans and
+7. `## Not built yet`: for each spec, how many requirements were not found, and their names.
+8. `## Checks that need a run`: each, named by its document, spec or ADR, with what to run.
+9. `## Documents to consider deleting`: for a full audit or a window, the `Built ✅` plans and
    finished spike records. Nothing refers to either, so deleting one leaves no other document wrong.
-9. `## Unfinished spike records`: for a full audit or a window, each `Draft 📝` or `Ready to run 🟢`
+10. `## Unfinished spike records`: for a full audit or a window, each `Draft 📝` or `Ready to run 🟢`
    one, with its date.
-10. `## Rejected findings`: each, briefly, with the checker's reason.
+11. `## Rejected findings`: each, briefly, with the checker's reason.
 
 Give your sections to the script on standard input, with `--scope` set to `all`, the window's
 words, or the named document's path, and `--stopped` added when the audit stopped for a reason
@@ -187,7 +219,7 @@ It prints the file's path first, then the file as written. If it refuses a headi
 Never write or edit the file yourself.
 
 Name a suggested correction, and the skill that makes it, for each drift finding, each
-contradiction and each problem:
+contradiction, each disagreement and each problem:
 
 - **Correct the code**, when the document is right: through `/plan` and `/build`, or directly for
   a small correction;
@@ -196,6 +228,8 @@ contradiction and each problem:
 - for a contradiction with the brief, either one: change the spec through `/spec`, or supersede
   the ADR through `/adr`, to fit the brief; or change the brief through `/brief`, when the
   person's intent for the product has changed;
+- for a disagreement with the domain model, either one: change the spec through `/spec` to fit the
+  model, or change the model through `/domain`, when what the concept means has changed;
 - for a problem with a document, the edit that corrects it.
 
 End with a short reply, under 175 words: the outcome in a sentence or two, then at most five bullets, each one sentence of at most 15 words counting its bold label, with the main findings and any question or action for the person, then the report file, shown as the "Showing a file to you" section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says, taking its full path from the script's output rather than typing it; never paste the report or its sections into the reply, since the file holds them.

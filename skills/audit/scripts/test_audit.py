@@ -159,6 +159,38 @@ class Documents(Project):
         self.put("docs/Brief.md", "# Product\n\nWhat it is.\n")
         self.assertEqual(self.documents()["brief"], "docs/Brief.md")
 
+    def test_a_domain_model_alone_is_a_lifecycle_with_nothing_accepted(self):
+        self.put("docs/domain.md", "---\ntype: Domain\n---\n\n# Product\n\nIts concepts.\n\n## Open questions\n\nNone.\n")
+        out = self.documents()
+        self.assertTrue(out["lifecycle"])
+        self.assertEqual(out["accepted"], {"specs": [], "adrs": []})
+        self.assertEqual(out["problems"], [])
+
+    def test_the_domain_model_is_named_when_there_is_one(self):
+        self.assertIsNone(self.documents()["domain"])
+        self.put("docs/domain.md", "---\ntype: Domain\n---\n\n# Product\n\nIts concepts.\n\n## Open questions\n\nNone.\n")
+        self.assertEqual(self.documents()["domain"], "docs/domain.md")
+
+    def test_the_domain_model_needs_its_own_type_and_no_status(self):
+        self.put("docs/domain.md", "---\ntype: Brief\n---\n\n# Product\n")
+        found = {p["document"]: p["detail"] for p in self.problems("type")}
+        self.assertIn("`type: Domain`", found["docs/domain.md"])
+        self.assertEqual([p for p in self.problems() if p["document"] == "docs/domain.md" and p["check"] != "type"], [])
+
+    def test_the_domain_models_open_questions_are_laid_out_as_any_other(self):
+        self.put("docs/domain.md", "---\ntype: Domain\n---\n\n# Product\n\n## Open questions\n\n- How many lists?\n")
+        self.assertEqual([p["document"] for p in self.problems("question layout")], ["docs/domain.md"])
+
+    def test_nothing_may_name_the_domain_model_nor_it_another_document(self):
+        self.put("docs/domain.md", "---\ntype: Domain\n---\n\n# Product\n\nAs docs/specs/statement-import.spec.md says.\n")
+        self.put("docs/specs/statement-import.spec.md", spec(extra="Terms as in [the model](../domain.md).\n\n"))
+        self.put("docs/plans/2026-11-01-work.md", plan().replace("Do it.", "Do it, after docs/domain.md."))
+        found = {p["document"]: p["detail"] for p in self.problems("references")}
+        self.assertEqual(sorted(found), ["docs/domain.md", "docs/plans/2026-11-01-work.md",
+                                         "docs/specs/statement-import.spec.md"])
+        self.assertIn("own words", found["docs/specs/statement-import.spec.md"])
+        self.assertIn("statement-import.spec.md", found["docs/domain.md"])
+
     def test_a_status_without_its_emoji_or_unknown_is_a_problem(self):
         self.put("docs/specs/statement-import.spec.md", spec(status="Accepted"))
         self.put("docs/adrs/0001-cents.md", adr(status="Approved"))
@@ -536,6 +568,14 @@ class Window(Project):
         self.commit("Delete brief", date="2026-11-03T12:00:00+00:00")
         self.assertTrue(self.ok("since", "HEAD~1")["brief_changed"])
 
+    def test_a_change_to_the_domain_model_in_the_window_is_named(self):
+        self.put("docs/domain.md", "---\ntype: Domain\n---\n\n# Product\n")
+        self.commit("Add model", date="2026-10-01T12:00:00+00:00")
+        self.assertFalse(self.ok("last", "7", "days")["domain_changed"])
+        self.put("docs/domain.md", "---\ntype: Domain\n---\n\n# Product\n\nNow with tasks.\n")
+        self.commit("Edit model", date="2026-11-01T12:00:00+00:00")
+        self.assertTrue(self.ok("last", "7", "days")["domain_changed"])
+
     def test_a_window_that_leaves_the_brief_alone_says_so(self):
         self.put("docs/brief.md", "# Product\n\nWhat it is.\n")
         self.commit("Add brief", date="2026-10-01T12:00:00+00:00")
@@ -696,6 +736,18 @@ class Report(Project):
         self.assertIn("Rejected", brief)
         checked = text[text.index("## Documents checked"):text.index("## Documents not checked")]
         self.assertIn("Picked: docs/adrs/0001-cents.md", checked)
+
+    def test_domain_reports_go_under_their_own_heading_not_drift(self):
+        spec_path = os.path.join(os.path.realpath(self.project), "docs/specs/statement-import.spec.md")
+        self.keep("domain-checker", os.path.join(self.project, "docs/domain.md"), "", "Disagrees: statement")
+        self.keep("audit-checker", spec_path, "DOMAIN REPORT", "Confirmed: statement")
+        _, text = self.written(self.report("## Disagrees with the domain model\n\nChange the spec.\n", "--scope", "all"))
+        drift = text[text.index("## Drift"):text.index("## Contradicts the brief")]
+        self.assertNotIn("Confirmed: statement", drift)
+        domain = text[text.index("## Disagrees with the domain model"):text.index("## Problems with the documents")]
+        self.assertIn("Change the spec.", domain)
+        self.assertIn("### Domain checker\n\nDisagrees: statement", domain)
+        self.assertIn("### Checker: docs/specs/statement-import.spec.md\n\nConfirmed: statement", domain)
 
     def test_documents_problems_written_by_the_script(self):
         _, text = self.written(self.report("", "--scope", "all"))

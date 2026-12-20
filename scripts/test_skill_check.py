@@ -473,7 +473,8 @@ class SkillCheck(unittest.TestCase):
                     holding.add(name[:-3])
         self.assertEqual(holding, {"spec-reviewer", "brief-reviewer", "domain-reviewer", "adr-reviewer", "plan-reviewer",
                                    "spike-reviewer", "practices-reviewer", "language-checker",
-                                   "correction-checker", "auditor", "audit-checker", "brief-checker"})
+                                   "correction-checker", "auditor", "audit-checker", "brief-checker",
+                                   "domain-checker"})
 
     def test_every_agent_that_runs_commands_holds_the_shell_agent_rule(self):
         agents = os.path.join(ROOT, "agents")

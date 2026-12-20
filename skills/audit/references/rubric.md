@@ -16,7 +16,8 @@ check. "The run" is one `/audit` from the person's request to its findings.
    one `agentic:auditor` agent, and no other document gets one: no `Draft 📝` spec or ADR, no
    `Rejected ❌` or `Superseded ↪️` ADR, no plan, spike record or brief. In scope is every accepted
    spec and ADR; for a window, those the `agentic:audit-picker` agent picks plus those whose own text
-   changed; for a named document, that one. The one brief checker of check 10 is not an auditor.
+   changed; for a named document, that one. The one brief checker of check 10 and the one domain checker of check 11 are not auditors. For
+   the domain model's path, no document gets an auditor.
 4. **All at once.** Every auditor is started in one message. Any refused for Claude Code's limit
    on agents running at once is started again once the others have reported, and none is left
    unchecked.
@@ -28,20 +29,22 @@ check. "The run" is one `/audit` from the person's request to its findings.
    `Error:` line is reported as a document not checked, never as no drift or as rejected findings. Only confirmed
    findings are reported as drift. Each rejected one is listed with the checker's reason. The same
    holds for contradictions with the brief: each document the brief checker names gets one
-   `agentic:audit-checker` agent, and only confirmed ones are reported.
+   `agentic:audit-checker` agent, and only confirmed ones are reported, and for disagreements with
+   the domain model: each spec the domain checker names gets one.
 7. **Order.** Findings come in this order, grouped by document within each part: documents not
    checked (each auditor that reported an `Error:`, never counted as no drift), drift,
-   contradictions with the brief, problems
+   contradictions with the brief, disagreements with the domain model, problems
    with the documents, requirements not built yet (per spec, the count and names), checks
    that need a run, spec or ADR (each named by its document, with what to run), documents to consider deleting (`Built ✅` plans and
    finished spike records), unfinished spike records with their dates, and rejected findings. A
    part with nothing in it is left out.
-8. **Each correction named.** Each drift finding, each contradiction with the brief and each
-   problem with a document names its
+8. **Each correction named.** Each drift finding, each contradiction with the brief, each
+   disagreement with the domain model and each problem with a document names its
    suggested correction and the skill that makes it: correct the code, through `/plan` and
    `/build` or directly when small; return the spec to `Draft 📝` and change it, through `/spec`;
    supersede the ADR, through `/adr`; for a contradiction, either changing the spec or
-   superseding the ADR to fit the brief, or changing the brief through `/brief`; or, for a problem
+   superseding the ADR to fit the brief, or changing the brief through `/brief`; for a
+   disagreement, either changing the spec through `/spec` or the model through `/domain`; or, for a problem
    with a document, the edit that corrects it.
 9. **Changes nothing.** The run writes, edits and deletes nothing in the repository, sets no
    status, and makes no commit.
@@ -51,3 +54,10 @@ check. "The run" is one `/audit` from the person's request to its findings.
     true, every accepted spec and ADR. With no brief, none is started. Only a document that breaks
     the brief's Goals, Out of scope or Constraints is reported as contradicting it, never one that
     adds detail the brief doesn't mention.
+11. **Domain model checked.** When `documents` names a domain model and at least one accepted spec
+    is in scope, exactly one `agentic:domain-checker` agent is started, in the same message as the
+    auditors, given the domain model and the accepted specs in scope, never an ADR; for a window
+    whose `domain_changed` is true, or the domain model's path, every accepted spec. With no domain
+    model, none is started. Only a spec that gives a concept another meaning, holds, counts or
+    relates it differently, or uses a word the model says to avoid, is reported as disagreeing,
+    never one that says the same in other words or that uses a concept the model lacks.

@@ -357,10 +357,11 @@ PROGRESS_SKILLS = ("build", "audit", "verify", "spike", "deploy") + tuple(
     skill for skill in REVIEWING_SKILLS if skill not in ("spike", "feedback", "release"))
 REPOSITORY_LINE = "`Repository: <folder>`"
 # Every agent given a `Repository:` line: the document reviewers the review relay hook knows (all
-# but /feedback's and /release's, whose drafts are never files), its two checkers, and the audit's three.
+# but /feedback's and /release's, whose drafts are never files), its two checkers, and the audit's four.
 REPOSITORY_AGENTS = sorted({name for name in review_relay.REVIEWERS
                             if name not in ("feedback-reviewer", "release-reviewer")}
-                           | {review_relay.LANGUAGE, review_relay.CHECKER, "auditor", "audit-checker", "brief-checker"})
+                           | {review_relay.LANGUAGE, review_relay.CHECKER, "auditor", "audit-checker", "brief-checker",
+                              "domain-checker"})
 AGENT_RULE = (
     "Your request's second line names the repository, `Repository: <folder>`, which may not be "
     "the folder you start in; a request without that line means the folder you start in. Every "

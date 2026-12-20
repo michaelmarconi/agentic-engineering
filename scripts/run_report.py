@@ -44,6 +44,7 @@ HEADINGS = {
         "Documents not checked",
         "Drift",
         "Contradicts the brief",
+        "Disagrees with the domain model",
         "Problems with the documents",
         "Not built yet",
         "Checks that need a run",

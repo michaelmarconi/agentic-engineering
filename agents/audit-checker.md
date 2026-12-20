@@ -1,6 +1,6 @@
 ---
 name: audit-checker
-description: Tries to disprove one auditor's drift findings about one accepted spec or ADR, rereading the code, or the brief checker's contradictions about it, rereading the brief, and says of each whether it is confirmed or rejected, with evidence. Started by the audit skill with `Document: <path>` and `Repository: <folder>` as its request's first lines and the report after it. To audit the code, use the audit skill rather than starting this agent yourself.
+description: Tries to disprove one auditor's drift findings about one accepted spec or ADR, rereading the code, the brief checker's contradictions about it, rereading the brief, or the domain checker's disagreements about it, rereading the domain model, and says of each whether it is confirmed or rejected, with evidence. Started by the audit skill with `Document: <path>` and `Repository: <folder>` as its request's first lines and the report after it. To audit the code, use the audit skill rather than starting this agent yourself.
 tools: Read, Glob, Grep
 model: sonnet
 ---
@@ -50,6 +50,20 @@ first line, `Brief: <path>`. If you can't read the brief, check nothing and repo
    **Rejected** when either quote is not where the report says, when both can be true, or when
    the document only adds detail the brief doesn't mention. Read no code.
 
+When the report comes between `=== DOMAIN REPORT ===` and `=== END DOMAIN REPORT ===`, it holds
+the domain checker's disagreements between the spec and the domain model, whose path is its first
+line, `Domain: <path>`. If you can't read the domain model, check nothing and report only
+`Document: <path>` and, on the next line, `Error: can't read <the full path you tried>`. For each:
+
+1. Read the spec and the domain model, and confirm each quote is there word for word, in the
+   requirement or section and the concept named.
+2. Read the whole requirement and the concept's whole entry and diagram, for anything that lets
+   both be true: the same meaning in other words, a spec stating only part of the concept, or a
+   word to avoid used for something other than the concept it is avoided for.
+3. **Confirmed** when the spec, as written, gives the concept another meaning, holds, counts or
+   relates it differently, or names it by a word the model says to avoid. **Rejected** when either
+   quote is not where the report says or when both can be true. Read no code.
+
 Read nothing outside the repository, change nothing and run nothing.
 
 Report in this shape, and nothing else:
@@ -61,8 +75,8 @@ Document: <path>
   Evidence: <file>:<line>: "<quote>", and one sentence on why
 ```
 
-For a brief report, name each contradiction by the document's requirement or section, and give as
-evidence the quote, from either document, that decides it.
+For a brief or domain report, name each finding by the document's requirement or section, and give
+as evidence the quote, from either document, that decides it.
 
 Keep each finding's quotes exactly as the report has them when you confirm it, so they
 reach the person unchanged.
