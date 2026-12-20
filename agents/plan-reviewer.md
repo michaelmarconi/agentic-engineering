@@ -19,7 +19,8 @@ Read:
 - The plan named on your request's first line, `Document: <path>`.
 - The rubric at `${CLAUDE_PLUGIN_ROOT}/skills/plan/references/rubric.md`.
 - Each spec and ADR the plan lists, for the Specs, ADRs and Settled checks, and to tell whether
-  a choice in the Plan section is already settled by them.
+  a choice in the Plan section is already settled by them; and the `design.md` of each design it
+  lists, for the Settled check, but not the files under its `canvas/`.
 - The frontmatter and Specs section of each other plan in `docs/plans/`, for the overlap check,
   and the title (first `# ` heading) of `docs/brief.md` and of each file in `docs/specs/`,
   `docs/adrs/`, `docs/plans/` and `docs/spikes/`, for the references check.

@@ -124,12 +124,16 @@ decided, suggest recording it as an ADR (architecture decision record); if not, 
 it in one. Never ask a question whose answer is a technical choice, nor make it an open question:
 say it belongs in an ADR, since a spec says what the product does, never how it is built. When an
 unknown can only be settled by trying something, suggest a spike: a throwaway
-experiment. When the person wants the spec to refer to the brief, another spec, an ADR, a plan or a
+experiment. When the person wants the spec to refer to the brief, another spec, an ADR, a design, a plan or a
 spike record, by hyperlink, path or title, leave it out (rubric check 11) and tell them why: that
 document can change or be deleted without this spec being touched, so the reference would go stale.
 Material they hand over that is not a web page, such as a requirements document or notes, is drawn
 on but never referred to (rubric check 11): state what matters from it in the spec's own words, and
 tell them it can change or vanish without the spec being touched.
+
+When the spec describes a screen and no design in `docs/designs/` covers it, say once that
+`/agentic:design` can draw how it looks, and carry on: how a screen looks belongs in a design,
+which the plan names when the screen is built, never in the spec.
 
 Add only behaviour the person asked for or agreed to. A case they have not covered, such as who
 may not use the feature, what happens on an error, or what happens when a rule's condition does

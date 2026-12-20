@@ -57,7 +57,7 @@ checking, and quotes the spec as evidence for every failure.
     names, such as two that say in other words who is sent a reminder. A requirement that says how
     another's outcome holds in a particular case, as check 12 asks, does not overlap it, nor do two
     that each decide a different part of the same action.
-11. **References.** The spec does not refer to the brief, another spec, an ADR, a plan or a spike
+11. **References.** The spec does not refer to the brief, another spec, an ADR, a design, a plan or a spike
     record in any way: no hyperlink, path or title. Those can change or be deleted without this
     spec being touched, so the reference would go stale. A spike's finding is stated in the spec's
     own words, with its evidence. The spec refers to outside material only by a web link. It never

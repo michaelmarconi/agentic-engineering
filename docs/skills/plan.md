@@ -48,6 +48,7 @@ its references show how those documents stood and cannot go stale. Nothing refer
 | Title | The piece of work, in plain words |
 | Specs | Each spec the work builds, as a link, with the requirements it delivers nested beneath it, each a link to its heading in the spec |
 | ADRs | A table of each decision the code must follow: its number as a link, and its title; or "None." |
+| Designs | Only when the work builds screens against a [design](design.md): each design as a link, with the frames this work builds against beneath it. A plan may name designs alone, for work that only changes how screens look |
 | Decisions | Each technical decision agreed with you whose reason nobody needs once the work is built, or only someone changing that code later, in which case `/build` leaves the reason as a comment: what was decided and why, or "None." |
 | Plan | How the work will be done, with headings and length to suit it, and any diagram of it you asked for |
 | Open questions | What is still unsettled, each with a proposed answer; "None." before `Ready to build 🟢` |
@@ -122,7 +123,8 @@ stateDiagram-v2
 ```
 
 - `Draft 📝`: being explored, discussed and written.
-- `Ready to build 🟢`: you have signed off the plan as it stands. Any later change returns it to
+- `Ready to build 🟢`: you have signed off the plan as it stands, and each spec, ADR and design it
+  names is `Accepted 👍`. Any later change returns it to
   `Draft 📝`, for you to sign off again. The reply that sets it ends with the two steps to build
   the plan in a new session, which is the best start for a build: run `/clear`, then send
   `/agentic:build` with the plan's path. A build asked for in the same session as a long planning
