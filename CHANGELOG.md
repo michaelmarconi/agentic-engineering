@@ -6,6 +6,30 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.22.0] - 2026-12-20
+
+### Added
+
+- `/domain` writes and keeps the product's domain model at `docs/domain.md`: the concepts the
+  product works with, what each means, what it holds and how they relate, drawn as UML class
+  diagrams. It has no status and is edited in place. After a change it lists every spec that now
+  disagrees with the model, and changes none of them
+  ([#174](https://github.com/michaelmarconi/agentic-engineering/issues/174)).
+- `/spec` reads the domain model before drafting, uses its words, and puts any disagreement to you:
+  change the spec, or change the model with `/domain`. A concept the model doesn't have yet is
+  named at the hand-over.
+- `/audit` checks the accepted specs against the domain model, under a new "Disagrees with the
+  domain model" section, and `/agentic:audit docs/domain.md` checks just that.
+
+### Changed
+
+- The hook that checks links now also refuses any link between the domain model and the other
+  lifecycle documents. Specs, ADRs and the rest state the concepts they rely on in their own
+  words, so they stay as accepted when the model changes
+  ([ADR 0072](docs/adrs/0072-refuse-links-domain-model.md), which replaces ADR 0054).
+- If you already keep a file at `docs/domain.md`, the plugin now treats it as the domain model:
+  `/domain` builds on what it holds rather than starting again, and the link check applies to it.
+
 ## [1.21.1] - 2026-12-16
 
 ### Fixed
