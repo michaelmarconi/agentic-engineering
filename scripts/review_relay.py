@@ -139,7 +139,7 @@ REVIEWERS = {
     "feedback-reviewer": ("feedback", []),
     "release-reviewer": ("release", []),
     "plan-reviewer": ("plan", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/",
-                              "AGENTS.md", "CLAUDE.md", "docs/practices/"]),
+                              "docs/designs/", "AGENTS.md", "CLAUDE.md", "docs/practices/"]),
     "spike-reviewer": ("spike", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "practices-reviewer": ("practices", ["docs/practices/", "docs/adrs/", "CLAUDE.md",
                                          "the repository's build, dependency, CI and setup files"]),

@@ -80,7 +80,7 @@ everything else is judgement.
      quote, as [ADR 0030](docs/adrs/0030-open-questions-layout.md) says (`PROPOSED_RULE`; questions
      asked in the conversation follow `ASK_RULE`), and never moves the document forward while the section holds anything, nor
      without the person's sign-off on the reviewed text (`SIGNOFF_RULE`). The status hook (`scripts/status_check.py`) refuses such a move
-     for specs, ADRs, plans and spike records; a new document type with a status adds its rule there.
+     for specs, ADRs, plans, spike records and designs; a new document type with a status adds its rule there.
 5. **Evaluated.** Every skill ships with evals under the plugin's `evals/`, in the case-folder
    layout that skill-creator writes and `claude plugin eval` runs. Write the rubric first, then
    the evals: each rubric check is also an eval assertion, so one rubric both tests the skill and

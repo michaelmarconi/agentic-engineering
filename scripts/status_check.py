@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Refuse spec, ADR, plan and spike record status changes the lifecycle does not allow, a
+"""Refuse spec, ADR, plan, spike record and design status changes the lifecycle does not allow, a
 lifecycle document whose `type:` is wrong, and open questions not laid out as ADR 0030 says.
 
 Claude Code runs this as a PreToolUse hook on Write, Edit and MultiEdit. It reads the hook's
 JSON from stdin and, for the project's docs/brief.md, a *.spec.md under its docs/specs/, a *.md
-under its docs/adrs/ or a *.md directly in its docs/plans/ or docs/spikes/ (the project being
+under its docs/adrs/, a *.md directly in its docs/plans/ or docs/spikes/, or the design.md of a
+docs/designs/<subject>.design/ folder (the project being
 the git repository holding the file, or the session folder when none does: docs/adrs/0046),
 works out what the file would contain after the edit and compares it with what is on disk now.
 Every status carries its emoji, after its word: a spec is `Draft 📝` or `Accepted 👍`, describing the
-document, never the software; a plan is `Draft 📝`, `Ready to build 🟢` or `Built ✅`; an ADR is `Draft 📝`, `Accepted 👍`, `Rejected ❌` or `Superseded ↪️`; a spike record is `Draft 📝`, `Ready to run 🟢`, `Confirmed 💡`, `Refuted 🚫` or `Not settled ❔`. The U+FE0F that
+document, never the software; a plan is `Draft 📝`, `Ready to build 🟢` or `Built ✅`; an ADR is `Draft 📝`, `Accepted 👍`, `Rejected ❌` or `Superseded ↪️`; a spike record is `Draft 📝`, `Ready to run 🟢`, `Confirmed 💡`, `Refuted 🚫` or `Not settled ❔`; a design is `Draft 📝` or `Accepted 👍`. The U+FE0F that
 some keyboards add after an emoji is optional. It refuses a status written by its word alone or
 with the wrong emoji, and names the value to write. A document written before the emoji, whose
 status is a bare word such as `Accepted`, or one written while the emoji came first, such as
@@ -56,7 +57,10 @@ For a plan it refuses:
 - `Ready to build 🟢` to anything but `Draft 📝`;
 - `Ready to build 🟢` in the same edit as any other change, or while the Open questions section is
   missing or not empty or "None.";
-- `Ready to build 🟢` unless the plan names something to build, each spec listed under Specs
+- `Ready to build 🟢` unless the plan names something to build, a spec, an ADR or a design; each
+  design listed under Designs, `- [<title>](<path to its design.md>)`, exists, is `Accepted 👍` and
+  has a row in its Frames table for each frame named beneath it, `  - `<frame name>``, with at least
+  one named; each spec listed under Specs
   exists, is `Accepted 👍` and has a numbered heading under `## Requirements`, as
   `### 2. <name>`, for each requirement link beneath it, `  - [<name>](<path>#<anchor>)`, whose text
   gives the name alone and whose anchor is the one GitHub gives that heading; each ADR listed in
@@ -69,6 +73,11 @@ For a plan it refuses:
   was written for an earlier version of the plugin and needs reworking with /spec. References are
   paths relative to the plan;
 - a change to a `Ready to build 🟢` plan that does not return it to `Draft 📝`.
+
+For a design (docs/adrs/0073) it refuses what it refuses for a spec, apart from the rules about
+requirements and the spec layout from before, and `Accepted 👍` while its Frames table names no
+frame, a row whose first cell is the frame's name in backticks. Only a design's design.md is
+checked: the files of its saved canvas beside it are not lifecycle documents.
 
 For a spike record it refuses:
 
@@ -96,7 +105,7 @@ For a spike record it refuses:
 HTML comments in the Runs section outside its code fences do not count as runs.
 
 Every lifecycle document names its kind in its frontmatter's `type:`: `Brief` for docs/brief.md,
-`Spec`, `ADR`, `Plan` or `Spike`. For the brief and for any document above with a lifecycle status
+`Spec`, `ADR`, `Plan`, `Spike` or `Design`. For the brief and for any document above with a lifecycle status
 before or after the edit, it refuses a `type:` that is not the one for the document's folder, more
 than one `type:` line, a new document without `type:`, and taking a document's `type:` away. A
 document written before types may be edited without one, and adding one never counts as a change,
@@ -109,7 +118,7 @@ four digits, a new ADR without one, and taking one away. An ADR written before t
 edited without one, and adding or changing it to the matching number never counts as a change, so
 it may come with any edit the rules above allow, even to a decided ADR.
 
-Every spec, ADR, plan and spike record records in its frontmatter's `date:` the day its status
+Every spec, ADR, plan, spike record and design records in its frontmatter's `date:` the day its status
 last changed, as YYYY-MM-DD. For any of them with a lifecycle status before or after the edit, it
 refuses more than one `date:` line, a date that is not a real YYYY-MM-DD date or is after today, a new document or a
 status change whose `date:` is not today's date on this machine, and a change to `date:`, or
@@ -118,7 +127,7 @@ without one until its next status change, and adding one, any real date, never c
 so it may come with any edit the rules above allow, even to a decided ADR, a `Built ✅` plan or a
 finished spike record. A rule that a status be set on its own lets the `date:` line change with it.
 
-Every open question in the brief, a spec, an ADR, a plan or a spike record is laid out as ADR 0030
+Every open question in the brief, a spec, an ADR, a plan, a spike record or a design is laid out as ADR 0030
 says: a heading `### N. <what is to be settled>`, numbered from 1 in order, then at least one line
 of context, then one block quote, last in the entry, holding exactly one line starting `>
 **Proposed:**` and, after it and a line holding only `>`, exactly one line starting `> **Why:**`
@@ -133,9 +142,9 @@ lines, while any entry breaks the layout, naming the entry and what is wrong. A 
 before the layout may be edited elsewhere as before; the first edit to its Open questions lays them
 all out again.
 
-Every spec, ADR, plan and spike record is named by one rule (docs/adrs/0035): an ADR's name is
-`NNNN-<subject>.md`, a plan's and a spike record's `YYYY-MM-DD-<subject>.md`, and a spec's
-`<subject>.spec.md`, where the subject is two to five lowercase words of letters and digits joined by
+Every spec, ADR, plan, spike record and design is named by one rule (docs/adrs/0035): an ADR's name is
+`NNNN-<subject>.md`, a plan's and a spike record's `YYYY-MM-DD-<subject>.md`, a spec's
+`<subject>.spec.md`, and a design's folder `<subject>.design`, where the subject is two to five lowercase words of letters and digits joined by
 single hyphens, each a word of the document's `# ` title, compared in lowercase with the title split
 at every character that is not a letter or a digit. For a new document, one with no file at the path
 and a lifecycle status or `type:` in what is written, it refuses a name that breaks the rule, an ADR
@@ -192,6 +201,7 @@ NEW_HINT = {
     "ADR": "Only the person accepts or rejects a decision, once they have seen it reviewed.",
     "plan": f"Set `{READY}` on its own once the person signs the plan off.",
     "spike record": f"Set `{READY_TO_RUN}` on its own once the person signs the design off.",
+    "design": f"Set `{ACCEPTED}` on its own once the person signs the design off.",
 }
 EMPTY_ANSWERS = {"", "none", "none."}
 FOOTNOTE = re.compile(r"^\[[^\]]+\]:")
@@ -208,6 +218,10 @@ TABLE_HEADER = re.compile(r"^\|\s*ADR\s*\|\s*Decision\s*\|\s*$", re.I)
 TABLE_RULE = re.compile(r"^\|[\s:|-]+\|\s*$")
 SPEC_FORM = "`- [<spec title>](<path>)` with `  - [<requirement name>](<path>#<heading anchor>)` beneath it"
 ADR_FORM = "rows of a `| ADR | Decision |` table, as `| [<NNNN>](<path>) | <the ADR's title> |`"
+DESIGN_FORM = "`- [<design title>](<path to its design.md>)` with `  - `<frame name>`` beneath it"
+# A plan names each frame of a design it builds against in backticks, nested beneath the design:
+# `  - `checkout-flow/order-summary``.
+FRAME_LINE = re.compile(r"^\s+- `([^`]+)`\s*$")
 # A requirement is a numbered `###` heading inside `## Requirements`, as `### 2. Reply to all`;
 # the number is for reading only, and a plan names the requirement by the rest.
 REQUIREMENT_HEADING = re.compile(r"^###\s+\d+\.\s+(.+?)\s*$")
@@ -216,7 +230,8 @@ OLD_REQUIREMENT_HEADING = re.compile(r"^###\s+Requirement:")
 LEADING_NUMBER = re.compile(r"^\d+\s*[.)]?\s+")
 OLD_LAYOUT = "was written for an earlier version of the agentic plugin; rework it with /spec"
 # Each kind of document by the value its frontmatter's `type:` holds.
-TYPES = {"brief": "Brief", "spec": "Spec", "ADR": "ADR", "plan": "Plan", "spike record": "Spike"}
+TYPES = {"brief": "Brief", "spec": "Spec", "ADR": "ADR", "plan": "Plan", "spike record": "Spike",
+         "design": "Design"}
 
 
 def today():
@@ -251,6 +266,14 @@ def is_plan(path):
 def is_brief(path):
     """True for the project's docs/brief.md, whatever the case."""
     return [part.lower() for part in project_parts(path)] == ["docs", "brief.md"]
+
+
+def is_design(path):
+    """True for the design.md of a docs/designs/<subject>.design/ folder in the project, whatever
+    the case (docs/adrs/0073). The other files of a design's folder are not lifecycle documents."""
+    parts = [part.lower() for part in project_parts(path)]
+    return (len(parts) == 4 and parts[:2] == ["docs", "designs"] and parts[2].endswith(".design")
+            and parts[3] == "design.md")
 
 
 def is_spike(path):
@@ -694,6 +717,8 @@ def check(payload):
         kind, statuses, rules = "plan", STATUSES, plan_rules
     elif is_spike(path):
         kind, statuses, rules = "spike record", SPIKE_STATUSES, spike_rules
+    elif is_design(path):
+        kind, statuses, rules = "design", SPEC_STATUSES, design_rules
     else:
         return None
     before = None
@@ -704,7 +729,7 @@ def check(payload):
         except (OSError, UnicodeDecodeError) as error:
             return f"{os.path.basename(path)}: could not read the {kind} to check its status ({error})."
     old = lifecycle_status(before, statuses) if before is not None else None
-    name = os.path.basename(path)
+    name = document_name(path, kind)
     after = after_edit(payload.get("tool_name"), tool_input, before)
     if after is None:
         if old in statuses:
@@ -747,17 +772,26 @@ PREFIXED = {"ADR": re.compile(r"^(\d{4})-(.*)\.md$"), "plan": re.compile(r"^(\d{
             "spike record": re.compile(r"^(\d{4}-\d{2}-\d{2})-(.*)\.md$")}
 FORMS = {"spec": "`<subject>.spec.md`", "ADR": "`NNNN-<subject>.md`, with a four-digit number",
          "plan": "`YYYY-MM-DD-<subject>.md`, dated the day it is written",
-         "spike record": "`YYYY-MM-DD-<subject>.md`, dated the day it is written"}
+         "spike record": "`YYYY-MM-DD-<subject>.md`, dated the day it is written",
+         "design": "`docs/designs/<subject>.design/design.md`, after its folder"}
 RULE = ("the subject is two to five lowercase words of letters and digits joined by single hyphens, "
         "each a word of the document's `# ` title")
 
 
 def name_parts(kind, name):
-    """The (prefix, subject) of a document's file name, or None when it lacks its kind's prefix."""
+    """The (prefix, subject) of a document's file name, or of a design's folder name, or None when
+    it lacks its kind's prefix or suffix."""
+    if kind == "design":
+        return ("", name[:-len(".design")]) if name.lower().endswith(".design") else None
     if kind == "spec":
         return ("", name[:-len(".spec.md")]) if name.lower().endswith(".spec.md") else None
     found = PREFIXED[kind].match(name)
     return found.groups() if found else None
+
+
+def document_name(path, kind):
+    """The name the naming rule applies to: a design's folder, or any other document's file."""
+    return os.path.basename(os.path.dirname(path)) if kind == "design" else os.path.basename(path)
 
 
 def title_words(text):
@@ -773,8 +807,8 @@ def name_problem(path, kind, text, new=True):
     (docs/adrs/0035). For a new document (`new`) the subject's words must be words of the title, an
     ADR's number must be one no other file in its folder starts with, and a plan's or spike record's
     date must be today's. For an existing one, as the audit checks it, only the form counts: the
-    prefix and a subject of two to five lowercase words."""
-    name = os.path.basename(path)
+    prefix and a subject of two to five lowercase words. A design's rule applies to its folder."""
+    name = document_name(path, kind)
     dated = f", such as {today()}-<subject>.md for one written today" if kind in ("plan", "spike record") else ""
     form = f"{article(kind)} {kind} is named {FORMS[kind]}{dated}, where {RULE}"
     parts = name_parts(kind, name)
@@ -816,7 +850,7 @@ def name_problem(path, kind, text, new=True):
 def title_problem(path, kind, before, after):
     """Why an edit to an existing document drops one of its name's subject words from its title, or
     None. A word the title never held, as in a name from before the rule, is not asked for."""
-    name = os.path.basename(path)
+    name = document_name(path, kind)
     parts = name_parts(kind, name)
     if not parts:
         return None
@@ -830,7 +864,7 @@ def title_problem(path, kind, before, after):
 
 
 def lifecycle_problem(path, kind, statuses, rules, before, after, old, new, written):
-    name = os.path.basename(path)
+    name = document_name(path, kind)
     if old not in statuses and new not in statuses:
         # A new document is refused any lifecycle status, even one only another kind uses, as
         # `Built ✅` on a spec; a new ADR is refused any status at all.
@@ -875,6 +909,40 @@ def spec_rules(path, before, after, old, new):
         if not spec_requirements(after):
             return (f"{name}: a spec is accepted only with at least one requirement, a numbered "
                     "heading under `## Requirements`, as `### 1. <name>`.")
+    return None
+
+
+FRAME_ROW = re.compile(r"^\|\s*`([^`]+)`[^|]*\|")
+
+
+def design_frames(text):
+    """The names of a design's frames: the first cell of each row of its Frames table, in backticks."""
+    return [m.group(1).strip() for m in map(FRAME_ROW.match, section(text, "Frames") or []) if m]
+
+
+def design_rules(path, before, after, old, new):
+    """A design is `Draft 📝` or `Accepted 👍`, as a spec is, and is accepted only with a frame."""
+    name = document_name(path, "design")
+    if old not in SPEC_STATUSES:
+        return None
+    if new == old:
+        if new != DRAFT and without_status(after) != without_status(before):
+            return (
+                f"{name}: this design is `{old}`, so changing it must also set its status back to "
+                f"`{DRAFT}`, for the person to accept it again."
+            )
+        return None
+    if new == ACCEPTED:
+        if without_status(after) != without_status(before or ""):
+            return (
+                f"{name}: set `{ACCEPTED}` on its own, as the last edit after a passing review and "
+                "the person's sign-off; this edit also changes the design's content."
+            )
+        if has_open_questions(after):
+            return open_questions_refusal(name, after, ACCEPTED, "design")
+        if not design_frames(after):
+            return (f"{name}: a design is accepted only with at least one frame, a row of its Frames "
+                    "table naming the frame in backticks, as `| `<subject>/<frame>` | <file> | <shows> |`.")
     return None
 
 
@@ -976,7 +1044,7 @@ def reference_lines(text, heading):
 
 
 def unreadable(line, heading):
-    form = SPEC_FORM if heading == "Specs" else ADR_FORM
+    form = {"Specs": SPEC_FORM, "ADRs": ADR_FORM}.get(heading, DESIGN_FORM)
     return f"it cannot read the line '{line.strip()}' under {heading}; list them as {form}, or write \"None.\""
 
 
@@ -1019,6 +1087,21 @@ def named_adrs(plan_path, text):
             return entries, (f"'{line.strip()}' is the layout plans had before; list the ADRs as {ADR_FORM}")
         elif line.strip().lstrip("-*").strip().lower() not in EMPTY_ANSWERS:
             return entries, unreadable(line, "ADRs")
+    return entries, None
+
+
+def named_designs(plan_path, text):
+    """The plan's Designs section as ([(design path, link as written, [frame names])], problem)."""
+    entries = []
+    for line in reference_lines(text, "Designs"):
+        link = LINK.match(line)
+        frame = FRAME_LINE.match(line)
+        if link and not line[:1].isspace():
+            entries.append((target(plan_path, link.group(1)), link.group(1), []))
+        elif frame and entries:
+            entries[-1][2].append(frame.group(1).strip())
+        elif line.strip().lstrip("-*").strip().lower() not in EMPTY_ANSWERS:
+            return entries, unreadable(line, "Designs")
     return entries, None
 
 
@@ -1085,10 +1168,12 @@ def reference_problem(path, text):
     """Why the plan's specs and ADRs do not let it be Ready to build, or None if they do."""
     specs, problem = named_specs(path, text)
     adrs, adr_problem = named_adrs(path, text)
-    if problem or adr_problem:
-        return problem or adr_problem
-    if not specs and not adrs:
-        return "it names nothing to build: list a spec and its requirements under Specs, or an ADR under ADRs"
+    designs, design_problem = named_designs(path, text)
+    if problem or adr_problem or design_problem:
+        return problem or adr_problem or design_problem
+    if not specs and not adrs and not designs:
+        return ("it names nothing to build: list a spec and its requirements under Specs, an ADR under "
+                "ADRs, or a design and its frames under Designs")
     for spec_path, link, names in specs:
         if not is_spec(spec_path):
             return f"{link} is not a spec: a spec is a `.spec.md` file under docs/specs/"
@@ -1131,6 +1216,22 @@ def reference_problem(path, text):
         actual = title_of(adr_text)
         if actual and title != actual:
             return f"the Decision beside {link} must be the ADR's title, word for word: '{actual}'"
+    for design_path, link, frames in designs:
+        if not is_design(design_path):
+            return f"{link} is not a design: a design is the design.md of a folder docs/designs/<subject>.design/"
+        design_text = read(design_path)
+        if design_text is None:
+            return f"the design {link} does not exist"
+        status = lifecycle_status(design_text, SPEC_STATUSES)
+        if status != ACCEPTED:
+            return f"the design {link} {described(status)}, not `{ACCEPTED}`"
+        if not frames:
+            return (f"no frame is named under {link}; list each frame this work builds against beneath it "
+                    "as `  - `<frame name>``")
+        held = set(design_frames(design_text))
+        for frame in frames:
+            if frame not in held:
+                return f"the design {link} has no frame named '{frame}'"
     return None
 
 

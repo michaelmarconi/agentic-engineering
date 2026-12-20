@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Refuse a lifecycle document that links to anything but another lifecycle document or the web.
+"""Refuse a lifecycle document that links to anything but another lifecycle document or the web,
+and a design that links to anything at all.
 
 Claude Code runs this as a PreToolUse hook on Write, Edit and MultiEdit, from status_check.sh.
 It reads the hook's JSON from stdin and, for the project's docs/brief.md, a *.spec.md under its
-docs/specs/, or a *.md directly in its docs/adrs/, docs/plans/ or docs/spikes/ (the project
+docs/specs/, a *.md directly in its docs/adrs/, docs/plans/ or docs/spikes/, or the design.md of a
+docs/designs/<subject>.design/ folder (the project
 being the git repository holding the file, or the session folder when none does: docs/adrs/0046), works out what the file would contain after the edit. It reads every
 inline link and image, `[text](target)` or `[text](<target>)`, every reference definition,
 `[name]: target`, every autolink, `<scheme:target>`, and every HTML `href` and `src` value,
@@ -13,10 +15,12 @@ outside code spans and fenced code blocks, and refuses the edit if it adds a tar
 - an absolute path, or one starting `~`;
 - a relative path that leaves the project;
 - a relative path to anything in the project, file or folder, code included, that is not a
-  lifecycle document: the brief, a spec, an ADR, a plan or a spike record;
+  lifecycle document: the brief, a spec, an ADR, a plan, a spike record or a design's design.md;
 - in an ADR, a relative path to an ADR under docs/adrs/ with no file of exactly that name, so
   that a link to an earlier ADR, such as `[ADR 0001](0001-example-subject.md)`, leads to it on
-  every system, whatever its file names' case rules.
+  every system, whatever its file names' case rules;
+- in a design's design.md, any target at all, the web and its own headings included: a design depends on nothing
+  outside its own folder (docs/adrs/0073), and names its files there as plain text.
 
 These documents stand on their own (docs/adrs/0054): they link only to each other and to the
 web, since anything else can change or vanish without them being edited, so what matters from it
@@ -47,6 +51,7 @@ WEB = ("http", "https", "mailto")
 ANGLE = re.compile(r"!?\[(?:[^\]\\]|\\.)*\]\(\s*<([^>\n]*)>")
 AUTOLINK = re.compile(r"<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*)>")
 MISSING_ADR = "is an ADR that does not exist in docs/adrs/"
+LINKS_NOWHERE = "is a link, and a design links to nothing"
 HTML = re.compile(r"""\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.IGNORECASE)
 
 
@@ -55,7 +60,7 @@ is_brief = status_check.is_brief
 
 def is_lifecycle_document(path):
     return (is_brief(path) or status_check.is_spec(path) or status_check.is_adr(path)
-            or status_check.is_plan(path) or status_check.is_spike(path))
+            or status_check.is_plan(path) or status_check.is_spike(path) or status_check.is_design(path))
 
 
 def targets(line):
@@ -92,6 +97,8 @@ def exists_exactly(path):
 def problem(source, target):
     """Why the target may not be referred to, or None if it may."""
     path = target.strip().partition("#")[0]
+    if status_check.is_design(source):
+        return LINKS_NOWHERE if target.strip() else None
     if not path or path.startswith("//"):
         return None
     scheme = doc_references.SCHEME.match(path)
@@ -130,6 +137,8 @@ def check(payload):
         kind = "plan"
     elif status_check.is_spike(path):
         kind = "spike record"
+    elif status_check.is_design(path):
+        kind = "design"
     else:
         return None
     before = None
@@ -146,8 +155,16 @@ def check(payload):
     old = problems(path, before)
     new = {target: wrong for target, wrong in problems(path, after).items() if target not in old}
     missing = [f"- `{target}` {wrong}" for target, wrong in new.items() if wrong == MISSING_ADR]
-    outside = [f"- `{target}` {wrong}" for target, wrong in new.items() if wrong != MISSING_ADR]
+    nowhere = [f"- `{target}` {wrong}" for target, wrong in new.items() if wrong == LINKS_NOWHERE]
+    outside = [f"- `{target}` {wrong}" for target, wrong in new.items() if wrong not in (MISSING_ADR, LINKS_NOWHERE)]
     reasons = []
+    if nowhere:
+        reasons.append(
+            "A design stands on its own, so it links to nothing, not even the web or the canvas it was "
+            "made on: anything outside its folder can change or vanish without the design being edited. "
+            "Name its own files as plain text, such as `canvas/Main.dc.html`, and remove these links:\n"
+            + "\n".join(nowhere)
+        )
     if outside:
         reasons.append(
             f"The {kind} stands on its own, so it links only to other lifecycle documents and "
@@ -164,7 +181,7 @@ def check(payload):
         )
     if not reasons:
         return None
-    return f"{os.path.basename(path)}: " + "\n\n".join(reasons)
+    return f"{status_check.document_name(path, kind)}: " + "\n\n".join(reasons)
 
 
 def main(argv=None):
