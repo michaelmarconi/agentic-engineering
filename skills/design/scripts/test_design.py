@@ -169,6 +169,14 @@ class Save(Folders):
         self.assertIn("| `checkout-flow/order-summary-empty` | `canvas/Empty.dc.html` |  |", text)
         self.assertIn("## Open questions\n\nNone.\n", text)
 
+    def test_frames_section_says_what_a_frame_is_and_keeps_saying_it(self):
+        self.downloaded()
+        self.save()
+        self.save()
+        text = self.read(self.folder, "design.md")
+        self.assertEqual(text.count(design.FRAMES_INTRO), 1)
+        self.assertIn("## Frames\n\n" + design.FRAMES_INTRO + "\n\n| Frame |", text)
+
     def test_frames_follow_the_canvas_order(self):
         self.downloaded(boards=(("Empty.dc.html", "Order summary, empty"), ("Main.dc.html", "Order summary")))
         self.save()

@@ -74,6 +74,8 @@ GENERIC = {"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui"
            "blinkmacsystemfont", "inherit", "initial", "unset", "revert"}
 ROW = re.compile(r"^\|\s*`([^`]+)`([^|]*)\|[^|]*\|(.*)\|\s*$")
 ATTRIBUTES = "*/canvas/** linguist-generated\n"
+# Said above every Frames table, so a reader new to designs knows what a row is.
+FRAMES_INTRO = "Each frame is one screen in one state, saved as a page under `canvas/` that opens in a browser."
 
 
 class Refused(Exception):
@@ -155,7 +157,7 @@ def new_design_md(title, frames):
         "---\n"
         "# Change status only through the agentic plugin's skills, which check each change; a change made by hand is not checked.\n"
         f"type: Design\nstatus: {status_check.DRAFT}\ndate: {today()}\n---\n\n# {title}\n\n"
-        f"## Frames\n\n{frames_table(frames, {})}\n## Open questions\n\nNone.\n"
+        f"## Frames\n\n{FRAMES_INTRO}\n\n{frames_table(frames, {})}\n## Open questions\n\nNone.\n"
     )
 
 
@@ -206,7 +208,7 @@ def updated_design_md(text, frames):
     lines = text.splitlines(keepends=True)
     marks = headings(lines)
     start = next((i for i, line in marks.items() if line.lower() == "## frames"), None)
-    table = f"## Frames\n\n{frames_table(frames, shows, notes)}\n"
+    table = f"## Frames\n\n{FRAMES_INTRO}\n\n{frames_table(frames, shows, notes)}\n"
     if start is None:
         end_at = next((i for i, line in marks.items() if line.lower() == "## open questions"), len(lines))
         return "".join(lines[:end_at]) + table + "".join(lines[end_at:])

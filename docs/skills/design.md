@@ -101,6 +101,8 @@ date: 2026-12-21
 
 ## Frames
 
+Each frame is one screen in one state, saved as a page under `canvas/` that opens in a browser.
+
 | Frame | File | Shows |
 |---|---|---|
 | `checkout-flow/order-summary` | `canvas/Main.dc.html` | The basket with three items, their prices and the total |
