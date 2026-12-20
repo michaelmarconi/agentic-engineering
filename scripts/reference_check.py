@@ -21,7 +21,7 @@ outside code spans and fenced code blocks, and refuses the edit if it adds a tar
   that a link to an earlier ADR, such as `[ADR 0001](0001-example-subject.md)`, leads to it on
   every system, whatever its file names' case rules.
 
-These documents stand on their own (docs/adrs/0054): they link only to each other and to the
+These documents stand on their own (docs/adrs/0072): they link only to each other and to the
 web, since anything else can change or vanish without them being edited, so what matters from it
 is stated in their own words, and a code file is named as plain text. A `#heading` of the same document
 or a web link starting `//` is not checked. Which lifecycle documents may refer to which is left to the reviewers, as are
