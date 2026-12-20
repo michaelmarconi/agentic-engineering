@@ -120,7 +120,7 @@ ANSWER_RULES = (
 )
 
 # The skills that write a lifecycle document, which names its kind in its frontmatter's `type:`.
-DOCUMENT_SKILLS = ("brief", "spec", "adr", "plan", "spike")
+DOCUMENT_SKILLS = ("brief", "spec", "adr", "plan", "spike", "design")
 # The skills that run the review sequence on a document. Its shared steps are written once, in the
 # Review process section of the lifecycle page, and each skill holds one sentence pointing there,
 # naming the ending it follows (docs/adrs/0053). /build reviews code by its own sequence.
@@ -157,7 +157,7 @@ RENAME_RULE = (
 )
 
 # The skills whose document has a status, moved forward only on the person's word.
-STATUS_SKILLS = ("spec", "adr", "plan", "spike")
+STATUS_SKILLS = ("spec", "adr", "plan", "spike", "design")
 SIGNOFF_RULE = (
     "Move the document forward only when the person explicitly says so about its text as it now "
     "stands, once the review below has ended on that text, by a full review or a check of what "

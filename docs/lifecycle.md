@@ -15,6 +15,7 @@ flowchart LR
     subgraph Decide[Decide what to build]
         direction LR
         Brief --> Spec --> Spike --> ADR
+        Brief --> Design
     end
     subgraph Make[Build it]
         direction LR
@@ -28,6 +29,7 @@ flowchart LR
         Audit
     end
     ADR --> Plan
+    Design --> Plan
     Verify --> Release
     Deploy --> Audit
 ```
@@ -52,8 +54,8 @@ flowchart LR
 
 ### The documents
 
-The lifecycle keeps its thinking in five kinds of document, each a Markdown file in your
-repository's `docs/` folder:
+The lifecycle keeps its thinking in six kinds of document in your repository's `docs/` folder,
+each a Markdown file, with a design's saved screens in a folder beside its own:
 
 - **Brief:** what the product is, who it is for and why.
 - **Spec:** what one capability of the product should do, and how we will know it does.
@@ -61,14 +63,17 @@ repository's `docs/` folder:
 - **Plan:** one piece of work that builds part of a spec or an ADR.
 - **Spike record:** one hypothesis tested by a throwaway experiment, with its code, every run's
   output and the finding.
+- **Design:** how some of the product's screens should look, drawn on a Claude Design canvas and
+  saved whole in the repository.
 
 Every kind but the brief has a status, which says how far along the document is, not whether the
 software does what it says: that is found by checking the software against it.
 
 How long each lasts decides what may refer to it:
 
-- **Lasting:** the brief, specs and ADRs, the project's record. They stay while true, and change by
-  being edited (the brief and specs) or superseded (ADRs).
+- **Lasting:** the brief, specs, ADRs and designs, the project's record. They stay while true or,
+  for a design, while wanted, and change by being edited (the brief, specs and designs) or
+  superseded (ADRs).
 - **Temporary:** plans and spike records. Once built or finished they are never changed again, and
   they may be deleted whenever nobody needs them, so nothing [refers](#references) to them.
 - **Throwaway:** the reports of reviews, `/build`, `/verify` and `/audit`. They never enter the
@@ -212,6 +217,30 @@ stateDiagram-v2
     Accepted --> Draft : any change
 ```
 
+### Design
+
+Folder: `docs/designs/<subject>.design/`, holding `design.md` and `canvas/`, the saved copy of the
+Claude Design canvas the design was made on, so every screen opens in a browser with no network.
+
+- **A design is input to building, never a promise.** It shows how screens should look, each
+  screen in each state a frame. Specs never refer to designs and nothing checks the product
+  against one: the plan for a piece of work names the frames it builds against, and once a screen
+  is built, the product shows its look.
+- **The saved copy is the design.** Nothing in the repository refers to a canvas on claude.ai. A
+  change starts from a new canvas made from the saved copy, and `/design` saves it again; only its
+  save script writes `canvas/`.
+
+When someone asks for screen mockups or a visual design, suggest `/design`.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Draft 📝" as Draft
+    state "Accepted 👍" as Accepted
+    Draft --> Accepted : you sign off the saved design, nothing open
+    Accepted --> Draft : any change or save
+```
+
 ### ADR
 
 File: `docs/adrs/NNNN-<subject>.md`, in one flat folder.
@@ -240,8 +269,8 @@ stateDiagram-v2
 
 File: `docs/plans/YYYY-MM-DD-<subject>.md`, in one flat folder.
 
-- **A plan builds only on settled documents.** A plan is `Ready to build 🟢` only when each spec and
-  ADR it touches is `Accepted 👍`, and no two plans that are not `Built ✅` name the same
+- **A plan builds only on settled documents.** A plan is `Ready to build 🟢` only when each spec,
+  ADR and design it touches is `Accepted 👍`, and no two plans that are not `Built ✅` name the same
   requirement. `/build` builds a plan that isn't signed off only when you choose to, building its
   open questions' proposed answers, and its first commit says what wasn't signed off.
 - **A plan holds nothing later work needs.** A decision later work must follow is an ADR; one a
@@ -288,7 +317,7 @@ stateDiagram-v2
 - **Frontmatter**, the settings block at the top of the file:
 
   ```yaml
-  type: ADR               # Brief, Spec, ADR, Plan or Spike, so the title never says it
+  type: ADR               # Brief, Spec, ADR, Plan, Spike or Design, so the title never says it
   number: 0007            # ADRs only: the four digits the file name starts with
   status: Accepted 👍     # all but the brief: word, then emoji
   date: 2026-11-19        # the day the status was set
@@ -335,14 +364,16 @@ another document: a hyperlink, a path or a title.
 flowchart LR
     Plan -->|builds| Spec
     Plan -->|builds| ADR
+    Plan -->|builds against| Design
     Spike[Spike record] -->|names the document waiting on it| Spec
     Spike -->|names the document waiting on it| ADR
     ADR -->|by number| ADR
 ```
 
-- A plan refers to the specs and ADRs it builds, and a spike record to the document waiting on
-  its finding: once built or finished, each is a record of how those documents stood.
+- A plan refers to the specs and ADRs it builds and the designs it builds against, and a spike
+  record to the document waiting on its finding: once built or finished, each is a record of how those documents stood.
 - An ADR refers to other ADRs by number, linked to their files, since a decided ADR never moves.
+- A design refers to nothing, not even the web, since everything it needs is saved with it.
 - Nothing refers to a temporary document. Otherwise the brief, specs and ADRs never refer to one
   another in any way: either end could change or be deleted without the other being touched. A
   spec or ADR that uses a spike's finding states its evidence in its own words.
@@ -357,8 +388,8 @@ flowchart LR
 ### Status changes
 
 - **No document moves forward with open questions.** Anything only you can settle is put to you,
-  one question at a time, and written into Open questions only if you defer it. A spec or ADR
-  becomes `Accepted 👍`, a plan `Ready to build 🟢`, and a spike record `Ready to run 🟢` or
+  one question at a time, and written into Open questions only if you defer it. A spec, ADR or
+  design becomes `Accepted 👍`, a plan `Ready to build 🟢`, and a spike record `Ready to run 🟢` or
   finished only when that section is empty.
 - **Only legal status moves.** Only the moves in the status diagrams under [Documents](#documents)
   are allowed, and only `/build` sets a plan `Built ✅`.
@@ -399,6 +430,7 @@ these rules:
   screens should look: `Draft 📝` and `Accepted 👍` work as for a spec, and it is accepted only with
   at least one frame, one screen in one state, in its Frames table. It links to nothing, not even the
   web, since everything it needs is saved in its folder;
+- any edit under a design's `canvas/`, which only `/design`'s save script writes;
 - a plan set `Ready to build 🟢` while a design it lists under Designs is not `Accepted 👍` or has no
   frame it names there. A plan may list designs alone, for work that only changes how screens look.
 
@@ -535,7 +567,7 @@ After the sequence, edit the document only as the person's answers say, or when 
 
 ### Ending with your answers
 
-/brief, /spec, /adr, /plan and /spike end this way. If the check fails, change the document no
+/brief, /spec, /adr, /plan, /spike and /design end this way. If the check fails, change the document no
 further, beyond writing in what the person defers: show the person the check's report, quoting
 each finding as it gives it, and its findings become questions, as below. After the skill's
 hand-over, every question, including those you raise while drafting, is taken this way.
@@ -655,7 +687,7 @@ The steps are the same every run:
 | /build | the checks before building pass | the lines `python3 "${CLAUDE_PLUGIN_ROOT}/skills/build/scripts/steps.py" --plan <the plan's path>` prints: each requirement, in the order the plan lists them, then reviews of the code; corrections; check that the corrections broke nothing; give you the work and reports | reviews of the code: Build review, Security review, Code review |
 | /audit | its script has listed the documents to check | check each document; recheck the findings; report | check each document: one per spec or ADR, and the brief when it is checked; recheck the findings: one per document with findings |
 | /verify | you agree the list | one per spec; report | each spec: Try its examples, Try to disprove the verdicts |
-| The review of a document in /brief, /spec, /adr, /plan and /practices | the review starts | review; corrections; check that the corrections broke nothing; give you the document and reports | review: Review, Plain words check |
+| The review of a document in /brief, /spec, /adr, /plan, /design and /practices | the review starts | review; corrections; check that the corrections broke nothing; give you the document and reports | review: Review, Plain words check |
 | /spike | the run starts | one per run of the experiment; review of the experiment's result | none |
 | /deploy | you say yes | deploy; check, which can wait minutes to pass; reply | none |
 

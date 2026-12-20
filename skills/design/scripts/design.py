@@ -270,9 +270,17 @@ def font_ext(url):
     return ext if ext in (".woff2", ".woff", ".ttf", ".otf") else ".woff2"
 
 
+def saved_canvas(canvas_dir):
+    """Refuse a design folder that holds no saved canvas, so a mistyped folder never passes."""
+    if not os.path.isfile(os.path.join(canvas_dir, "canvas.json")):
+        raise Refused(f"{os.path.dirname(canvas_dir)} holds no saved canvas: save one there first, "
+                      "or give the design's own folder, docs/designs/<subject>.design.")
+
+
 def fonts(folder, download):
     """[(address, name)] still to download into `download`; [] once every font is saved."""
     canvas_dir = os.path.join(os.path.abspath(folder), "canvas")
+    saved_canvas(canvas_dir)
     stylesheets = []
     for relative in frame_files(canvas_dir):
         for tag in LINK_TAG.findall(read_text(os.path.join(canvas_dir, relative))):
@@ -337,6 +345,7 @@ def offline(folder):
     """Each thing in the saved canvas that would load from the network, or leaves the font to the
     device, as a line naming its file."""
     canvas_dir = os.path.join(os.path.abspath(folder), "canvas")
+    saved_canvas(canvas_dir)
     found, faces, declarations = [], set(), []
     for relative in files_under(canvas_dir):
         if not relative.endswith((".html", ".htm", ".css")):
@@ -382,6 +391,7 @@ def offline(folder):
 def rebuild(folder, out):
     """Write the files a new canvas needs under out/project/; return the images to upload."""
     canvas_dir = os.path.join(os.path.abspath(folder), "canvas")
+    saved_canvas(canvas_dir)
     project = os.path.join(out, "project")
     if os.path.isdir(project):
         shutil.rmtree(project)

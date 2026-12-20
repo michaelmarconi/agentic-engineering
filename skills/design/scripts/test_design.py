@@ -231,6 +231,13 @@ class Fonts(Folders):
 
 
 class Offline(Folders):
+    def test_a_folder_with_no_saved_canvas_is_refused(self):
+        for command in (design.offline, design.fonts, design.rebuild):
+            with self.subTest(command=command.__name__):
+                with self.assertRaises(design.Refused) as refused:
+                    command(self.folder, *(() if command is design.offline else (self.download,)))
+                self.assertIn("no saved canvas", str(refused.exception))
+
     def test_a_saved_design_with_saved_fonts_loads_nothing(self):
         css = "@font-face { font-family: 'Inter'; src: url(inter.woff2); }"
         head = '<link rel="stylesheet" href="fonts/inter.css">\n'
