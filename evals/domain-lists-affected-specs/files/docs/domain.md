@@ -2,7 +2,7 @@
 type: Domain
 ---
 
-# Task app domain model
+# Task app
 
 The concepts of a personal task app, what each means and how they relate.
 

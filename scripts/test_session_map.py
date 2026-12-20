@@ -70,6 +70,11 @@ class SessionMap(unittest.TestCase):
         open(os.path.join(self.tmp.name, "docs", "brief.md"), "w").close()
         self.assertIn("/agentic:", self.output()["hookSpecificOutput"]["additionalContext"])
 
+    def test_prints_map_when_a_domain_model_exists(self):
+        os.makedirs(os.path.join(self.tmp.name, "docs"))
+        open(os.path.join(self.tmp.name, "docs", "domain.md"), "w").close()
+        self.assertIn("/agentic:", self.output()["hookSpecificOutput"]["additionalContext"])
+
     # A Claude project thread: the session folder holds each repository one level down (ADR 0032).
 
     def repository(self, name):

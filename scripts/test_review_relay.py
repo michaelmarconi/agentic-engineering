@@ -166,7 +166,7 @@ class Relay(unittest.TestCase):
 
     def test_each_checker_may_read_what_its_reviewer_read_for_the_references_check(self):
         lifecycle = {"docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"}
-        for reviewer in ("spec-reviewer", "adr-reviewer", "plan-reviewer", "spike-reviewer"):
+        for reviewer in ("spec-reviewer", "domain-reviewer", "adr-reviewer", "plan-reviewer", "spike-reviewer"):
             self.assertLessEqual(lifecycle, set(review_relay.REVIEWERS[reviewer][1]), reviewer)
         self.assertLessEqual(lifecycle - {"docs/brief.md"}, set(review_relay.REVIEWERS["brief-reviewer"][1]))
 

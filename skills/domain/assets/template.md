@@ -2,7 +2,7 @@
 type: Domain
 ---
 
-# <Product> domain model
+# <Product>
 
 <One sentence: the product, and that this is its concepts and how they relate.>
 
@@ -26,8 +26,8 @@ classDiagram
   class <Concept> {
     <what it holds>
   }
-  class <RelatedConcept>
-  <Concept> "*" --> "1" <RelatedConcept> : <relationship>
+  class <OtherConcept>
+  <Concept> "*" --> "1" <OtherConcept> : <relationship>
 ```
 
 ### <Concept>

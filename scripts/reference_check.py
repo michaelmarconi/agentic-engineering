@@ -14,6 +14,8 @@ outside code spans and fenced code blocks, and refuses the edit if it adds a tar
 - a relative path that leaves the project;
 - a relative path to anything in the project, file or folder, code included, that is not a
   lifecycle document: the brief, the domain model, a spec, an ADR, a plan or a spike record;
+- a relative path to the domain model from any other document, since each states the concepts it
+  relies on in its own words and so stays as it was accepted when the model changes;
 - in an ADR, a relative path to an ADR under docs/adrs/ with no file of exactly that name, so
   that a link to an earlier ADR, such as `[ADR 0001](0001-example-subject.md)`, leads to it on
   every system, whatever its file names' case rules.
@@ -47,6 +49,7 @@ WEB = ("http", "https", "mailto")
 ANGLE = re.compile(r"!?\[(?:[^\]\\]|\\.)*\]\(\s*<([^>\n]*)>")
 AUTOLINK = re.compile(r"<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*)>")
 MISSING_ADR = "is an ADR that does not exist in docs/adrs/"
+TO_DOMAIN = "is the domain model"
 HTML = re.compile(r"""\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.IGNORECASE)
 
 
@@ -109,6 +112,8 @@ def problem(source, target):
         return "is outside the repository"
     if path.endswith("/") or os.path.isdir(full) or not is_lifecycle_document(full):
         return "is not a lifecycle document"
+    if status_check.is_domain(full) and not status_check.is_domain(source):
+        return TO_DOMAIN
     if status_check.is_adr(source) and status_check.is_adr(full) and not exists_exactly(full):
         return MISSING_ADR
     return None
@@ -148,7 +153,9 @@ def check(payload):
     old = problems(path, before)
     new = {target: wrong for target, wrong in problems(path, after).items() if target not in old}
     missing = [f"- `{target}` {wrong}" for target, wrong in new.items() if wrong == MISSING_ADR]
-    outside = [f"- `{target}` {wrong}" for target, wrong in new.items() if wrong != MISSING_ADR]
+    domain = [f"- `{target}` {wrong}" for target, wrong in new.items() if wrong == TO_DOMAIN]
+    outside = [f"- `{target}` {wrong}" for target, wrong in new.items()
+               if wrong not in (MISSING_ADR, TO_DOMAIN)]
     reasons = []
     if outside:
         reasons.append(
@@ -157,6 +164,13 @@ def check(payload):
             "in the conversation or a file outside the repository, can change or vanish without the "
             f"{kind} being edited. State what matters from it in the {kind}'s own words, naming a "
             "code file as plain text if it must be named, remove these links and tell the person why:\n" + "\n".join(outside)
+        )
+    if domain:
+        reasons.append(
+            f"No document refers to the domain model: the {kind} states the concepts it relies on "
+            "in its own words, so it stays as it was accepted when the model changes, and /domain "
+            "lists the documents a change leaves disagreeing. Remove these links and say what "
+            "matters from the model here instead:\n" + "\n".join(domain)
         )
     if missing:
         reasons.append(

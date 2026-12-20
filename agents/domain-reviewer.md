@@ -14,8 +14,9 @@ Your request's second line names the repository, `Repository: <folder>`, which m
 Read:
 - The domain model named on your request's first line, `Document: <path>`.
 - The rubric at `${CLAUDE_PLUGIN_ROOT}/skills/domain/references/rubric.md`.
-- For the references check only, the title (first `# ` heading) of each file under `docs/specs/`,
-  `docs/adrs/`, `docs/plans/` and `docs/spikes/`, so you can tell when the domain model names one.
+- For the references check only, the title (first `# ` heading) of `docs/brief.md` and of each file
+  under `docs/specs/`, `docs/adrs/`, `docs/plans/` and `docs/spikes/`, so you can tell when the
+  domain model names one.
 
 Read nothing else. Apply every rubric check. For the diagram checks, read each `classDiagram` block
 as its text says: its `class` lines are the boxes, the lines inside a class's braces what it holds,

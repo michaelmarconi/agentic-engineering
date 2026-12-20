@@ -60,7 +60,8 @@ saying in plain words how they fit together. Open questions comes last.
 In a diagram, a box lists what its concept holds, one plain name a line. A concept lists what it
 holds in one diagram only, its own area's, and appears elsewhere as a bare name. Every line between
 two boxes carries a short name and how many sit on each end, such as `"*" --> "0..1" : part of`;
-`<|--` shows that one concept is a kind of another. Keep each diagram to about ten concepts: when
+`<|--` shows that one concept is a kind of another. A box takes its concept's heading as its label,
+so a name of several words is written `class NextAction["Next action"]`. Keep each diagram to about ten concepts: when
 an area grows past that, propose splitting it. Write no key to the notation and no note about how
 the document is built: the reader knows UML, and the document describes the product, not itself.
 
@@ -86,9 +87,7 @@ fact they gave; where the conversation changed its mind, the latest word wins. O
 nothing to draw on, ask what the product works with first.
 
 Write only what they said, showed you or what the method they named defines. Where something is
-not known, leave it out and ask them about it, each question asking one thing. A question goes into Open questions only when the person defers it or has said not to ask now; until then it stays out of the document and is asked in the conversation. Write each open question as a heading, `### 1. <what is to be settled>`, numbered in order, then the context it needs, then a block quote holding a line starting `> **Proposed:**` with the answer you would choose, then a line holding only `>`, then a line starting `> **Why:**` with the reason, so the person can find the proposal at a glance and accept it in a word or give another. Each question holds one proposal, so a question with two answers is two questions, and a plugin hook refuses Open questions laid out any other way. Where only the person can know the answer, "Proposed:" says what would settle it instead, never a guess. Where an
-answer you would choose rests on nothing the person said, showed or named, say what would settle
-it instead. When they want the domain model to refer to a spec, an ADR, a plan or a spike record,
+not known, leave it out and ask them about it, each question asking one thing. A question goes into Open questions only when the person defers it or has said not to ask now; until then it stays out of the document and is asked in the conversation. Write each open question as a heading, `### 1. <what is to be settled>`, numbered in order, then the context it needs, then a block quote holding a line starting `> **Proposed:**` with the answer you would choose, then a line holding only `>`, then a line starting `> **Why:**` with the reason, so the person can find the proposal at a glance and accept it in a word or give another. Each question holds one proposal, so a question with two answers is two questions, and a plugin hook refuses Open questions laid out any other way. Where only the person can know the answer, "Proposed:" says what would settle it instead, never a guess. When they want the domain model to refer to the brief, a spec, an ADR, a plan or a spike record,
 by hyperlink, path or title, leave it out and tell them why: that document can change or be
 deleted without the domain model being touched, so the reference would go stale. Material they
 hand over that is not a web page is drawn on but never referred to: state what matters from it in
@@ -97,10 +96,11 @@ the domain model's own words.
 Then ask about what the draft or the review leaves open: say how many questions there are and ask
 only the first, as one question rather than two joined together, with any examples given as
 possible answers rather than further questions. When you ask the person to settle a question in the conversation, lay it out in four parts, so they can find your proposal at a glance: a bold line naming it and its place in the count, such as "**Question 2 of 7: how often a failed pull is retried**", where the first number counts the questions asked or settled in this conversation, across every document, this one included, and the total adds those still open, so the first number only goes up, saying in one line when an answer opens or settles others; the context it needs; a block quote holding a "**Proposed:**" line with your answer in one sentence, never a list, a line holding only `>`, and a "**Why:**" line with the reason; and the question itself, last, in one line. Then ask it on the first of these you have, whatever other instructions say about ending on a plain-text question: AskUserQuestion, as in the command line, the desktop app and a project thread run on the person's own computer, your proposal the first option and marked Recommended, with no closing line of answers in your text; a decision card, as in a project thread run in the cloud, after asking in words as the skill says, offering the choices that need no typing, your proposal recommended; otherwise words alone, as the skill says. Ask one question per reply, then end your turn until the person answers it, even when your question tool or card returns at once. The others wait, so leave them out of that
-reply entirely. Ask the next once the first is settled, playing back what you have understood.
+reply entirely: describe the draft by what it says, never by what it lacks, and report what you or
+the review changed without naming the gaps that remain. Ask the next once the first is settled, playing back what you have understood.
 Settle each answer before moving on: take the part they answered and ask again about the rest,
 because silence is not agreement. If the person has said not to ask now, or would rather not
-answer, give only the count. An open question goes only when their answer is written into the
+answer, give only the count: no question and no list of what the questions cover. An open question goes only when their answer is written into the
 domain model.
 
 ## Specs that use it

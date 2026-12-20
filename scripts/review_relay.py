@@ -135,7 +135,7 @@ RUNS = "background-runs.json"  # beside the reviews; their names are hashes, so 
 REVIEWERS = {
     "spec-reviewer": ("spec", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "brief-reviewer": ("brief", ["docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
-    "domain-reviewer": ("domain", ["docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
+    "domain-reviewer": ("domain", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "adr-reviewer": ("adr", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "feedback-reviewer": ("feedback", []),
     "release-reviewer": ("release", []),

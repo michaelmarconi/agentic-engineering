@@ -5,8 +5,8 @@ what to build and why, a plan says how, and skills, instructions an agent follow
 slash commands such as `/agentic:spec`, write and act on them. It fixes the shape of the documents
 and leaves how you work to you.
 
-An agent is given this page at the start of every session in a repository with a brief or a spec, so
-it knows how the skills fit together even when you run only one, and every skill reads it for the
+An agent is given this page at the start of every session in a repository with a brief, a domain
+model or a spec, so it knows how the skills fit together even when you run only one, and every skill reads it for the
 rules they share. Skills appear here without their `agentic:` prefix.
 The [README](../README.md) lists the skills and covers installing the plugin.
 
@@ -204,8 +204,8 @@ The domain model has no status, like the brief: it is edited in place as the pro
 settle and change.
 
 - **What something is, never what happens.** Each concept is defined by what it is, what it holds
-  in the words a person would use on paper and how it relates to the others, drawn as UML class
-  diagrams. What happens belongs in a spec, and how data is stored, its types and identifiers, in
+  in the words a person would use on paper and how it relates to the others, drawn as diagrams of
+  the concepts and how they connect (UML class diagrams). What happens belongs in a spec, and how data is stored, its types and identifiers, in
   an ADR and the code.
 - **Specs copy its words.** A spec states in its own words the concepts it relies on and never
   refers to the domain model, so a spec stays as it was accepted. `/domain` lists the specs a
@@ -545,7 +545,7 @@ After the sequence, edit the document only as the person's answers say, or when 
 
 ### Ending with your answers
 
-/brief, /spec, /adr, /plan and /spike end this way. If the check fails, change the document no
+/brief, /domain, /spec, /adr, /plan and /spike end this way. If the check fails, change the document no
 further, beyond writing in what the person defers: show the person the check's report, quoting
 each finding as it gives it, and its findings become questions, as below. After the skill's
 hand-over, every question, including those you raise while drafting, is taken this way.

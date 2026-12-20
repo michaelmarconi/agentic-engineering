@@ -108,10 +108,15 @@ class RefusedReferences(Workspace):
         self.assertRefused(self.write("From [notes](notes/kickoff.pdf).\n", domain), "notes/kickoff.pdf")
         self.assertIsNone(self.write("See [GTD](https://gettingthingsdone.com).\n", domain))
 
-    def test_a_link_to_the_domain_model_is_left_to_the_reviewer(self):
-        # It is a lifecycle document, so the hook lets it through; a spec may still not refer to it.
+    def test_a_link_to_the_domain_model_is_refused(self):
+        # Specs copy its words instead, so they stay as accepted when the model changes.
         self.put(self.at("docs/domain.md"))
-        self.assertIsNone(self.write("[the model](../domain.md)\n", self.spec))
+        for source, link in ((self.spec, "../domain.md"), (self.brief, "domain.md"),
+                             (self.adr, "../domain.md")):
+            reason = self.write(f"[the model]({link})\n", source)
+            self.assertIsNotNone(reason, source)
+            self.assertIn(link, reason, source)
+            self.assertIn("in its own words", reason, source)
 
     def test_a_link_to_code_is_refused(self):
         self.put(self.at("src/app.py"))
