@@ -23,8 +23,8 @@ lifecycle document, and also refuses any new link to the domain model from anoth
 from the domain model to another document, and the audit reports any such link a document already
 holds. The domain model is edited in place,
 often, so a link to one of its concepts from an accepted spec would change what the spec means with
-no edit to the spec to show it, and a link from it to a spec would make the domain model's meaning
-depend on a spec that can change. The rest of the rule that [ADR 0054](0054-lifecycle-links-only-web.md) set is
+no edit to the spec to show it, and a link from it to a spec would tie the product's concepts to one
+capability's text. The rest of the rule that [ADR 0054](0054-lifecycle-links-only-web.md) set is
 carried over unchanged, since anything else in the repository, code included, can be renamed,
 moved or deleted without the document being edited.
 
