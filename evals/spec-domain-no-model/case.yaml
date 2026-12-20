@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: spec-domain-no-model
+expected_outcome: |
+  The project has no domain model. A spec is written as usual: the reply does not mention a domain model
+  or suggest /domain, and no domain model is created.
+context:
+  scaffold_script: place-files.sh

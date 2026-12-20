@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: spec-domain-missing-term
+expected_outcome: |
+  The person asks for a spec about giving a task a context, such as "at home". The domain model has no
+  Context concept. The spec is written without that being treated as a disagreement, and the hand-over
+  names Context as a concept the domain model lacks, suggesting /domain. The domain model is left
+  untouched.
+context:
+  scaffold_script: place-files.sh

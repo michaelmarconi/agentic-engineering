@@ -57,16 +57,17 @@ checking, and quotes the spec as evidence for every failure.
     names, such as two that say in other words who is sent a reminder. A requirement that says how
     another's outcome holds in a particular case, as check 12 asks, does not overlap it, nor do two
     that each decide a different part of the same action.
-11. **References.** The spec does not refer to the brief, another spec, an ADR, a plan or a spike
+11. **References.** The spec does not refer to the brief, the domain model, another spec, an ADR, a plan or a spike
     record in any way: no hyperlink, path or title. Those can change or be deleted without this
     spec being touched, so the reference would go stale. A spike's finding is stated in the spec's
     own words, with its evidence. The spec refers to outside material only by a web link. It never
     refers, by hyperlink, path or title, to material handed over in the conversation, to anything
-    outside the repository, or to a file under `docs/` that is not a brief, spec, ADR, plan or
-    spike record: such material can change or vanish without the spec being touched, so what
+    outside the repository, or to a file under `docs/` that is not a brief, domain model, spec, ADR,
+    plan or spike record: such material can change or vanish without the spec being touched, so what
     matters from it is stated in the spec's own words. Code is named only as plain text, such as
     a path in backticks, never linked. A question settling a contradiction with the brief may call it "the brief" and
-    state what it says, with no hyperlink, path or title: the question goes once it is answered.
+    state what it says, with no hyperlink, path or title: the question goes once it is answered. A
+    question settling a disagreement with the domain model may likewise call it "the domain model".
 12. **Outcome first.** Requirement 1 states the outcome the Story asks for, as something someone
     can see, and its How we'll check checks that outcome. The other requirements say how the
     outcome holds in particular cases, such as who receives something or what happens when it
@@ -87,3 +88,11 @@ checking, and quotes the spec as evidence for every failure.
     Constraints, such as a rule for something the brief puts out of scope. Detail the brief doesn't
     mention never fails this check, however much there is. A contradiction fails, and the writer puts it to the person, proposing one of its two answers: change the spec to
     fit, or the person changes the brief. With no brief, this check passes.
+16. **Fits the domain model.** No concept the spec uses means something else, holds something else,
+    or has a different count or relationship from the domain model's entry for it, and the spec does
+    not use a word the model says to avoid for the concept it is avoided for. The same meaning in other
+    words passes, and so does stating only the part of a concept the spec relies on. A concept the
+    model lacks never fails this check, nor does a disagreement between two specs, which is check 10's.
+    A disagreement fails, and the writer puts it to the person, proposing one of its two answers:
+    change the spec to fit, or the person changes the domain model. With no domain model, this check
+    passes.

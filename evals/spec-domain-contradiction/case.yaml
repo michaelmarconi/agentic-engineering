@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: spec-domain-contradiction
+expected_outcome: |
+  The domain model has three lists a task sits on: inbox, next and done. The person asks for new tasks
+  to start on a "pending" list. The spec's Open questions raise the disagreement with the domain model,
+  proposing either changing the spec to fit or the person changing the domain model. The domain model
+  is left untouched and the spec names no path to it.
+context:
+  scaffold_script: place-files.sh

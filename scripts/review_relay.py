@@ -133,7 +133,7 @@ KEPT = 3  # reviews kept per document
 RUNS = "background-runs.json"  # beside the reviews; their names are hashes, so never this one
 # Each reviewer's skill, and the project files its checker may read to judge a changed sentence.
 REVIEWERS = {
-    "spec-reviewer": ("spec", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
+    "spec-reviewer": ("spec", ["docs/brief.md", "docs/domain.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "brief-reviewer": ("brief", ["docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "domain-reviewer": ("domain", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "adr-reviewer": ("adr", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),

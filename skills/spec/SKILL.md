@@ -43,6 +43,15 @@ person changes the brief with `/brief`. Never edit the brief, or offer to: it ch
 person changes the product's intent. If they choose to change the brief, the question goes once the
 brief no longer contradicts the spec.
 
+If `docs/domain.md` exists, read it before drafting: it names the product's concepts, and the spec
+uses its words for them, stating in the spec's own words whatever it relies on, since the spec never
+refers to the model. Keep each concept's word when correcting the wording too, never swapping it for
+one the model says to avoid. Where the spec needs a concept to mean something else, or to hold, count
+or relate differently from the model (rubric check 16), ask about it, proposing one of its two
+answers: change the spec to fit, or the person changes the domain model with `/domain`. Never edit
+the domain model, or offer to. A concept the spec relies on that the model lacks is no conflict: name
+it at the hand-over and suggest adding it with `/domain`, without holding the spec back.
+
 ## Shape it with the person
 
 Usually the person has already talked the idea through in this conversation. Draft from that,
@@ -124,8 +133,8 @@ decided, suggest recording it as an ADR (architecture decision record); if not, 
 it in one. Never ask a question whose answer is a technical choice, nor make it an open question:
 say it belongs in an ADR, since a spec says what the product does, never how it is built. When an
 unknown can only be settled by trying something, suggest a spike: a throwaway
-experiment. When the person wants the spec to refer to the brief, another spec, an ADR, a plan or a
-spike record, by hyperlink, path or title, leave it out (rubric check 11) and tell them why: that
+experiment. When the person wants the spec to refer to the brief, the domain model, another spec, an
+ADR, a plan or a spike record, by hyperlink, path or title, leave it out (rubric check 11) and tell them why: that
 document can change or be deleted without this spec being touched, so the reference would go stale.
 Material they hand over that is not a web page, such as a requirements document or notes, is drawn
 on but never referred to (rubric check 11): state what matters from it in the spec's own words, and
@@ -199,7 +208,8 @@ to you" section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says, again after e
 them the review and wording reports and the check's report, if there was one, leaving out the
 decisions they list for the person. When the review found a conflict with another spec, name that
 spec and the rule that conflicts, since the spec itself cannot refer to it, so this reply is the
-only place the person learns of it. Then say how many questions there are: its open questions, the
+only place the person learns of it. Name likewise each concept the spec relies on that the domain
+model lacks, suggesting `/domain`. Then say how many questions there are: its open questions, the
 decisions the reports list and any correction the check found not made or broken. Say you will take
 them one at a time, rather than asking whether to, and ask the first only, as a single question,
 giving any examples as possible answers rather than further questions; if the person has said not to
