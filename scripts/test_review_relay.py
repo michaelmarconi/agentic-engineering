@@ -182,6 +182,19 @@ class Relay(unittest.TestCase):
     def test_checker_of_a_plan_may_read_the_designs_it_names(self):
         self.assertIn("docs/designs/", review_relay.REVIEWERS["plan-reviewer"][1])
 
+    def test_checker_of_a_design_sees_a_frame_saved_again_after_review(self):
+        design = "docs/designs/checkout-flow.design/design.md"
+        frame = "docs/designs/checkout-flow.design/canvas/Main.dc.html"
+        self.put(design, "v1\n")
+        self.put(frame, "<p>Pay now</p>\n")
+        document = f"Document: {design}, {frame}"
+        self.review(agent="agentic:design-reviewer", prompt=f"{document}\nReview this design.")
+        self.put(frame, "<p>Pay</p>\n")
+        prompt = self.assertAllowed(self.check(prompt=f"{document}\nCheck."))["prompt"]
+        self.assertIn(os.path.join(ROOT, "skills", "design", "references", "rubric.md"), prompt)
+        self.assertIn("<p>Pay now</p>", prompt)
+        self.assertIn("Only where needed to judge a changed sentence: docs/brief.md", prompt)
+
     def test_checker_of_a_plan_may_read_the_practices_it_keeps_to(self):
         plan = "docs/plans/2026-10-29-x.md"
         self.put(plan, "v1\n")

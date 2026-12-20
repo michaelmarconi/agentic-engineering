@@ -77,7 +77,9 @@ For a plan it refuses:
 For a design (docs/adrs/0073) it refuses what it refuses for a spec, apart from the rules about
 requirements and the spec layout from before, and `Accepted 👍` while its Frames table names no
 frame, a row whose first cell is the frame's name in backticks. Only a design's design.md is
-checked: the files of its saved canvas beside it are not lifecycle documents.
+checked: the files of its saved canvas beside it are not lifecycle documents. Any Write or Edit
+under a design's `canvas/` is refused, since that copy is changed on a canvas on claude.ai and
+saved with /agentic:design, never edited by hand.
 
 For a spike record it refuses:
 
@@ -274,6 +276,14 @@ def is_design(path):
     parts = [part.lower() for part in project_parts(path)]
     return (len(parts) == 4 and parts[:2] == ["docs", "designs"] and parts[2].endswith(".design")
             and parts[3] == "design.md")
+
+
+def in_design_canvas(path):
+    """True for any file under the canvas/ of a docs/designs/<subject>.design/ folder in the
+    project, whatever the case: the saved copy of a Claude Design canvas (docs/adrs/0073)."""
+    parts = [part.lower() for part in project_parts(path)]
+    return (len(parts) >= 5 and parts[:2] == ["docs", "designs"] and parts[2].endswith(".design")
+            and parts[3] == "canvas")
 
 
 def is_spike(path):
@@ -709,6 +719,13 @@ def check(payload):
         return None
     if is_brief(path):
         return brief_problem(payload, path)
+    if in_design_canvas(path):
+        folder = project_parts(path)[2]
+        return (
+            f"{folder}: the files under canvas/ are a saved copy of a Claude Design canvas, so they "
+            "are not written here. Change the design on a canvas on claude.ai and save it again "
+            "with /agentic:design, which rebuilds a canvas from this copy."
+        )
     if is_spec(path):
         kind, statuses, rules = "spec", SPEC_STATUSES, spec_rules
     elif is_adr(path):

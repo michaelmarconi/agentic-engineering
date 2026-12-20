@@ -31,7 +31,7 @@ relative paths. It refuses the start when none of the files exists, or when they
 repositories. A draft has no file, so its requests are left as they are.
 
 Every review has two parts that run side by side: the skill's own reviewer (spec, brief, adr, plan,
-feedback, practices, spike or release) and the shared language checker, which checks the wording (see docs/adrs/0013).
+feedback, practices, spike, design or release) and the shared language checker, which checks the wording (see docs/adrs/0013).
 
 - Before either starts, it saves the document's text. A part joins the latest review of that
   document if it is of the same text apart from spacing and has no report from this part yet, so
@@ -140,6 +140,9 @@ REVIEWERS = {
     "release-reviewer": ("release", []),
     "plan-reviewer": ("plan", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/",
                               "docs/designs/", "AGENTS.md", "CLAUDE.md", "docs/practices/"]),
+    # A design is reviewed as design.md and its frames under canvas/, named together on the
+    # Document line, so a frame saved again after its review is what the checker checks.
+    "design-reviewer": ("design", ["docs/brief.md"]),
     "spike-reviewer": ("spike", ["docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"]),
     "practices-reviewer": ("practices", ["docs/practices/", "docs/adrs/", "CLAUDE.md",
                                          "the repository's build, dependency, CI and setup files"]),

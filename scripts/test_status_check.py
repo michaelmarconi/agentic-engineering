@@ -2241,10 +2241,6 @@ class Design(DesignWorkspace):
         frames = "| `checkout-flow/order-summary` (three items) | `canvas/Main.dc.html` | The basket |"
         self.assertIsNone(self.accept(frames=frames))
 
-    def test_other_files_in_a_design_left_alone(self):
-        path = os.path.join(self.tmp.name, "docs", "designs", "checkout-flow.design", "canvas", "Main.dc.html")
-        self.assertIsNone(self.write("<!doctype html>\n", path))
-
 
 class PlanDesigns(PlanWorkspace):
     def setUp(self):
@@ -2352,7 +2348,49 @@ class DocumentTypeInSubfolder(InSubfolder, DocumentType):
     pass
 
 
+class DesignCanvas(DesignWorkspace):
+    """The saved canvas is changed on claude.ai and saved again, never written here."""
+
+    def canvas_path(self, *parts):
+        return os.path.join(os.path.dirname(self.path), "canvas", *parts)
+
+    def test_writing_a_frame_refused(self):
+        reason = self.write("<div></div>", path=self.canvas_path("Main.dc.html"))
+        self.assertIn("/agentic:design", reason)
+
+    def test_editing_a_saved_file_refused(self):
+        path = self.canvas_path("canvas.json")
+        os.makedirs(os.path.dirname(path))
+        with open(path, "w") as f:
+            f.write("{}")
+        reason = status_check.check({"tool_name": "Edit", "tool_input": {
+            "file_path": path, "old_string": "{}", "new_string": "[]"}})
+        self.assertIn("claude.ai", reason)
+
+    def test_files_deeper_in_the_canvas_refused(self):
+        self.assertIsNotNone(self.write("x", path=self.canvas_path("assets", "logo.png")))
+
+    def test_folder_case_does_not_matter(self):
+        path = os.path.join(self.tmp.name, "Docs", "Designs", "checkout-flow.design", "Canvas", "a.html")
+        self.assertIsNotNone(self.write("x", path=path))
+
+    def test_design_md_still_allowed(self):
+        self.assertIsNone(self.write(design()))
+
+    def test_other_files_beside_design_md_allowed(self):
+        path = os.path.join(os.path.dirname(self.path), "notes.txt")
+        self.assertIsNone(self.write("x", path=path))
+
+    def test_canvas_folder_outside_designs_allowed(self):
+        path = os.path.join(self.tmp.name, "src", "checkout.design", "canvas", "a.html")
+        self.assertIsNone(self.write("x", path=path))
+
+
 class DesignInSubfolder(InSubfolder, Design):
+    pass
+
+
+class DesignCanvasInSubfolder(InSubfolder, DesignCanvas):
     pass
 
 
