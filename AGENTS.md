@@ -63,7 +63,7 @@ everything else is judgement.
      (`CORRECT_RULES`, `PATH_RULE`, `ANSWER_RULES`, `REVIEW_RULE` in `scripts/skill_check.py`) are
      held there word for word. Each skill that runs it (`REVIEWING_SKILLS`) holds instead the
      pointer sentence the script builds, naming "Ending with your answers" for a document skill
-     (brief, spec, ADR, plan, spike) and "Ending on a failed check" for the others, and keeps its
+     (brief, domain model, spec, ADR, plan, spike) and "Ending on a failed check" for the others, and keeps its
      own reviewer, requests and extras. The script checks both, and that no skill copies the
      moved sentences back.
    - The hand-over shows the person the document as the "Showing a file to you" section of
@@ -210,8 +210,9 @@ agents/
   correction-checker.md # checks the corrections after a review, for every skill that writes a document
   build-correction-checker.md # checks the corrections after a build's reviews
   auditor.md           # /audit: checks the code against one accepted spec or ADR
-  audit-checker.md     # /audit: tries to disprove one auditor's drift findings, or the brief checker's
+  audit-checker.md     # /audit: tries to disprove one auditor's drift findings, or the brief or domain checker's
   brief-checker.md     # /audit: checks accepted specs and ADRs against the brief
+  domain-checker.md    # /audit: checks accepted specs against the domain model
   audit-picker.md      # /audit: picks the documents a window of commits could affect
   verifier.md          # /verify: starts the product and checks one spec's examples from outside
   verify-checker.md    # /verify: tries to disprove one verifier's verdicts

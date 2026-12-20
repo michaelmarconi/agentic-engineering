@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: domain-lists-affected-specs
+expected_outcome: |
+  The person renames the "next" list to "ready". The domain model changes, no spec is edited, and
+  the hand-over names the sort-the-inbox spec as now disagreeing with the model, quoting its
+  "next" and the model's "ready". The weekly-review spec, which never mentions that list, is not
+  named.
+context:
+  scaffold_script: place-files.sh

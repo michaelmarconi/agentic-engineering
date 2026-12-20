@@ -30,7 +30,7 @@ NOTE = (
     "text, even where other instructions say to end on a plain-text question. Without it, ask in "
     "words ending with the closing line, then on a decision card if you can post one, as the asking "
     "rule says. The Proposed line is one sentence, never a list.")
-ASKING = ("brief", "spec", "adr", "plan", "spike", "practices", "build")
+ASKING = ("brief", "domain", "spec", "adr", "plan", "spike", "practices", "build")
 COMMAND = re.compile(r"\s*(?:<command-message>[^<]*</command-message>\s*)?(?:<command-name>)?"
                      r"/(?:[\w-]+:)?(%s)(?![\w-])" % "|".join(ASKING))
 NOT_THE_PERSON = ("<", "[Request interrupted")  # wrappers Claude Code writes as user entries

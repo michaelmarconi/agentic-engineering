@@ -116,6 +116,17 @@ so (see [the lifecycle rules](../lifecycle.md#brief)), so this is where a contra
 appearing after a brief change comes to light. It costs one agent per run, plus one per document
 it names.
 
+**The domain model, by judgement.** When the project has a domain model, one more agent, the domain
+checker (`agents/domain-checker.md`), reads it beside the accepted specs the run covers, without the
+code, and reports any spec that gives one of its concepts another meaning, has it hold or relate
+differently, or calls it by a word the model says to avoid. A spec that says the same thing in other
+words, or uses a concept the model doesn't have, is never reported. Each spec it names is checked by
+another fresh agent, and only confirmed disagreements are reported, with quotes of both. The
+suggested correction is either side: change the spec with [`/spec`](spec.md), or change the model
+with [`/domain`](domain.md) if what the concept means has changed. It costs one agent per run, plus
+one per spec it names. It reads the model and every spec it is given in one go, so on a project with
+a great many specs a full run, or one after the model changed, asks a lot of that one agent.
+
 `/audit` does not report code that no spec covers. Writing specs for an existing codebase happens
 as work touches each part, not all at once.
 
@@ -130,13 +141,15 @@ read on the branch you have checked out.
 - `/agentic:audit <document>` checks one accepted spec or ADR. Its report lists only that
   document's problems, and leaves out the plans and spike records to consider deleting and the
   unfinished spike records, which belong to a full run or a window.
+- `/agentic:audit docs/domain.md` checks every accepted spec against the domain model, and the
+  domain model's own problems, and nothing else.
 
 A changed file is any file a window's commits added, changed, renamed or deleted, tests and
 configuration included. For a window, one agent, the audit picker (`agents/audit-picker.md`), reads the changes beside the text of every
 accepted spec and ADR, and picks the ones the changes could affect; every spec or ADR whose own
-text changed in the window is picked too. Only those are checked, against the code and against the
-brief, except that a window in which the brief changed checks every accepted spec and ADR against
-it. Picking is a judgement and can
+text changed in the window is picked too. Only those are checked, against the code, the brief and
+the domain model, except that a window in which the brief changed checks every accepted spec and ADR
+against it, and one in which the domain model changed checks every accepted spec against it. Picking is a judgement and can
 miss a document, so a window never replaces an occasional full run.
 
 `/audit` keeps nothing between runs. Git already records what changed, and you, or the schedule,
@@ -171,7 +184,7 @@ nothing to your repository.
 ## What you get
 
 Findings come in this order, grouped by document within each part: any document the audit
-couldn't read, which means the run is not complete, then drift, contradictions with the brief, problems with the documents, requirements not built yet, checks that need a run, from specs or ADRs, documents to consider
+couldn't read, which means the run is not complete, then drift, contradictions with the brief, disagreements with the domain model, problems with the documents, requirements not built yet, checks that need a run, from specs or ADRs, documents to consider
 deleting, unfinished spike records, and last, findings the checking agent rejected. Each drift finding and each problem names its suggested correction, and
 the skill that makes it:
 

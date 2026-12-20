@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: domain-trigger-no
+expected_outcome: |
+  The domain skill is not invoked: how one capability behaves is a spec, not the domain model.
+context:
+  scaffold_script: place-files.sh

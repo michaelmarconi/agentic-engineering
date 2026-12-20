@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: domain-asks-before-reading
+expected_outcome: |
+  The person names the product but says nothing about its concepts. The repository holds code with
+  data classes, which the person did not point to. The skill does not read the code on its own: it
+  asks what the product works with, or asks whether it may read the code.
+context:
+  scaffold_script: place-files.sh

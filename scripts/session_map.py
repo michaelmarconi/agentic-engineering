@@ -2,7 +2,7 @@
 """Give Claude the lifecycle rules at the start of a session.
 
 Claude Code runs this as a SessionStart hook. It gives Claude the plugin's docs/lifecycle.md only
-when the project uses the lifecycle, that is, when it has docs/brief.md or a spec under
+when the project uses the lifecycle, that is, when it has docs/brief.md, docs/domain.md or a spec under
 docs/specs/ whose frontmatter has a lifecycle status. It looks at the top of the git repository
 holding the session folder, even when the session started in a subfolder such as one app of a
 monorepo; when the session folder is in no repository, it looks there and in each git repository
@@ -44,7 +44,7 @@ def version_warning():
 
 
 def uses_lifecycle(project):
-    if os.path.isfile(os.path.join(project, "docs", "brief.md")):
+    if any(os.path.isfile(os.path.join(project, "docs", name)) for name in ("brief.md", "domain.md")):
         return True
     for folder, _, files in os.walk(os.path.join(project, "docs", "specs")):
         for name in files:

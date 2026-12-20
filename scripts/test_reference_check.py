@@ -103,6 +103,30 @@ class RefusedReferences(Workspace):
                            "../../docs/adrs/sketch.txt")
         self.assertRefused(self.write("See [the guide](../README.md).\n"), "../README.md")
 
+    def test_the_domain_model_is_checked(self):
+        domain = self.at("docs/domain.md")
+        self.assertRefused(self.write("From [notes](notes/kickoff.pdf).\n", domain), "notes/kickoff.pdf")
+        self.assertIsNone(self.write("See [UML](https://www.uml.org).\n", domain))
+
+    def test_a_link_to_the_domain_model_is_refused(self):
+        # Specs copy its words instead, so they stay as accepted when the model changes.
+        self.put(self.at("docs/domain.md"))
+        for source, link in ((self.spec, "../domain.md"), (self.brief, "domain.md"),
+                             (self.adr, "../domain.md")):
+            reason = self.write(f"[the model]({link})\n", source)
+            self.assertIsNotNone(reason, source)
+            self.assertIn(link, reason, source)
+            self.assertIn("in its own words", reason, source)
+
+    def test_the_domain_model_links_to_no_other_lifecycle_document(self):
+        # It names the product's concepts in its own words, so a spec's change never changes it.
+        domain = self.at("docs/domain.md")
+        self.put(self.spec)
+        reason = self.write("As [the spec](specs/x.spec.md) says.\n".replace("specs/x.spec.md",
+                            os.path.relpath(self.spec, os.path.dirname(domain))), domain)
+        self.assertIsNotNone(reason)
+        self.assertIn("domain model links to no other", reason)
+
     def test_a_link_to_code_is_refused(self):
         self.put(self.at("src/app.py"))
         self.assertRefused(self.write("Checked in [app.py](../../src/app.py).\n", self.adr), "../../src/app.py")

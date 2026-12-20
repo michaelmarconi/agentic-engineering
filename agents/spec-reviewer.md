@@ -20,6 +20,7 @@ Read:
 - The rubric at `${CLAUDE_PLUGIN_ROOT}/skills/spec/references/rubric.md`.
 - The other specs under `docs/specs/`, for the overlap check.
 - `docs/brief.md`, if it exists, for the brief check.
+- `docs/domain.md`, if it exists, for the domain model check.
 - For the references check only, the title (first `# ` heading) of each file under `docs/adrs/`,
   `docs/plans/` and `docs/spikes/`, so you can tell when the spec names one.
 

@@ -1416,6 +1416,7 @@ class Spike(SpikeWorkspace):
 
 
 BRIEF = "---\ntype: Brief\n---\n\n# Ledger\n\nA ledger for small shops.\n\n## Problem\n\nP\n"
+DOMAIN = "---\ntype: Domain\n---\n\n# Ledger domain model\n\nThe concepts of a ledger.\n\n## Sales\n\nS\n"
 
 
 class DocumentType(Workspace):
@@ -1431,6 +1432,7 @@ class DocumentType(Workspace):
             (("docs", "plans", "2026-11-10-thing-release.md"), plan(specs="None.")),
             (("docs", "spikes", "2026-11-10-library-reads-tiff.md"), record()),
             (("docs", "brief.md"), BRIEF),
+            (("docs", "domain.md"), DOMAIN),
         ]:
             self.at(*parts)
             self.assertIsNone(self.write(text), parts)
@@ -1442,6 +1444,7 @@ class DocumentType(Workspace):
             (("docs", "plans", "2026-11-10-thing-release.md"), plan(specs="None.", kind=None), "Plan"),
             (("docs", "spikes", "2026-11-10-library-reads-tiff.md"), record(kind=None), "Spike"),
             (("docs", "brief.md"), BRIEF.replace("type: Brief\n", ""), "Brief"),
+            (("docs", "domain.md"), DOMAIN.replace("type: Domain\n", ""), "Domain"),
         ]:
             self.at(*parts)
             reason = self.write(text)
@@ -1532,6 +1535,27 @@ class DocumentType(Workspace):
         self.at("docs", "brief.md")
         self.put(BRIEF)
         self.assertIn("type: Brief", self.write(BRIEF.replace("type: Brief\n", "")))
+
+    def test_domain_model_with_another_type_refused(self):
+        self.at("docs", "domain.md")
+        self.assertIn("type: Domain", self.write(DOMAIN.replace("type: Domain", "type: Brief")))
+
+    def test_rewriting_the_domain_model_without_its_type_refused(self):
+        self.at("docs", "domain.md")
+        self.put(DOMAIN)
+        self.assertIn("type: Domain", self.write(DOMAIN.replace("type: Domain\n", "")))
+
+    def test_domain_model_needs_no_status_or_date(self):
+        self.at("docs", "domain.md")
+        self.put(DOMAIN)
+        self.assertIsNone(self.edit("S\n", "Sales are recorded daily.\n"))
+
+    def test_unreadable_domain_model_refused(self):
+        self.at("docs", "domain.md")
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        with open(self.path, "wb") as f:
+            f.write(b"\xff\xfe not text")
+        self.assertIn("could not read the domain model", self.write(DOMAIN))
 
     def test_unreadable_brief_refused(self):
         self.at("docs", "brief.md")
@@ -1939,6 +1963,8 @@ class OpenQuestionsLayout(Workspace):
         "spike record": (("docs", "spikes", "2026-11-10-library-reads-tiff.md"), record),
         "brief": (("docs", "brief.md"),
                   lambda questions="None.": BRIEF + f"\n## Open questions\n\n{questions}\n"),
+        "domain model": (("docs", "domain.md"),
+                         lambda questions="None.": DOMAIN + f"\n## Open questions\n\n{questions}\n"),
     }
 
     def at(self, kind):

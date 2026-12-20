@@ -5,8 +5,8 @@ can put them in the run's report file word for word (ADR 0034).
 Claude Code runs it on PostToolUse for the Agent tool and a subagent's SubagentHandback tool, and
 on SubagentStop. RUNS names each skill's agents. It keeps the report of each, keyed by the agent's
 type, the document on its request's `Document:` line (none for the audit picker) and, for the
-audit checker, which report it was given to check (`AUDIT REPORT` or `BRIEF REPORT`), since one
-document can have both. An agent run again under the same key replaces its earlier report, and a
+audit checker, which report it was given to check (`AUDIT REPORT`, `BRIEF REPORT` or `DOMAIN REPORT`),
+since one document can have several. An agent run again under the same key replaces its earlier report, and a
 verifier's new report also drops the checker's report on the same spec, which was of the old one. In a
 Claude project thread the report is the one the agent handed back. An agent that runs in the
 background is kept from the event that says it finished, joined to its launch by its id, as
@@ -40,8 +40,8 @@ from build_relay import text_of
 # early reports to hold. An audit starts one auditor and one checker per document; a verify run
 # one verifier and one checker per spec.
 RUNS = {
-    "audit": {"agents": ("audit-picker", "auditor", "brief-checker", "audit-checker"),
-              "kinds": {"audit-checker": ("AUDIT REPORT", "BRIEF REPORT")}, "folder": "audits", "held": 50},
+    "audit": {"agents": ("audit-picker", "auditor", "brief-checker", "domain-checker", "audit-checker"),
+              "kinds": {"audit-checker": ("AUDIT REPORT", "BRIEF REPORT", "DOMAIN REPORT")}, "folder": "audits", "held": 50},
     "verify": {"agents": ("verifier", "verify-checker"), "kinds": {}, "folder": "verifies", "held": 20},
 }
 

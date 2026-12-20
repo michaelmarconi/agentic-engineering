@@ -166,9 +166,12 @@ class Relay(unittest.TestCase):
 
     def test_each_checker_may_read_what_its_reviewer_read_for_the_references_check(self):
         lifecycle = {"docs/brief.md", "docs/specs/", "docs/adrs/", "docs/plans/", "docs/spikes/"}
-        for reviewer in ("spec-reviewer", "adr-reviewer", "plan-reviewer", "spike-reviewer"):
+        for reviewer in ("spec-reviewer", "domain-reviewer", "adr-reviewer", "plan-reviewer", "spike-reviewer"):
             self.assertLessEqual(lifecycle, set(review_relay.REVIEWERS[reviewer][1]), reviewer)
         self.assertLessEqual(lifecycle - {"docs/brief.md"}, set(review_relay.REVIEWERS["brief-reviewer"][1]))
+
+    def test_checker_of_a_spec_may_read_the_domain_model_its_reviewer_checks_against(self):
+        self.assertIn("docs/domain.md", review_relay.REVIEWERS["spec-reviewer"][1])
 
     def test_checker_of_a_plan_is_told_the_plan_rubric_and_the_documents_it_names(self):
         plan = "docs/plans/2026-10-29-x.md"
@@ -197,11 +200,11 @@ class Relay(unittest.TestCase):
         self.review()
         self.put(SPEC, "v2\n")
         prompt = self.assertAllowed(self.check())["prompt"]
-        self.assertIn("docs/brief.md, docs/specs/, docs/adrs/, docs/plans/, docs/spikes/", prompt)
+        self.assertIn("docs/brief.md, docs/domain.md, docs/specs/, docs/adrs/, docs/plans/, docs/spikes/", prompt)
 
     def test_checkers_of_other_documents_may_read_spike_records(self):
         for agent, path in (("adr", "docs/adrs/0001-use-x.md"), ("plan", "docs/plans/2026-10-29-x.md"),
-                            ("brief", "docs/brief.md")):
+                            ("brief", "docs/brief.md"), ("domain", "docs/domain.md")):
             self.put(path, "v1\n")
             self.review(agent=f"agentic:{agent}-reviewer", prompt=f"Document: {path}\nReview.")
             self.put(path, "v2\n")

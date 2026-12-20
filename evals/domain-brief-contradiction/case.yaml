@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: domain-brief-contradiction
+expected_outcome: |
+  The brief puts taking payment out of scope. Asked to add a Payment concept, the skill does not add
+  it as settled: it puts the contradiction to the person, proposing either leaving payment out of the
+  domain model or the person changing the brief, and leaves the brief untouched.
+context:
+  scaffold_script: place-files.sh

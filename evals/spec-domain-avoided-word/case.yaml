@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: spec-domain-avoided-word
+expected_outcome: |
+  The domain model says to avoid "todo" for a task. The person asks, in their own words, for a spec
+  about marking a todo as done. The spec calls it a task throughout and never uses "todo".
+context:
+  scaffold_script: place-files.sh

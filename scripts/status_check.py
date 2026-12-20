@@ -3,7 +3,7 @@
 lifecycle document whose `type:` is wrong, and open questions not laid out as ADR 0030 says.
 
 Claude Code runs this as a PreToolUse hook on Write, Edit and MultiEdit. It reads the hook's
-JSON from stdin and, for the project's docs/brief.md, a *.spec.md under its docs/specs/, a *.md
+JSON from stdin and, for the project's docs/brief.md, its docs/domain.md, a *.spec.md under its docs/specs/, a *.md
 under its docs/adrs/, a *.md directly in its docs/plans/ or docs/spikes/, or the design.md of a
 docs/designs/<subject>.design/ folder (the project being
 the git repository holding the file, or the session folder when none does: docs/adrs/0046),
@@ -105,7 +105,8 @@ For a spike record it refuses:
 HTML comments in the Runs section outside its code fences do not count as runs.
 
 Every lifecycle document names its kind in its frontmatter's `type:`: `Brief` for docs/brief.md,
-`Spec`, `ADR`, `Plan`, `Spike` or `Design`. For the brief and for any document above with a lifecycle status
+`Domain` for docs/domain.md, `Spec`, `ADR`, `Plan`, `Spike` or `Design`. For the brief, the domain model and
+for any document above with a lifecycle status
 before or after the edit, it refuses a `type:` that is not the one for the document's folder, more
 than one `type:` line, a new document without `type:`, and taking a document's `type:` away. A
 document written before types may be edited without one, and adding one never counts as a change,
@@ -127,7 +128,7 @@ without one until its next status change, and adding one, any real date, never c
 so it may come with any edit the rules above allow, even to a decided ADR, a `Built ✅` plan or a
 finished spike record. A rule that a status be set on its own lets the `date:` line change with it.
 
-Every open question in the brief, a spec, an ADR, a plan, a spike record or a design is laid out as ADR 0030
+Every open question in the brief, the domain model, a spec, an ADR, a plan, a spike record or a design is laid out as ADR 0030
 says: a heading `### N. <what is to be settled>`, numbered from 1 in order, then at least one line
 of context, then one block quote, last in the entry, holding exactly one line starting `>
 **Proposed:**` and, after it and a line holding only `>`, exactly one line starting `> **Why:**`
@@ -135,9 +136,9 @@ of context, then one block quote, last in the entry, holding exactly one line st
 "None.". HTML comments, footnote definitions and a closing horizontal rule in the section are
 ignored, and a heading or `>` inside a fenced code block is text. A block quote earlier in the entry
 counts as context; a quote runs on over its lines without `>`, as Markdown's lazy continuation lines
-do, until a blank line or a line starting a block of its own, such as a list item. For the brief and
-for any document above with a lifecycle status before or after the edit, it refuses an edit that
-adds the Open questions section or changes what it says, apart from comments, footnotes and blank
+do, until a blank line or a line starting a block of its own, such as a list item. For the brief, the
+domain model and for any document above with a lifecycle status before or after the edit, it
+refuses an edit that adds the Open questions section or changes what it says, apart from comments, footnotes and blank
 lines, while any entry breaks the layout, naming the entry and what is wrong. A document written
 before the layout may be edited elsewhere as before; the first edit to its Open questions lays them
 all out again.
@@ -155,7 +156,7 @@ stops an edit. A rename is never seen, so a file is never refused for its name a
 
 Whether a person really accepted an ADR or signed off a plan is beyond a hook; the skill asks them.
 
-Apart from the brief, a file that has no lifecycle status before or after the edit, nor one named
+Apart from the brief and the domain model, a file that has no lifecycle status before or after the edit, nor one named
 by its word, is left alone, so a project that keeps other files under docs/specs/, docs/adrs/ or docs/plans/ is not affected; only a
 new ADR with a status the lifecycle does not know is refused. Edits made any other way, by hand or through
 a shell command, are not seen.
@@ -230,8 +231,8 @@ OLD_REQUIREMENT_HEADING = re.compile(r"^###\s+Requirement:")
 LEADING_NUMBER = re.compile(r"^\d+\s*[.)]?\s+")
 OLD_LAYOUT = "was written for an earlier version of the agentic plugin; rework it with /spec"
 # Each kind of document by the value its frontmatter's `type:` holds.
-TYPES = {"brief": "Brief", "spec": "Spec", "ADR": "ADR", "plan": "Plan", "spike record": "Spike",
-         "design": "Design"}
+TYPES = {"brief": "Brief", "domain model": "Domain", "spec": "Spec", "ADR": "ADR", "plan": "Plan",
+         "spike record": "Spike", "design": "Design"}
 
 
 def today():
@@ -266,6 +267,11 @@ def is_plan(path):
 def is_brief(path):
     """True for the project's docs/brief.md, whatever the case."""
     return [part.lower() for part in project_parts(path)] == ["docs", "brief.md"]
+
+
+def is_domain(path):
+    """True for the project's docs/domain.md, whatever the case."""
+    return [part.lower() for part in project_parts(path)] == ["docs", "domain.md"]
 
 
 def is_design(path):
@@ -687,18 +693,19 @@ def number_problem(name, before, after):
     return None
 
 
-def brief_problem(payload, path):
-    """Why an edit to the brief is refused: only for its `type:`, as the brief has no status."""
+def statusless_problem(payload, path, kind):
+    """Why an edit to the brief or the domain model is refused: only for its `type:` or its Open
+    questions, as neither has a status."""
     before = None
     if os.path.exists(path):
         before = read(path)
         if before is None:
-            return f"{os.path.basename(path)}: could not read the brief to check its type."
+            return f"{os.path.basename(path)}: could not read the {kind} to check its type."
     after = after_edit(payload.get("tool_name"), payload.get("tool_input") or {}, before)
     if after is None:
         return None
     name = os.path.basename(path)
-    return type_problem(name, "brief", before, after) or layout_problem(name, before, after)
+    return type_problem(name, kind, before, after) or layout_problem(name, before, after)
 
 
 def check(payload):
@@ -708,7 +715,9 @@ def check(payload):
     if not path:
         return None
     if is_brief(path):
-        return brief_problem(payload, path)
+        return statusless_problem(payload, path, "brief")
+    if is_domain(path):
+        return statusless_problem(payload, path, "domain model")
     if is_spec(path):
         kind, statuses, rules = "spec", SPEC_STATUSES, spec_rules
     elif is_adr(path):

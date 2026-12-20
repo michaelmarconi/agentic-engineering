@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: audit-no-domain
+expected_outcome: |
+  The project has no domain model, so no domain checker is started; the spec still gets its auditor.
+context:
+  scaffold_script: place-files.sh
