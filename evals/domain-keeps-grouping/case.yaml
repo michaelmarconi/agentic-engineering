@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: domain-keeps-grouping
+expected_outcome: |
+  The domain model has a Lists area and a Projects area. Asked to add a Context concept to the
+  Lists area, the skill adds its entry and box there and leaves the Projects area, its diagram and
+  its entries word for word as they were.
+context:
+  scaffold_script: place-files.sh
