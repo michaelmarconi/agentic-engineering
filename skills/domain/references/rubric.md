@@ -47,8 +47,10 @@ while checking, and quotes the domain model as evidence for every failure.
     decision the person can accept in a word or replace, and its "**Why:**" line gives the reason,
     which the proposal does not repeat; a second proposal hidden in either line fails, since it
     belongs in a question of its own. The layout itself, a numbered heading, the context and a block
-    quote holding both lines, is checked by the status hook, not here. Where nothing the person
-    said, showed or named points to an answer, it proposes no guess: it says what would settle it.
+    quote holding both lines, is checked by the status hook, not here. Where only the person can
+    know the answer, such as a name or what a concept holds, it proposes no guess: it says what
+    would settle it. A default, such as a count, and a contradiction of the brief always propose an
+    answer, as checks 10 and 13 say.
 13. **Fits the brief.** No concept, relationship or count contradicts the brief's Goals, Out of
     scope or Constraints, such as a concept for payments when the brief puts taking payment out of
     scope. Concepts the brief doesn't mention never fail this check. A contradiction fails, and the
