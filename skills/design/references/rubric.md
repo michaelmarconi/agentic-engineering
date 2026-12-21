@@ -17,11 +17,13 @@ checks cover only what can be read from the saved files.
    design has two frames of one screen, fails.
 2. **Stands alone.** Nothing under `canvas/` or in `design.md` links to claude.ai, names a canvas
    or its address, or loads anything from the network: every `src`, stylesheet, `url()` and
-   `@import` points at a file under `canvas/`. A link to a web page that a frame shows as a link
-   is not loaded and passes. Every font a frame names first has its files under `canvas/fonts/`
-   and an `@font-face` that points at them, since a font left to the device shows differently on
-   each one; a generic family such as `sans-serif` named only as a fallback after a saved font
-   passes.
+   `@import` points at a file under `canvas/`. Some addresses load nothing and pass: a link a frame
+   shows, a `preconnect` or `dns-prefetch` hint, the `data-source-href` note the save keeps for
+   rebuilding, and the addresses inside `canvas/support.js`, the canvas runtime, which it uses only
+   when its own bundled code is missing. Every font a frame names first has its files under
+   `canvas/fonts/` and an `@font-face` that points at them, since a font left to the device shows
+   differently on each one; a generic family such as `sans-serif` named only as a fallback after a
+   saved font passes.
 3. **No promises.** Neither `design.md`, nor the words a frame shows, nor a note left on the
    canvas in `canvas/canvas.json` sets a rule for how the product behaves, such as "the button is
    disabled until the form is valid" or "the total updates as you type": that belongs in a spec.

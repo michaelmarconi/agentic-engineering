@@ -25,9 +25,10 @@ Commands:
 - `fonts <design folder> --from <font folder>`: saves the Google Fonts the frames link to. It
   lists each file still to download, as `Download <address> to <font folder>/<name>`: first each
   stylesheet, then each font file the stylesheets name. Run it again once they are downloaded.
-  When none is missing, it copies them into `canvas/fonts/`, points each stylesheet at the saved
-  font files and each frame's link at the saved stylesheet, keeping the original address in
-  `data-source-href` for `rebuild`.
+  When none is missing, it copies them into `canvas/fonts/`, drops any font an earlier save left
+  there that no stylesheet names now, points each stylesheet at the saved font files and each
+  frame's link at the saved stylesheet, keeping the original address in `data-source-href` for
+  `rebuild`.
 - `offline <design folder>`: lists every address in the saved canvas that would load from the
   network (a `src`, `srcset` or `poster`, a stylesheet or icon `<link>`, a CSS `url()` or
   `@import`, from another site or from the root of the one serving the page; a link to a web
@@ -350,6 +351,11 @@ def fonts(folder, download):
         return missing
     target = os.path.join(canvas_dir, "fonts")
     os.makedirs(target, exist_ok=True)
+    # A font saved by an earlier save that no stylesheet names now is dropped; the canvas's own stay.
+    kept = {short_name(url, font_ext(url)) for url in font_files} | {name for _, name in wanted}
+    for name in os.listdir(target):
+        if SAVED_FONT.match(name) and name not in kept:
+            os.remove(os.path.join(target, name))
     for url in font_files:
         name = short_name(url, font_ext(url))
         shutil.copyfile(os.path.join(download, name), os.path.join(target, name))
