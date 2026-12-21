@@ -60,9 +60,11 @@ checking, and quotes the spec as evidence for every failure.
 11. **References.** The spec does not refer to the brief, the domain model, another spec, an ADR, a design, a plan or a spike
     record in any way: no hyperlink, path or title. Those can change or be deleted without this
     spec being touched, so the reference would go stale. A spike's finding is stated in the spec's
-    own words, with its evidence. The spec refers to outside material only by a web link. It never
-    refers, by hyperlink, path, title, number or other identifier, such as a ticket's, to material
-    handed over in the conversation, to anything outside the repository, or to a file under `docs/` that is not a brief, domain model, spec, ADR,
+    own words, with its evidence. The spec refers to outside material only by a web link, or by an identifier it has outside the repository, such
+    as a ticket's number, given only as where something came from, with what matters stated in the
+    spec's own words. It never
+    refers, by hyperlink, path or title, to material handed over in the conversation, to anything
+    outside the repository, or to a file under `docs/` that is not a brief, domain model, spec, ADR,
     plan or spike record: such material can change or vanish without the spec being touched, so what
     matters from it is stated in the spec's own words. Code is named only as plain text, such as
     a path in backticks, never linked. A question settling a contradiction with the brief may call it "the brief" and

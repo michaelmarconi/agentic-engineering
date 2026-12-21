@@ -74,8 +74,10 @@ reviewer needs to build and check it. Footnotes explaining terms come last, afte
     The `supersedes:` and `superseded-by:` fields hold bare numbers. The ADR does not refer to a
     spec, the brief, the domain model, a plan or a spike record in any way: no hyperlink, path or title; a spike's
     measurements are stated in the ADR's own words. Those change while an ADR does not, so the
-    reference would go stale. The ADR refers to outside material only by a web link. It never
-    refers, by hyperlink, path, title, number or other identifier, such as a ticket's, to material handed over in the conversation, to anything
+    reference would go stale. The ADR refers to outside material only by a web link, or by an identifier it has outside the repository, such
+    as a ticket's number, given only as where something came from, with what matters stated in the
+    ADR's own words. It never
+    refers, by hyperlink, path or title, to material handed over in the conversation, to anything
     outside the repository, or to a file under `docs/` that is not a brief, domain model, spec, ADR, plan or spike
     record: such material can change or vanish without the ADR being touched, so what matters from
     it is stated in the ADR's own words. Code is named only as plain text, such as a path in

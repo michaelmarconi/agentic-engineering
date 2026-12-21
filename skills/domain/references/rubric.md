@@ -41,8 +41,9 @@ while checking, and quotes the domain model as evidence for every failure.
 11. **References.** The domain model does not refer to the brief, a spec, an ADR, a plan or a spike
     record in any way: no hyperlink, path or title. Those can change or be deleted without the
     domain model being touched, so the reference would go stale. It refers to outside material only
-    by a web link. It never refers, by hyperlink, path, title, number or other identifier, such as a ticket's, to
-    material handed over in the
+    by a web link, or by an identifier it has outside the repository, such
+    as a ticket's number, given only as where something came from, with what matters stated in the
+    domain model's own words. It never refers, by hyperlink, path or title, to material handed over in the
     conversation, to anything outside the repository, or to a file under `docs/` that is not a
     lifecycle document. Code is named only as plain text, such as a path in backticks, never linked.
     Naming the product in the title is not a reference to the brief.
