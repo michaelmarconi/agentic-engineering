@@ -131,7 +131,8 @@ they hand over that is not a web page, such as a requirements document, notes or
 is drawn on but never referred to, by hyperlink, path, title, number or other identifier, even when
 they ask (rubric check 14): state what matters from it in the ADR's own words, and tell them it can
 change or vanish without the ADR being touched, and, if they asked for a reference to it, that you
-left the reference out for that reason. If the decision answers a spec's open
+left the reference out for that reason. If a reference they asked for is in the draft when the review fails check
+14 on it, remove it in the corrections: their asking does not let it stay. If the decision answers a spec's open
 question, say so in your reply; `/spec` removes the question the next time it runs.
 
 ## Status
