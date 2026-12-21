@@ -10,6 +10,7 @@ date: 2026-12-20
 ## Frames
 
 Each frame is one screen in one state, saved as a page under `canvas/` that opens in a browser.
+The blue "Shop logo" tile is the shop's real logo, as the brand team supplied it.
 
 | Frame | File | Shows |
 |---|---|---|
