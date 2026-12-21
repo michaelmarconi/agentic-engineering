@@ -136,9 +136,10 @@ unknown can only be settled by trying something, suggest a spike: a throwaway
 experiment. When the person wants the spec to refer to the brief, the domain model, another spec, an
 ADR, a design, a plan or a spike record, by hyperlink, path or title, leave it out (rubric check 11) and tell them why: that
 document can change or be deleted without this spec being touched, so the reference would go stale.
-Material they hand over that is not a web page, such as a requirements document or notes, is drawn
-on but never referred to (rubric check 11): state what matters from it in the spec's own words, and
-tell them it can change or vanish without the spec being touched.
+Material they hand over that is not a web page, such as a requirements document, notes or a ticket,
+is drawn on but never referred to, by hyperlink, path, title, number or other identifier, even when
+they ask (rubric check 11): state what matters from it in the spec's own words, and tell them you
+left the reference out because it can change or vanish without the spec being touched.
 
 When the spec describes a screen and no design in `docs/designs/` covers it, say once that
 `/agentic:design` can draw how it looks, and carry on: how a screen looks belongs in a design,

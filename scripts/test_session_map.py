@@ -10,7 +10,11 @@ from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "session_map.py")
-MAP = os.path.join(HERE, "..", "docs", "lifecycle.md")
+MAP = os.path.realpath(os.path.join(HERE, "..", "docs", "lifecycle.md"))
+
+# Claude Code cuts a SessionStart message over 10,000 characters down to a 2,000-character preview
+# (docs/adrs/0074). Holding the pointer to the preview's size keeps it far below the cut.
+PREVIEW = 2000
 
 sys.path.insert(0, HERE)
 import session_map  # noqa: E402
@@ -47,14 +51,24 @@ class SessionMap(unittest.TestCase):
         self.put("docs/specs/login.spec.md", "# Login\n")
         self.assertEqual(self.run_map().stdout, "")
 
-    def test_prints_map_when_a_spec_has_a_lifecycle_status(self):
-        with open(MAP) as f:
-            expected = f.read()
+    def test_points_to_the_map_when_a_spec_has_a_lifecycle_status(self):
         self.put("docs/specs/billing/invoice.spec.md", "---\nstatus: Draft 📝\n---\n# Invoice\n")
         out = self.output()
         self.assertEqual(out["hookSpecificOutput"]["hookEventName"], "SessionStart")
-        self.assertEqual(out["hookSpecificOutput"]["additionalContext"], expected)
+        self.assertIn(MAP, out["hookSpecificOutput"]["additionalContext"])
         self.assertNotIn("systemMessage", out)
+
+    def test_pointer_fits_in_the_preview_and_does_not_hold_the_page(self):
+        self.put("docs/brief.md")
+        context = self.output()["hookSpecificOutput"]["additionalContext"]
+        self.assertLess(len(context), PREVIEW)
+        self.assertNotIn("## How it works", context)
+
+    def test_pointer_asks_for_the_whole_page_before_the_first_reply(self):
+        self.put("docs/brief.md")
+        context = self.output()["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("Read", context)
+        self.assertIn("before your first reply", context)
 
     def test_prints_map_for_a_spec_written_before_the_emoji(self):
         self.put("docs/specs/invoice.spec.md", "---\nstatus: Accepted\n---\n# Invoice\n")
@@ -68,12 +82,12 @@ class SessionMap(unittest.TestCase):
     def test_prints_map_when_brief_exists(self):
         os.makedirs(os.path.join(self.tmp.name, "docs"))
         open(os.path.join(self.tmp.name, "docs", "brief.md"), "w").close()
-        self.assertIn("/agentic:", self.output()["hookSpecificOutput"]["additionalContext"])
+        self.assertIn(MAP, self.output()["hookSpecificOutput"]["additionalContext"])
 
     def test_prints_map_when_a_domain_model_exists(self):
         os.makedirs(os.path.join(self.tmp.name, "docs"))
         open(os.path.join(self.tmp.name, "docs", "domain.md"), "w").close()
-        self.assertIn("/agentic:", self.output()["hookSpecificOutput"]["additionalContext"])
+        self.assertIn(MAP, self.output()["hookSpecificOutput"]["additionalContext"])
 
     # A Claude project thread: the session folder holds each repository one level down (ADR 0032).
 
@@ -84,7 +98,7 @@ class SessionMap(unittest.TestCase):
         self.repository("other")
         self.repository("app")
         self.put("app/docs/brief.md")
-        self.assertIn("/agentic:", self.output()["hookSpecificOutput"]["additionalContext"])
+        self.assertIn(MAP, self.output()["hookSpecificOutput"]["additionalContext"])
 
     def test_prints_map_when_a_repository_inside_has_a_spec_with_a_lifecycle_status(self):
         self.repository("app")
@@ -98,7 +112,7 @@ class SessionMap(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp.name, "mono", "apps", "web"))
         env = dict(os.environ, CLAUDE_PROJECT_DIR=os.path.join(self.tmp.name, "mono", "apps", "web"))
         done = subprocess.run([sys.executable, SCRIPT], capture_output=True, text=True, env=env)
-        self.assertIn("/agentic:", json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"])
+        self.assertIn(MAP, json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"])
 
     def test_silent_when_no_repository_inside_uses_the_lifecycle(self):
         self.repository("app")
@@ -142,11 +156,9 @@ class OldPython(unittest.TestCase):
     def test_warns_and_still_gives_the_map_in_a_lifecycle_project(self):
         os.makedirs(os.path.join(self.tmp.name, "docs"))
         open(os.path.join(self.tmp.name, "docs", "brief.md"), "w").close()
-        with open(MAP, encoding="utf-8") as f:
-            expected = f.read()
         out = json.loads(self.run_main((3, 6, 8, "final", 0)))
         self.assertIn("systemMessage", out)
-        self.assertIn(expected, out["hookSpecificOutput"]["additionalContext"])
+        self.assertIn(MAP, out["hookSpecificOutput"]["additionalContext"])
 
     def test_silent_on_python_3_7(self):
         self.assertEqual(self.run_main((3, 7, 0, "final", 0)), "")

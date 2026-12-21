@@ -5,8 +5,8 @@ what to build and why, a plan says how, and skills, instructions an agent follow
 slash commands such as `/agentic:spec`, write and act on them. It fixes the shape of the documents
 and leaves how you work to you.
 
-An agent is given this page at the start of every session in a repository with a brief, a domain
-model or a spec, so it knows how the skills fit together even when you run only one, and every skill reads it for the
+An agent is told to read this page at the start of every session in a repository with a brief, a
+domain model or a spec, so it knows how the skills fit together even when you run only one, and every skill reads it for the
 rules they share. Skills appear here without their `agentic:` prefix.
 The [README](../README.md) lists the skills and covers installing the plugin.
 
@@ -679,7 +679,9 @@ give it `TaskCreate` or `TodoWrite`. It fills every one of these lists it has, w
 printed line in the same response, so they never disagree. `update_plan` and the task tools show in
 the session itself, while the thread's checklist does not, so when that checklist is the only list
 it has, or it has none, it also prints the lines. A tool that only sends messages to a project is
-not a list. (Claude Code offers the command line its task tools by default only with older models.)
+not a list. A tool named as one to load before use, such as `TaskCreate` listed among tools whose
+schemas load with `ToolSearch`, is one it has: it loads the tool and fills the list. (Claude Code
+offers the command line its task tools by default only with older models.)
 
 Each step is numbered. When one ends, the agent marks it done with a one-line summary of what it
 found, such as "2. Column order: 2 tests pass", and marks the next as under way. Lines carry only
