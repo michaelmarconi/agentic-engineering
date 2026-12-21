@@ -6,6 +6,25 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.26.0] - 2026-12-21
+
+### Changed
+
+- Claude now reads the whole lifecycle page at the start of each session in a project that uses
+  it. Claude Code cuts any start-of-session message over 10,000 characters to a short preview, so
+  the page used to arrive cut off after its first few sections, and Claude followed later rules,
+  such as how a review ends, only when it happened to open the page. The plugin now sends a short
+  message giving the page's path, and Claude reads the page itself.
+- On the command line, Claude now fills your task list during a long stretch, such as a document's
+  review, when Claude Code offers the task tools only to load before use. It used to decide it had
+  no task list and print the steps instead.
+- When a skill prints its steps, a review's two checks now show as separate lines when the review
+  starts.
+- A spec no longer refers to a ticket or other handed-over material by its number or other
+  identifier, even when you ask; it states what matters in its own words and tells you why.
+- When `/spec` hands a spec over, a reviewer's suggestion that will come up as a question is no
+  longer also listed among the suggestions, so only the first question is asked.
+
 ## [1.25.1] - 2026-12-21
 
 ### Fixed
