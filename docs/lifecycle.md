@@ -5,8 +5,8 @@ what to build and why, a plan says how, and skills, instructions an agent follow
 slash commands such as `/agentic:spec`, write and act on them. It fixes the shape of the documents
 and leaves how you work to you.
 
-An agent is given this page at the start of every session in a repository with a brief, a domain
-model or a spec, so it knows how the skills fit together even when you run only one, and every skill reads it for the
+An agent is told to read this page at the start of every session in a repository with a brief, a
+domain model or a spec, so it knows how the skills fit together even when you run only one, and every skill reads it for the
 rules they share. Skills appear here without their `agentic:` prefix.
 The [README](../README.md) lists the skills and covers installing the plugin.
 
@@ -679,7 +679,9 @@ give it `TaskCreate` or `TodoWrite`. It fills every one of these lists it has, w
 printed line in the same response, so they never disagree. `update_plan` and the task tools show in
 the session itself, while the thread's checklist does not, so when that checklist is the only list
 it has, or it has none, it also prints the lines. A tool that only sends messages to a project is
-not a list. (Claude Code offers the command line its task tools by default only with older models.)
+not a list. A tool named as one to load before use, such as `TaskCreate` listed among tools whose
+schemas load with `ToolSearch`, is one it has: it loads the tool and fills the list. (Depending on the model and its version, Claude Code
+gives the command line its task tools ready to use, only to load before use, or not at all.)
 
 Each step is numbered. When one ends, the agent marks it done with a one-line summary of what it
 found, such as "2. Column order: 2 tests pass", and marks the next as under way. Lines carry only
@@ -692,6 +694,16 @@ by one sub-step per agent, numbered from it, such as "4.1 Build review", "4.2 Se
 "4.3 Code review", all under way. Each is marked done with its own summary as its agent reports, in
 whatever order they finish. Once the last is done, the sub-steps go and the step is put back in
 their place, done, with a summary of them all. A step with only one helper agent stays one line.
+Printed, a document's review looks like this as it starts, each sub-step on a line of its own:
+
+```text
+1.1 ✱ Review
+1.2 ✱ Plain words check
+2. ○ Corrections
+3. ○ Check that the corrections broke nothing
+4. ○ Give you the document and reports
+```
+
 On the command line's task list, which can only add a task at the end, a step stays one line and
 the agent prints each agent's summary instead. The desktop app's tool and the project thread's tool
 write the whole list at once, so the agent writes the list as it should now stand in a single

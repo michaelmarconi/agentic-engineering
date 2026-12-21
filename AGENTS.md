@@ -1,7 +1,7 @@
 # Agent instructions
 
 This repo is a Claude Code plugin that encodes a software development lifecycle. Read
-[docs/lifecycle.md](docs/lifecycle.md) for the lifecycle itself. Claude gets that page at the
+[docs/lifecycle.md](docs/lifecycle.md) for the lifecycle itself. Claude is told to read that page at the
 start of every session in a repository that uses the lifecycle, so a change to it changes what
 Claude is told and needs the same care as a change to a skill. This file holds the rules for
 building the plugin. They apply to every change. Where a rule names a number, it is a hard limit;

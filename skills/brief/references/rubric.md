@@ -32,7 +32,9 @@ checking, and quotes the brief as evidence for every failure.
    staff are the main users?". Each question asks one thing.
 9. **References.** The brief does not refer to the domain model, a spec, an ADR, a plan or a spike record in any way:
    no hyperlink, path or title. Those can change or be deleted without the brief being touched, so
-   the reference would go stale. The brief refers to outside material only by a web link. It never
+   the reference would go stale. The brief refers to outside material only by a web link, or by an identifier it has outside the repository, such
+   as a ticket's number, given only as where something came from, with what matters stated in the
+   brief's own words. It never
    refers, by hyperlink, path or title, to material handed over in the conversation, to anything
    outside the repository, or to a file under `docs/` that is not a brief, domain model, spec, ADR, plan or spike
    record: such material can change or vanish without the brief being touched, so what matters from

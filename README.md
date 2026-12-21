@@ -167,8 +167,8 @@ two plugins of the same name, Claude Code drops one copy's hooks. Your documents
   Claude reads the recorded practices.
 - Review reports and end-of-run reports are kept in the session's scratchpad, a temporary folder
   Claude Code gives each session, outside your repository.
-- Plugin hooks, small checks Claude Code runs automatically, give Claude the lifecycle rules at the
-  start of each session in a repository with a brief, a domain model or a spec, and refuse any status change the
+- Plugin hooks, small checks Claude Code runs automatically, point Claude to the lifecycle rules at
+  the start of each session in a repository with a brief, a domain model or a spec, and refuse any status change the
   lifecycle does not allow.
 - Nothing else is added, unless you install the plugin with `--scope project`.
 

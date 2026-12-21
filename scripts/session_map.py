@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Give Claude the lifecycle rules at the start of a session.
+"""Point Claude to the lifecycle rules at the start of a session.
 
-Claude Code runs this as a SessionStart hook. It gives Claude the plugin's docs/lifecycle.md only
-when the project uses the lifecycle, that is, when it has docs/brief.md, docs/domain.md or a spec under
+Claude Code runs this as a SessionStart hook. It tells Claude to read the plugin's
+docs/lifecycle.md, giving the page's full path, only when the project uses the lifecycle, that is, when it has docs/brief.md, docs/domain.md or a spec under
 docs/specs/ whose frontmatter has a lifecycle status. It looks at the top of the git repository
 holding the session folder, even when the session started in a subfolder such as one app of a
 monorepo; when the session folder is in no repository, it looks there and in each git repository
 directly inside it, as in a Claude project thread, whose session folder holds each repository one
 level down (docs/adrs/0046).
+
+It gives a short pointer rather than the page itself: Claude Code cuts a SessionStart message over
+10,000 characters down to a 2,000-character preview, so the page sent whole would arrive cut
+short (docs/adrs/0074).
 
 In any other project it prints nothing, so installing the plugin costs other projects nothing.
 
@@ -28,7 +32,14 @@ from status_check import SPEC_STATUSES, STATUSES, lifecycle_status
 KNOWN = SPEC_STATUSES + STATUSES
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-MAP = os.path.join(ROOT, "docs", "lifecycle.md")
+MAP = os.path.realpath(os.path.join(ROOT, "docs", "lifecycle.md"))
+
+POINTER = (
+    "This project uses the agentic plugin's lifecycle. Its rules are on the lifecycle page, {path}. "
+    "Read that page in full with Read before your first reply in this session, and before you "
+    "start any of the plugin's skills: the skills point to its sections and rely on them. Where "
+    "anything says the lifecycle page, it means this file."
+)
 
 MINIMUM = (3, 7)
 
@@ -67,7 +78,7 @@ def main(argv=None):
             "($CLAUDE_PROJECT_DIR, or the current directory if that is unset), or, when that is in "
             "no repository, there and in each git repository directly inside it (docs/adrs/0046). "
             "Output: nothing, or a SessionStart JSON object on stdout whose additionalContext "
-            "holds the map and any warning about the Python version, which also goes in "
+            "holds a pointer to the lifecycle page and any warning about the Python version, which also goes in "
             "systemMessage. Exit code: always 0, so a session never fails to start because of "
             "this hook."
         ),
@@ -75,12 +86,8 @@ def main(argv=None):
     parser.parse_args(argv)
     warning = version_warning()
     parts = [warning] if warning else []
-    if any(uses_lifecycle(folder) for folder in repository.session_folders()):
-        try:
-            with open(MAP, encoding="utf-8") as f:
-                parts.append(f.read())
-        except OSError:
-            pass
+    if any(uses_lifecycle(folder) for folder in repository.session_folders()) and os.path.isfile(MAP):
+        parts.append(POINTER.format(path=MAP))
     if not parts:
         return 0
     out = {"hookSpecificOutput": {"hookEventName": "SessionStart",

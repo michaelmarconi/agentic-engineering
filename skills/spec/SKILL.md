@@ -218,5 +218,6 @@ decisions the reports list and any correction the check found not made or broken
 them one at a time, rather than asking whether to, and ask the first only, as a single question,
 giving any examples as possible answers rather than further questions; if the person has said not to
 ask now, ask nothing. Name the count only, not the items: each comes up when you reach it. List the
-reviewers' suggestions separately, as optional: they never hold the spec back. Leave committing to
+reviewers' suggestions separately, as optional: they never hold the spec back. Leave out of that
+list any suggestion you will raise as a question, since it is asked in its turn. Leave committing to
 them.

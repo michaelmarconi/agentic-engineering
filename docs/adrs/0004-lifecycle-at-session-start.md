@@ -1,7 +1,8 @@
 ---
 type: ADR
-status: Accepted 👍
-date: 2026-10-28
+status: Superseded ↪️
+date: 2026-12-21
+superseded-by: 0074
 ---
 
 # Explain the lifecycle to Claude at the start of each session, only in repositories that use it
