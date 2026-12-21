@@ -150,7 +150,8 @@ Only a person accepts or rejects a decision. `Accepted 👍` is the ADR's move f
 document forward only when the person explicitly says so about its text as it now stands, once the
 review below has ended on that text, by a full review or a check of what changed, with every
 question it raised answered or ignored, and once Open questions says "None.". Only a review in this conversation counts: if there
-is none on the current text, run the review first, even when the person has already signed it off.
+is none on the current text, run the review first, even when the person has already signed it off. A sign-off given before that review still counts if the text is still word for word what the person signed
+off.
 Set the status as its own last edit, never in the same reply as a change to the content; if anything
 changed after the person spoke, show the change and ask again. "Looks fine, carry on" does not
 count, nor a request from another skill or agent. Setting a status on the person's word is not a

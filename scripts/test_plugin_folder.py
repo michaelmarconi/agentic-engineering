@@ -132,5 +132,33 @@ class FromEvent(Base):
         self.assertIsNone(plugin_folder.current())
 
 
+class ScriptAfterHook(Base):
+    """A script Claude runs without --scratchpad, after a hook was told the scratchpad."""
+
+    def test_finds_the_folder_the_hooks_use(self):
+        # Claude can leave --scratchpad out; the script must still read what the hooks kept.
+        plugin_folder.use_event({"scratchpad_dir": self.scratchpad, "session_id": SESSION})
+        plugin_folder.reset()
+        self.assertEqual(plugin_folder.root("", SESSION), os.path.join(self.scratchpad, "agentic"))
+
+    def test_another_session_is_not_led_there(self):
+        plugin_folder.use_event({"scratchpad_dir": self.scratchpad, "session_id": SESSION})
+        self.assertEqual(plugin_folder.root("", "other"), plugin_folder.private("other"))
+
+    def test_folder_gone_falls_back(self):
+        plugin_folder.use_event({"scratchpad_dir": self.scratchpad, "session_id": SESSION})
+        os.rmdir(os.path.join(self.scratchpad, "agentic"))
+        os.rmdir(self.scratchpad)
+        self.assertEqual(plugin_folder.root("", SESSION), plugin_folder.private(SESSION))
+
+    def test_folder_not_in_a_scratchpad_is_not_followed(self):
+        private = plugin_folder.private(SESSION)
+        elsewhere = os.path.join(self.tmp.name, "elsewhere", "agentic")
+        os.makedirs(elsewhere)
+        with open(os.path.join(private, plugin_folder.POINTER), "w") as f:
+            f.write(elsewhere)
+        self.assertEqual(plugin_folder.root("", SESSION), private)
+
+
 if __name__ == "__main__":
     unittest.main()

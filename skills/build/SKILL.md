@@ -113,7 +113,7 @@ When building anyway:
 
 - Build each open question's **Proposed:** answer as if it were a line under Decisions. A
   question whose Proposed says only what would settle it has no answer to build: ask it before
-  building, as a choice that is not yours, and build the person's answer.
+  building, keeping the plan's Proposed, and build the person's answer.
 - Give the first commit you make in this session a paragraph after its first line saying what
   was not signed off and what was built instead, such as "Built before sign-off, at the person's
   request: the plan is `Draft 📝`, open questions 1 and 2 built on their proposed answers,

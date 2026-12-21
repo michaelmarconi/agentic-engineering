@@ -501,8 +501,9 @@ proposal, and the question itself last.
 
 - The first number counts the questions asked or settled in the session, across every document,
   the one being asked included, so it only goes up. The total adds those still open. The skill says
-  in one line when an answer opens or settles others. An offer of diagrams is not counted: it comes
-  once the counted questions are settled, under "Optional: diagrams".
+  in one line when an answer opens or settles others. An offer of diagrams is not counted: it is
+  listed as optional, under "Optional: diagrams", and asked only once the counted questions are
+  settled.
 - It then asks the question on the first of these the agent has, whatever else it has been told
   about ending a reply:
   1. Claude Code's question tool, as in the command line, the desktop app and a project thread run
