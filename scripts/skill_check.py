@@ -350,8 +350,8 @@ PROGRESS_PLACES = (
     "thread gives it for that, splitting steps into sub-steps, and also prints the numbered steps "
     "in the session, as with none of these tools, since the checklist does not show on the "
     "session's own page.",
-    "**With none of these tools:** the agent prints the numbered steps, then, as a step splits, "
-    "its numbered sub-steps, such as \"4.1 Build review\", and one summary line as each step or "
+    "**With none of these tools:** the agent prints all the numbered steps at once when the "
+    "stretch starts, then, as a step splits, its numbered sub-steps, such as \"4.1 Build review\", and one summary line as each step or "
     "sub-step ends.",
 )
 PROGRESS_SKILLS = ("build", "audit", "verify", "spike", "deploy") + tuple(
