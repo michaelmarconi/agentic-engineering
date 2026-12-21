@@ -21,7 +21,6 @@ including ones that came in overnight.
 - Marking all notifications as opened at once
 - Notifications sent by email
 - Updating the number in other open tabs or on other devices before their next page load
-- Changing the number on a page that stays open: a notification that arrives then is counted from the next page load
 
 ## Requirements
 

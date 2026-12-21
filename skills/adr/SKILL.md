@@ -54,7 +54,8 @@ answers.
 
 Never rename a document once its review has started: the review hook keeps the review under the
 document's path, so a renamed document's corrections can't be checked. If the name no longer fits,
-say so to the person, who can rename it once the review has ended.
+say so to the person, who can rename it once the review has ended. Never rename an ADR that already exists
+before its review either: other documents and links name it by its path.
 
 ## Shape it with the person
 

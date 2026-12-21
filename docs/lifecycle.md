@@ -512,6 +512,9 @@ proposal, and the question itself last.
   2. A decision card, as in a project thread run in the cloud: it asks in words as above, then posts
      the same question on a card you answer with a tap.
   3. Neither, as in a run with nobody to answer: it asks in words alone.
+- It works out which of these it has before it writes the question, loading a question tool listed
+  as one to load before use, so the question's parts all arrive in one message rather than split
+  around a search for a tool.
 - The proposal is one sentence, never a list: a proposal with several parts is several questions.
 - Plugin hooks remind the agent of this when an asking skill starts, after each helper agent, and
   with your messages once questions have begun, since no hook can see which tools a session has.
