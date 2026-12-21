@@ -694,6 +694,16 @@ by one sub-step per agent, numbered from it, such as "4.1 Build review", "4.2 Se
 "4.3 Code review", all under way. Each is marked done with its own summary as its agent reports, in
 whatever order they finish. Once the last is done, the sub-steps go and the step is put back in
 their place, done, with a summary of them all. A step with only one helper agent stays one line.
+Printed, a document's review looks like this as it starts, each sub-step on a line of its own:
+
+```text
+1.1 ✱ Review
+1.2 ✱ Plain words check
+2. ○ Corrections
+3. ○ Check that the corrections broke nothing
+4. ○ Give you the document and reports
+```
+
 On the command line's task list, which can only add a task at the end, a step stays one line and
 the agent prints each agent's summary instead. The desktop app's tool and the project thread's tool
 write the whole list at once, so the agent writes the list as it should now stand in a single
