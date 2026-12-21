@@ -20,8 +20,10 @@ minor version could need such a change, and its entry said so.
   no task list and print the steps instead.
 - When a skill prints its steps, a review's two checks now show as separate lines when the review
   starts.
-- A spec no longer refers to a ticket or other handed-over material by its number or other
-  identifier, even when you ask; it states what matters in its own words and tells you why.
+- A spec, brief, ADR or domain model no longer refers to a ticket or other handed-over material
+  by its number or other identifier, even when you ask; it states what matters in its own words
+  and tells you why. `/adr` now removes such a reference in its corrections when the review
+  flags it.
 - When `/spec` hands a spec over, a reviewer's suggestion that will come up as a question is no
   longer also listed among the suggestions, so only the first question is asked.
 
