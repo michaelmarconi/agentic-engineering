@@ -6,6 +6,30 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.25.0] - 2026-12-20
+
+### Added
+
+- `/design` makes and changes how a product's screens look, on a Claude Design canvas on
+  claude.ai, and saves the canvas whole into `docs/designs/<subject>.design/`: every frame, image,
+  note and font, and the canvas's page script, so each frame opens in a browser with no network
+  and nothing in the repository points back to claude.ai. A change always starts from a new
+  canvas made from the saved copy. Each save is checked for anything that still loads from the
+  network, then reviewed for a whole record, no rules for how the product behaves, and readable
+  colours, tap sizes and labels where the code states them. Making and saving a canvas needs the
+  claude.ai artifacts connector; looking at a design, signing it off and building against it
+  don't ([ADR 0073](docs/adrs/0073-designs-saved-canvas-copies.md),
+  [#173](https://github.com/michaelmarconi/agentic-engineering/issues/173)).
+- `/plan` can list designs and their frames under Designs, alone or beside specs and ADRs, and
+  `/build` builds each frame as a step, opening its saved file and following it as guidance.
+
+### Changed
+
+- `/spec` suggests `/design` when a spec describes a screen that has no design, and a spec never
+  refers to a design.
+- The hook now refuses any edit made with Claude's file tools under a design's `canvas/`: only
+  `/design`'s save script writes it.
+
 ## [1.24.0] - 2026-12-20
 
 ### Added

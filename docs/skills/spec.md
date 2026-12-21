@@ -138,6 +138,10 @@ Run `/spec` and tell it what you want to do:
   words and never refers to the record, which may be deleted.
 - **Accept:** mark a spec `Accepted 👍`.
 
+A spec says what a screen does, never how it looks. When a spec describes a screen with no
+[design](design.md), `/spec` says once that `/design` can draw it, and a spec never refers to a
+design.
+
 When there are questions, `/spec` tells you how many there are and asks them one at a
 time, each with its proposal and the reason set apart in a quote, as
 [the lifecycle page](../lifecycle.md#what-every-document-shares) shows; only a

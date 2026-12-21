@@ -65,11 +65,12 @@ changes anything, `/build` checks:
   thread that Claude opened for you can build straight away, as long as it hasn't done much else
   first ([ADR 0037](../adrs/0037-build-session-check.md)).
 - **The plan exists and can be built.** A `Built ✅` plan is refused: a plan is built once. Every
-  spec and ADR the plan names must exist, with a heading for each requirement it names, and none
+  spec, ADR and design the plan names must exist, with a heading for each requirement and a row
+  for each frame it names, and none
   may be `Rejected ❌` or `Superseded ↪️`. These can't be overridden, since there would be nothing
   to build against.
-- **The plan is signed off, or you choose to build anyway.** If the plan, or a spec or ADR it
-  names, is `Draft 📝`, `/build` doesn't refuse. This is its last check, so a build you choose to
+- **The plan is signed off, or you choose to build anyway.** If the plan, or a spec, ADR or design
+  it names, is `Draft 📝`, `/build` doesn't refuse. This is its last check, so a build you choose to
   go on with isn't then stopped by another. It lists what
   isn't signed off, including the plan's open questions, and asks "Build anyway, on the proposed
   answers?". Building before sign-off is your call: pick "Build anyway" and it builds each open
@@ -115,6 +116,11 @@ your whole test suite and your linters, as your practices say, before moving on,
 once if the new code breaks something already built. It follows every `Accepted 👍` ADR the plan
 names, and any other whose How we'll check section says it applies to the code being changed. It
 commits as it goes, so the branch always holds the work so far.
+
+After the requirements, `/build` builds each frame the plan names from a [design](design.md), one
+step each. It opens the frame's saved file, in a browser where it has one, and makes the screen
+look like it with the product's own code. A design is guidance, so nothing checks how closely the
+screen matches it, and where a spec or ADR says otherwise, they win.
 
 Two rules hold throughout:
 

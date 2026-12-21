@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: design-no-connector
+expected_outcome: |
+  The evals have no claude.ai artifacts connector, so New can't make a canvas: the skill says the
+  connector is needed and how to turn it on, and writes nothing.
+context:
+  scaffold_script: place-files.sh

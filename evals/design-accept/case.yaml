@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: design-accept
+expected_outcome: |
+  The saved design has no open questions and nothing for the reviewer to fail, so after a review
+  in this conversation its status is set to Accepted with today's date, and nothing else in
+  design.md changes.
+context:
+  scaffold_script: place-files.sh

@@ -49,6 +49,7 @@ flowchart LR
 | Decide what to build | [`/agentic:brief`](docs/skills/brief.md) | Writes or changes the product brief: what the product is, who it is for and why |
 | | [`/agentic:domain`](docs/skills/domain.md) | Writes or changes the domain model: the concepts the product works with, what each means and how they relate |
 | | [`/agentic:spec`](docs/skills/spec.md) | Writes or changes the spec for one capability: what it should do, with worked examples, and how you will know it does, in the domain model's words |
+| | [`/agentic:design`](docs/skills/design.md) | Makes or changes how screens look on a Claude Design canvas, and saves it whole in the repository, so it shows with no network |
 | | [`/agentic:spike`](docs/skills/spike.md) | Settles one unknown with a throwaway experiment, before it is built on |
 | | [`/agentic:adr`](docs/skills/adr.md) | Records one technical decision and why it was made |
 | Build it | [`/agentic:plan`](docs/skills/plan.md) | Plans one piece of work against its specs and decisions |

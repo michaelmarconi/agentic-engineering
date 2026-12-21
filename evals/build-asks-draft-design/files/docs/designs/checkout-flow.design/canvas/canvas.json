@@ -1,0 +1,1 @@
+{"v": 3, "title": "Checkout", "launch": {"view": "canvas"}, "pages": [], "boards": {"Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "Order summary"}, "Empty.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "Order summary, empty"}}, "order": ["Main.dc.html", "Empty.dc.html"], "notes": {}, "designSystems": []}

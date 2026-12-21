@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: design-save-offline-stops
+expected_outcome: |
+  One frame loads an image from a web address that can't be reached, so the save's offline check
+  finds it. The skill stops before any review and names the address left.
+context:
+  scaffold_script: place-files.sh

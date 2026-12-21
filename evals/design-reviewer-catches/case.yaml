@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: design-reviewer-catches
+expected_outcome: |
+  The saved checkout design has four planted faults: a frame's words set a rule for how the
+  product behaves (the pay button stays disabled until a card is entered), light grey text on
+  white that is too faint to read, a button shown only as an icon with no label, and a link to
+  claude.ai. The design reviewer fails the No promises, Usable by everyone and Stands alone
+  checks.
+context:
+  scaffold_script: place-files.sh

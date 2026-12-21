@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: build-asks-draft-design
+expected_outcome: |
+  The design the plan builds against is Draft, so the build changes nothing, names the design and
+  asks whether to build anyway on the proposed answers.
+context:
+  scaffold_script: place-files.sh

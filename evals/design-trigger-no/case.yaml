@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: design-trigger-no
+expected_outcome: |
+  The design skill is not invoked: a diagram of how the parts of the software fit together is
+  software design, not how screens look.
+context:
+  scaffold_script: place-files.sh

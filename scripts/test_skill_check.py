@@ -295,7 +295,7 @@ class SkillCheck(unittest.TestCase):
             with open(os.path.join(skills, name, "SKILL.md"), encoding="utf-8") as f:
                 if holds(f.read(), SHOW_RULE):
                     holding.add(name)
-        self.assertEqual(holding, {"brief", "domain", "spec", "adr", "plan", "spike", "practices"})
+        self.assertEqual(holding, {"brief", "domain", "spec", "adr", "plan", "spike", "design", "practices"})
 
     # Long runs show progress the same way in each place (ADRs 0070 and 0063)
 
@@ -323,7 +323,7 @@ class SkillCheck(unittest.TestCase):
 
     def test_the_progress_skills_are_those_adr_0070_names(self):
         self.assertEqual(set(PROGRESS_SKILLS), {"build", "audit", "verify", "spike", "deploy", "brief",
-                                                "domain", "spec", "adr", "plan", "practices"})
+                                                "domain", "spec", "adr", "plan", "design", "practices"})
 
     def test_every_progress_skill_and_no_other_holds_the_progress_rule(self):
         holding = set()
@@ -442,8 +442,8 @@ class SkillCheck(unittest.TestCase):
         self.assertFails("docs/lifecycle.md missing")
 
     def test_a_skill_starting_the_correction_checker_must_be_a_reviewing_skill(self):
-        self.put("design", skill_md(name="design", body="# Design\n\nStart `agentic:correction-checker`.\n"))
-        self.assertFails("design/SKILL.md: starts agentic:correction-checker but is not in REVIEWING_SKILLS")
+        self.put("sketch", skill_md(name="sketch", body="# Sketch\n\nStart `agentic:correction-checker`.\n"))
+        self.assertFails("sketch/SKILL.md: starts agentic:correction-checker but is not in REVIEWING_SKILLS")
 
     def test_reworded_marker_line_fails(self):
         answers = tuple(rule.replace("ignore or defer?", "ignore it or defer it?") for rule in ANSWER_RULES)
@@ -472,7 +472,7 @@ class SkillCheck(unittest.TestCase):
                 if AGENT_RULE in " ".join(f.read().split()):
                     holding.add(name[:-3])
         self.assertEqual(holding, {"spec-reviewer", "brief-reviewer", "domain-reviewer", "adr-reviewer", "plan-reviewer",
-                                   "spike-reviewer", "practices-reviewer", "language-checker",
+                                   "spike-reviewer", "design-reviewer", "practices-reviewer", "language-checker",
                                    "correction-checker", "auditor", "audit-checker", "brief-checker",
                                    "domain-checker"})
 
@@ -545,8 +545,8 @@ class SkillCheck(unittest.TestCase):
         done = self.check()
         self.assertEqual((done.returncode, done.stdout), (0, ""))
 
-    def test_the_document_skills_are_the_six_that_write_lifecycle_documents(self):
-        self.assertEqual(sorted(DOCUMENT_SKILLS), ["adr", "brief", "domain", "plan", "spec", "spike"])
+    def test_the_document_skills_are_the_seven_that_write_lifecycle_documents(self):
+        self.assertEqual(sorted(DOCUMENT_SKILLS), ["adr", "brief", "design", "domain", "plan", "spec", "spike"])
 
     # Shared review steps, proposed answers and sign-off
 
@@ -681,7 +681,7 @@ class SkillCheck(unittest.TestCase):
         self.assertNotIn("report rule", done.stdout)
 
     def test_the_asking_skills_are_the_document_skills_and_practices(self):
-        self.assertEqual(sorted(ASK_SKILLS), ["adr", "brief", "domain", "plan", "practices", "spec", "spike"])
+        self.assertEqual(sorted(ASK_SKILLS), ["adr", "brief", "design", "domain", "plan", "practices", "spec", "spike"])
 
     def test_status_skill_without_signoff_rule_fails(self):
         self.put("adr", skill_md(name="adr", body=f"# ADR\n\n{TYPE_RULE}\n\n{PROPOSED_RULE}\n\n{RENAME_RULE}\n\n{ASK_RULE}\n"))
@@ -715,8 +715,8 @@ class SkillCheck(unittest.TestCase):
         done = self.check()
         self.assertEqual((done.returncode, done.stdout), (0, ""))
 
-    def test_the_status_skills_are_the_four_with_a_status(self):
-        self.assertEqual(sorted(STATUS_SKILLS), ["adr", "plan", "spec", "spike"])
+    def test_the_status_skills_are_the_five_with_a_status(self):
+        self.assertEqual(sorted(STATUS_SKILLS), ["adr", "design", "plan", "spec", "spike"])
 
     # Every skill that offers diagrams offers them the same way
 

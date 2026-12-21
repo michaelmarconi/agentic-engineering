@@ -6,19 +6,22 @@ checking, and quotes the plan as evidence for every failure.
 1. **Shape.** The file is directly in `docs/plans/`; its name is checked by a plugin hook, not
    here. Its frontmatter has `type: Plan`, `status:` set to `Draft 📝`, `Ready to build 🟢` or
    `Built ✅`, emoji included, and `date:` as YYYY-MM-DD if it has one (a missing date passes: a plugin hook requires it with the next
-   status change). Under a `# ` title, the sections are Specs, ADRs, Decisions, Plan
-   and Open questions, in that order, and no `<!-- -->` comment from the template is left in; the
+   status change). Under a `# ` title, the sections are Specs, ADRs, Designs if the plan has
+   one, Decisions, Plan and Open questions, in that order, and no `<!-- -->` comment from the template is left in; the
    frontmatter's `#` line stays.
 2. **Specs.** Each entry under Specs is a reference to a spec under `docs/specs/`, by its title
    and path, with at least one requirement nested beneath it as `  - [<name>](<path>#<anchor>)`:
    a link to the same spec whose text is the name of a numbered requirement heading in that
    spec, as `### 2. <name>`, word for word and without its number, and whose anchor is the one
    GitHub gives that heading, as `#2-<name-in-lowercase-with-hyphens>`. Specs says "None." only
-   when ADRs lists at least one ADR, so the plan always builds something.
+   when ADRs lists at least one ADR or Designs at least one design, so the plan always builds
+   something.
 3. **ADRs.** ADRs is a `| ADR | Decision |` table with one row per ADR, its number linking to an
    ADR under `docs/adrs/` that exists and its title, word for word, as the decision; or the
    section says only "None."
-4. **Settled.** Each spec and each ADR listed is `Accepted 👍`.
+4. **Settled.** Each spec, ADR and design listed is `Accepted 👍`. Each design under Designs is a
+   link to a `design.md` under `docs/designs/` that exists, with at least one frame nested beneath
+   it as `` - `<frame name>` ``, each a name its Frames table gives, word for word.
 5. **Decisions.** Decisions holds one line for each decision, saying what was decided and why, or
    only "None." Take the lines one at a time. A line that only follows what a listed spec, ADR or
    the practices already say, or a pattern the code already uses, needs nothing recorded and
@@ -50,7 +53,7 @@ checking, and quotes the plan as evidence for every failure.
    case you cannot judge from the page goes under Needs a person.
 7. **No code.** The Plan section holds no code: no code blocks other than `mermaid` diagrams, as
    check 13 says, and no lines of code, though it may name files, functions and commands.
-8. **References.** The plan links only to the specs and ADRs it lists, and names files in the
+8. **References.** The plan links only to the specs, ADRs and designs it lists, and names files in the
    code only as plain text, such as a path in backticks, never by a link.
    It does not refer to the brief, the domain model, another plan or to a spike record in any way: no
    hyperlink, path or title. It refers to outside material only by a web link, never to material

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: spec-suggests-design
+expected_outcome: |
+  The spec describes a screen and no design covers it, so the skill says once that
+  /agentic:design can draw how it looks, and the spec refers to no design.
+context:
+  scaffold_script: place-files.sh

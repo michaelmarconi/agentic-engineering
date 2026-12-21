@@ -12,7 +12,7 @@ date: <YYYY-MM-DD>
 <!-- Each spec this work builds, with the requirements it delivers nested beneath it, each a
      link to its heading in the spec: its name exactly as in the spec, without the number, and
      the anchor GitHub gives the heading, as #2-reply-to-all for "### 2. Reply to all". Only
-     these. "None." if the work only follows ADRs. -->
+     these. "None." if the work only follows ADRs or builds against designs. -->
 - [<Spec title>](../specs/<capability>.spec.md)
   - [<Requirement name, as in the spec>](../specs/<capability>.spec.md#<heading-anchor>)
 
@@ -23,6 +23,14 @@ date: <YYYY-MM-DD>
 | ADR | Decision |
 | --- | --- |
 | [<NNNN>](../adrs/<NNNN-subject>.md) | <The ADR's title> |
+
+## Designs
+
+<!-- Only if the work builds screens against a design: each design, with the frames this work
+     builds against nested beneath it, each its frame name in backticks, word for word as the
+     design's Frames table gives it. Leave the section out if there are none. -->
+- [<Design title>](../designs/<subject>.design/design.md)
+  - `<subject>/<frame name>`
 
 ## Decisions
 

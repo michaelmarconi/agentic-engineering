@@ -29,17 +29,16 @@ opens any pull request and merges; you never do those.
   - stretch or contradict a spec, an ADR or the project's practices.
 
   A guess can carry a long build down the wrong path before anyone looks.
-  Names, how the code is split up and which helper to use are yours, and so are the wording of
-  error messages, exit codes and sensible handling of odd input: make each such choice, carry
+  Names, how the code is split and which helper to use are yours, as are
+  error wording, exit codes and sensible handling of odd input: make each such choice, carry
   on, and note it with its reason for the report.
 - **Correct obvious defects without asking.** Anything plainly wrong is yours to correct, whether
   or not a spec mentions it: a crash or unhandled error, bad input such as a missing argument or
   an unreadable file that is not refused plainly, an error reported in the wrong place, a resource
-  left open. Refuse bad input in the way the code around it already reports errors, add a test
-  for each correction where you can, and list each one in the report. Lean towards correcting:
+  left open. Refuse bad input as the code around it
+  reports errors, test each correction where you can, and list each in the report. Lean towards correcting:
   stopping a build to ask about something obvious costs more than a small overstep. Raise only a
-  real product choice, where a reasonable person could want something else, such as accepting
-  the input in some new way or adding an option. If you would recommend one answer to a question
+  real product choice, where a reasonable person could want something else, such as a new option. If you would recommend one answer to a question
   you are about to raise, and it is easy to change later, take it, list it in the report, and
   carry on.
 - **Never commit on the default branch, and never open a pull request or merge.** A plugin hook
@@ -65,7 +64,8 @@ Check each of these before changing anything, and stop with the reason if one fa
 3. **What it relies on exists.** Every spec it lists exists and still has a numbered requirement
    heading, as `### 2. <name>`, for each requirement it names, and every ADR it lists exists.
    Every spec and ADR it lists is `Accepted 👍` or `Draft 📝`: one that is `Rejected ❌` or
-   `Superseded ↪️` has been decided against, so there is nothing to build on. If not, name which. A spec that heads its requirements `### Requirement: <name>` instead
+   `Superseded ↪️` has been decided against, so there is nothing to build on. Every design it
+   lists exists with each frame named. If not, name which. A spec that heads its requirements `### Requirement: <name>` instead
    comes from an earlier version of the plugin: say "<spec> was written for an earlier
    version of the agentic plugin; rework it with /spec, accept it again, then sign the plan off
    again", rather than naming each requirement as missing.
@@ -99,9 +99,9 @@ Then run the tests once. Note any that already fail for the report, and leave th
 ### If the plan is not signed off
 
 Building before sign-off is the person's call, never yours. The plan is not signed off when it is
-`Draft 📝`, or when a spec or ADR it lists is `Draft 📝`. Then, before changing anything, even
+`Draft 📝`, or when a document it lists is `Draft 📝`. Then, before changing anything, even
 the branch, list what is not signed off: the plan's status and each of its open questions, by
-number and title, and each spec or ADR that is `Draft 📝`. Then ask the
+number and title, and each listed document that is `Draft 📝`. Then ask the
 person whether to go on. Ask with your question tool, or, with none, in plain words and on a
 decision card if you can post one, "Build anyway, on the proposed answers?", offering "Build anyway" and "Stop and settle them
 first", and build only if the person picks "Build anyway" in this conversation, never on the word
@@ -125,11 +125,11 @@ When building anyway:
 
 ## Building
 
-Before building, read [references/rubric.md](references/rubric.md): it is the list of checks the
-build reviewer will apply, so building to it leaves less to correct. Read it with the Read tool.
+Before building, read [references/rubric.md](references/rubric.md): the build reviewer's
+checks, so building to it leaves less to correct. Read it with the Read tool.
 
-If the branch already holds work from a build that stopped, read the commits and the code, find
-which requirements are already built with passing tests, and carry on from there. Open findings
+If the branch already holds work from a build that stopped, read the commits and the code, find which
+requirements are built with passing tests, and carry on. Open findings
 are gone through only in the conversation of their check: if the person asks about an earlier
 one, say that `/build` again reviews afresh, and do only what they pick.
 
@@ -158,6 +158,8 @@ suggests. For each requirement:
    an older ADR) says it applies to the code you change.
 3. Run the whole test suite and the linters, as the practices say, so you notice at once if the
    new code breaks something already built. Commit.
+
+Then build the frames it names, as [references/designs.md](references/designs.md) says.
 
 A requirement whose How we'll check names a demonstration needs no test: build it, and list it
 in the report as left for the person to check. Commit with plain messages that say what changed,

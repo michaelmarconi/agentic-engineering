@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Plan one piece of work that builds requirements of settled specs or follows accepted ADRs (architecture decision records), as a short document in docs/plans/ that names the requirements and ADRs, records each technical decision agreed with the person, and says how the work will be done; review and correct an existing plan; mark a plan ready to build when the person signs it off. Use whenever someone wants to plan, scope or work out how to build part of a spec or an ADR before building it, even if they don't say "plan". Not for writing what a feature should do (a spec) or recording a technical decision on its own (an ADR), and not for tidying, upgrades or quick fixes that build no requirement and follow no ADR.
+description: Plan one piece of work that builds requirements of settled specs or follows accepted ADRs (architecture decision records) or builds screens against an accepted design, as a short document in docs/plans/ that names the requirements and ADRs, records each technical decision agreed with the person, and says how the work will be done; review and correct an existing plan; mark a plan ready to build when the person signs it off. Use whenever someone wants to plan, scope or work out how to build part of a spec or an ADR before building it, even if they don't say "plan". Not for writing what a feature should do (a spec) or recording a technical decision on its own (an ADR), and not for tidying, upgrades or quick fixes that build no requirement, follow no ADR and use no design.
 ---
 
 # Plan
@@ -28,16 +28,17 @@ writing.
 
 ## Find the work
 
-Work out which specs, which requirements within them, and which ADRs the work builds, from what
-the person says and from `docs/specs/` and `docs/adrs/`. Each requirement is a
+Work out which specs, which requirements within them, and which ADRs the work builds, and which
+frames of which designs it builds screens against, from what the person says and from
+`docs/specs/`, `docs/adrs/` and `docs/designs/`. Each requirement is a
 numbered heading under Requirements in its spec, as `### 2. Reply to all`; name it by the words
 after the number, word for word, never by its number, which changes. A spec that heads its requirements `### Requirement: <name>` comes from an
 earlier version of the plugin: tell the person first that no plan on it can be signed off until
 /spec reworks it and it is accepted again.
 
-- If the work builds no requirement and follows no ADR, such as tidying code, a routine upgrade or
+- If the work builds no requirement, follows no ADR and builds against no design, such as tidying code, a routine upgrade or
   a quick fix, it needs no plan. Say so, suggest doing it from the conversation, and stop.
-- If a spec it builds or an ADR it follows is not `Accepted 👍`, stop and say which one, and
+- If a spec it builds, an ADR it follows or a design it builds against is not `Accepted 👍`, stop and say which one, and
   what is left to settle in it. A plan builds only on settled documents.
 - Read the frontmatter and Specs section of each plan in `docs/plans/`. If one that is not
   `Built ✅` already names a requirement this work builds, say so and offer to change that plan
@@ -120,6 +121,11 @@ The plan's sections:
   `#2-reply-to-all`), and each ADR as a row `| [<NNNN>](<path>) | <the ADR's title> |` under
   the `| ADR | Decision |` header. If the hook refuses an anchor, its message gives the right
   one. To explain a term there, add a footnote mark after the link, never a line of prose.
+- **Designs**, after ADRs and only when the work builds screens against a design, lists each
+  design as `- [<title>](<path to its design.md>)`, with each frame this work builds against
+  beneath it as `` - `<frame name>` ``, word for word as the design's Frames table gives it. A plan
+  may name designs alone, for work that only changes how screens look; Specs and ADRs then say
+  "None.".
 - **Decisions** holds one line for each decision whose reason nobody needs once the work is
   built, or only someone changing that code later: what was decided and why, and for the second
   kind, that the reason goes in a comment beside the code.
@@ -145,7 +151,7 @@ The plan's sections:
   person picked at the hand-over, and no decision that is not under Decisions or ADRs; a new one
   found while writing goes back to the person as a question first.
 
-The plan refers only to the specs and ADRs it lists, and names files in the code as plain text,
+The plan refers only to the specs, ADRs and designs it lists, and names files in the code as plain text,
 never by a link. Never refer to the brief,
 another plan or a spike record, and never edit a spec or an ADR, even when the person asks you to
 note something there: tell them it belongs in that document's own skill. Material the person hands
