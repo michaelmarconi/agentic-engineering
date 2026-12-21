@@ -680,8 +680,8 @@ printed line in the same response, so they never disagree. `update_plan` and the
 the session itself, while the thread's checklist does not, so when that checklist is the only list
 it has, or it has none, it also prints the lines. A tool that only sends messages to a project is
 not a list. A tool named as one to load before use, such as `TaskCreate` listed among tools whose
-schemas load with `ToolSearch`, is one it has: it loads the tool and fills the list. (Claude Code
-offers the command line its task tools by default only with older models.)
+schemas load with `ToolSearch`, is one it has: it loads the tool and fills the list. (Depending on the model and its version, Claude Code
+gives the command line its task tools ready to use, only to load before use, or not at all.)
 
 Each step is numbered. When one ends, the agent marks it done with a one-line summary of what it
 found, such as "2. Column order: 2 tests pass", and marks the next as under way. Lines carry only

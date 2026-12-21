@@ -30,10 +30,11 @@ other file.
 Claude Code now cuts any message a hook gives over 10,000 characters down to its first 2,000
 characters, saves the rest to a file and gives Claude that file's path. Nothing asks Claude to
 read the file. The lifecycle page is about 38,000 characters, so Claude sees it only as far as
-its "How it works" heading. In test runs of `/spec` in December 2026, Claude followed rules from
-later on the page, such as how a review ends, only when it happened to open the page itself. The
-plugin's commands point to sections of the page rather than repeating them, so every command
-depends on Claude having all of it.
+its "How it works" heading. In the plugin's test runs in December 2026, Claude followed rules
+from later on the page, such as how a review ends, only when it happened to open the page itself.
+The plugin's commands point to sections of the page rather than repeating them, so every command
+depends on Claude having all of it. In a trial session given the short message this ADR chooses,
+Claude read the whole page before its first reply.
 
 ## Options
 
@@ -42,7 +43,7 @@ depends on Claude having all of it.
 | Keep giving the whole page | Rejected | It arrives cut to 2,000 characters, and Claude seldom opens the rest |
 | Split the page into several messages, each under the limit | Rejected | The limit counts the whole of one hook's output, so the page would need several hooks, and the split would break again each time the page grows |
 | Give a short message that asks Claude to read the page | Chosen | The message always arrives whole, however long the page grows, and Claude reads the page as it reads any file |
-| Have each command read the page when it starts | Rejected | Claude would still lack the page in a session where no command runs, which ADR 0004 set out to avoid |
+| Have each command read the page when it starts | Rejected | Claude would still lack the page in a session where no command runs, which [ADR 0004](0004-lifecycle-at-session-start.md) set out to avoid |
 
 ## Consequences
 
@@ -68,7 +69,8 @@ Applies to: what Claude is given at the start of a session in a project that use
 1. Test: unit tests run the hook on sample projects and check that it gives a message naming the
    page's full path, shorter than 2,000 characters, when a brief, a domain model or a spec with a
    lifecycle status is present, and nothing otherwise.
-2. Test: the plugin's test runs of `/spec` cases that depend on later sections of the page pass.
+2. Test: the plugin's test runs pass for cases whose outcome depends on a rule from the later part
+   of the page, such as how a review ends or how progress is shown.
 
 ## Open questions
 
