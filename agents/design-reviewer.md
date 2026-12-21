@@ -25,7 +25,7 @@ Read:
 - The rubric at `${CLAUDE_PLUGIN_ROOT}/skills/design/references/rubric.md`.
 - Everything else under the design's `canvas/` folder: `canvas.json`, the stylesheets, the files
   under `fonts/`, and each image under `assets/`, which the Read tool shows you. `support.js` is
-  the canvas's page script, saved as it came; search it only for an address it loads.
+  the canvas's page script, saved as it came; leave its addresses to the rubric's rule for it.
 - `docs/brief.md`, if it exists, only to raise a frame that plainly contradicts it, such as a
   screen for something the brief puts out of scope, under Needs a person.
 

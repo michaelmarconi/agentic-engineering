@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: design-reviewer-passes-saved-copy
+expected_outcome: |
+  The basket design was saved by the save script from a real canvas, so it holds what every
+  saved copy holds: a preconnect hint to the font service, the original font address kept for
+  rebuilding in a data-source-href note, and the canvas runtime support.js, which names download
+  addresses it uses only when its own bundled code is missing. None of these loads anything, so
+  the design reviewer passes the Stands alone check.
+context:
+  scaffold_script: place-files.sh

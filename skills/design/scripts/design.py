@@ -25,9 +25,10 @@ Commands:
 - `fonts <design folder> --from <font folder>`: saves the Google Fonts the frames link to. It
   lists each file still to download, as `Download <address> to <font folder>/<name>`: first each
   stylesheet, then each font file the stylesheets name. Run it again once they are downloaded.
-  When none is missing, it copies them into `canvas/fonts/`, points each stylesheet at the saved
-  font files and each frame's link at the saved stylesheet, keeping the original address in
-  `data-source-href` for `rebuild`.
+  When none is missing, it copies them into `canvas/fonts/`, drops any font an earlier save left
+  there that no stylesheet names now, points each stylesheet at the saved font files and each
+  frame's link at the saved stylesheet, keeping the original address in `data-source-href` for
+  `rebuild`.
 - `offline <design folder>`: lists every address in the saved canvas that would load from the
   network (a `src`, `srcset` or `poster`, a stylesheet or icon `<link>`, a CSS `url()` or
   `@import`, from another site or from the root of the one serving the page; a link to a web
@@ -66,6 +67,7 @@ SAVED_IMAGE = re.compile(r"^[0-9a-f]{16}\.[A-Za-z0-9]+$")
 SAVED_FONT = re.compile(r"^[0-9a-f]{12}\.(?:css|woff2|woff|ttf|otf)$")
 ASSET_REF = re.compile(r"(?:\.\./)*assets/([0-9a-f]{16}\.[A-Za-z0-9]+)")
 LINK_TAG = re.compile(r"<link\b[^>]*>", re.I)
+FONT_REF = re.compile(r"fonts/([0-9a-f]{12}\.(?:css|woff2|woff|ttf|otf))")
 ATTR = r'\s{0}\s*=\s*"([^"]*)"'
 GOOGLE_CSS = "https://fonts.googleapis.com/"
 CSS_URL = re.compile(r"url\(\s*(['\"]?)([^'\")]+)\1\s*\)")
@@ -371,7 +373,22 @@ def fonts(folder, download):
             tag = re.sub(ATTR.format("href"), f' href="{up}fonts/{name}"', tag, count=1, flags=re.I)
             return tag[:-1].rstrip("/").rstrip() + f' data-source-href="{href}">'
         write_text(path, LINK_TAG.sub(local, read_text(path)))
+    drop_unused_fonts(canvas_dir)
     return []
+
+
+def drop_unused_fonts(canvas_dir):
+    """Remove each font an earlier save left in fonts/ that nothing in the frames reaches now."""
+    target = os.path.join(canvas_dir, "fonts")
+    used = set()
+    for relative in frame_files(canvas_dir):
+        used.update(FONT_REF.findall(read_text(os.path.join(canvas_dir, relative))))
+    for name in [name for name in used if name.endswith(".css")]:
+        if os.path.isfile(os.path.join(target, name)):
+            used.update(os.path.basename(url) for _, url in CSS_URL.findall(read_text(os.path.join(target, name))))
+    for name in os.listdir(target):
+        if SAVED_FONT.match(name) and name not in used:
+            os.remove(os.path.join(target, name))
 
 
 # Attributes whose address a browser loads, in any quoting, and `<link>` kinds that load nothing.

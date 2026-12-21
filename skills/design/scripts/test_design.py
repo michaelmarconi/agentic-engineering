@@ -276,6 +276,28 @@ class Fonts(Folders):
         self.assertNotIn("https://", css)
         self.assertEqual(design.offline(self.folder), [])
 
+    def test_once_all_are_saved_drops_saved_fonts_no_stylesheet_names(self):
+        name = design.fonts(self.folder, self.fonts)[0][1]
+        self.put(os.path.join(self.fonts, name), f"@font-face {{ font-family: 'Inter'; src: url({FONT_FILE}) format('woff2'); }}\n")
+        font_name = design.fonts(self.folder, self.fonts)[0][1]
+        self.put(os.path.join(self.fonts, font_name), b"wOF2font")
+        saved = os.path.join(self.folder, "canvas", "fonts")
+        self.put(os.path.join(saved, "0123456789ab.woff2"), b"wOF2old")
+        self.put(os.path.join(saved, "inter.woff2"), b"wOF2own")
+        self.assertEqual(design.fonts(self.folder, self.fonts), [])
+        self.assertEqual(sorted(os.listdir(saved)), sorted([name, font_name, "inter.woff2"]))
+
+    def test_running_again_once_saved_keeps_every_font(self):
+        name = design.fonts(self.folder, self.fonts)[0][1]
+        self.put(os.path.join(self.fonts, name), f"@font-face {{ font-family: 'Inter'; src: url({FONT_FILE}) format('woff2'); }}\n")
+        font_name = design.fonts(self.folder, self.fonts)[0][1]
+        self.put(os.path.join(self.fonts, font_name), b"wOF2font")
+        self.assertEqual(design.fonts(self.folder, self.fonts), [])
+        self.assertEqual(design.fonts(self.folder, self.fonts), [])
+        saved = os.path.join(self.folder, "canvas", "fonts")
+        self.assertEqual(sorted(os.listdir(saved)), sorted([name, font_name]))
+        self.assertEqual(design.offline(self.folder), [])
+
 
 class Offline(Folders):
     def offline_of(self, body="", head="", font="font-family: Inter, sans-serif; "):

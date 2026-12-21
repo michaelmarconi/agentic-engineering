@@ -6,6 +6,17 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.25.1] - 2026-12-21
+
+### Fixed
+
+- `/design`'s review no longer fails a correctly saved design as needing the network because of
+  addresses that load nothing: a hint to connect early to a font service, the original font
+  address the save keeps for making a new canvas, and the canvas runtime's backup addresses. A
+  frame that needs code from the network still fails.
+- Saving a design again no longer leaves font files that no frame uses any more in its
+  `canvas/fonts/` folder.
+
 ## [1.25.0] - 2026-12-20
 
 ### Added
