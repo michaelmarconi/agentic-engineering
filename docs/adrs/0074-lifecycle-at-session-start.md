@@ -52,6 +52,8 @@ Claude read the whole page before its first reply.
 - Good: other projects on the same computer are still unaffected.
 - Bad: Claude spends one file read at the start of each such session, and may skip it; the
   plugin's test runs show whether it does.
+- Bad: no experiment was run before choosing this; the choice rests on a trial session and the
+  plugin's test runs, in each of which Claude read the page, and those runs will show if it stops.
 - Bad: as before, a project's first sessions, before it has a brief, a domain model or a spec, do
   not get the page.
 - Bad: as before, every change to the page changes what Claude is told in every project that uses
