@@ -33,7 +33,7 @@ checking, and quotes the brief as evidence for every failure.
 9. **References.** The brief does not refer to the domain model, a spec, an ADR, a plan or a spike record in any way:
    no hyperlink, path or title. Those can change or be deleted without the brief being touched, so
    the reference would go stale. The brief refers to outside material only by a web link. It never
-   refers, by hyperlink, path or title, to material handed over in the conversation, to anything
+   refers, by hyperlink, path, title, number or other identifier, such as a ticket's, to material handed over in the conversation, to anything
    outside the repository, or to a file under `docs/` that is not a brief, domain model, spec, ADR, plan or spike
    record: such material can change or vanish without the brief being touched, so what matters from
    it is stated in the brief's own words. Code is named only as plain text, such as a path in

@@ -62,9 +62,11 @@ where nothing does, say what would settle it, such as "tell me what support staf
 they want the brief to refer to a spec, an ADR (architecture decision record), a plan or a spike
 record, by hyperlink, path or title, leave it out (check 9) and tell them why: that document can
 change or be deleted without the brief being touched, so the reference would go stale. Material they
-hand over that is not a web page, such as a requirements document or notes, is drawn on but never
-referred to (check 9): state what matters from it in the brief's own words, and tell them it can
-change or vanish without the brief being touched. When they mention something that belongs to a
+hand over that is not a web page, such as a requirements document, notes or a ticket's text, is
+drawn on but never referred to, by hyperlink, path, title, number or other identifier, even when
+they ask (check 9): state what matters from it in the brief's own words, and tell them it can
+change or vanish without the brief being touched, and, if they asked for a reference to it, that
+you left the reference out for that reason. When they mention something that belongs to a
 later stage (rubric checks 2 and 7), leave it out and tell them where it goes: how one capability
 behaves goes in its spec, so suggest `/spec`; a technology or design they have decided goes in an
 ADR, and one they have not becomes a question for them.

@@ -111,8 +111,10 @@ Write only what they said, showed you or what the method they named defines. Whe
 not known, leave it out and ask them about it, each question asking one thing. A question goes into Open questions only when the person defers it or has said not to ask now; until then it stays out of the document and is asked in the conversation. Write each open question as a heading, `### 1. <what is to be settled>`, numbered in order, then the context it needs, then a block quote holding a line starting `> **Proposed:**` with the answer you would choose, then a line holding only `>`, then a line starting `> **Why:**` with the reason, so the person can find the proposal at a glance and accept it in a word or give another. Each question holds one proposal, so a question with two answers is two questions, and a plugin hook refuses Open questions laid out any other way. Where only the person can know the answer, "Proposed:" says what would settle it instead, never a guess. A default you would choose, or a contradiction of the brief, is not one of those: propose an answer. When they want the domain model to refer to the brief, a spec, an ADR, a plan or a spike record,
 by hyperlink, path or title, leave it out and tell them why: that document can change or be
 deleted without the domain model being touched, so the reference would go stale. Material they
-hand over that is not a web page is drawn on but never referred to: state what matters from it in
-the domain model's own words.
+hand over that is not a web page, such as notes or a ticket's text, is drawn on but never referred
+to, by hyperlink, path, title, number or other identifier, even when they ask: state what matters
+from it in the domain model's own words, and, if they asked for a reference to it, tell them you
+left the reference out because it can change or vanish without the domain model being touched.
 
 Then ask about what the draft or the review leaves open: say how many questions there are and ask
 only the first, as one question rather than two joined together, with any examples given as

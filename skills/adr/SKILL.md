@@ -127,9 +127,11 @@ through; a plugin hook refuses a link to a file that is not there. Never refer t
 a plan or a spike record in any way, by hyperlink, path or title, and never edit them, even when the
 person asks you to note the decision there: they change while an ADR does not, so the reference
 would go stale. Tell the person so. Material
-they hand over that is not a web page, such as a requirements document or notes, is drawn on but
-never referred to (rubric check 14): state what matters from it in the ADR's own words, and tell
-them it can change or vanish without the ADR being touched. If the decision answers a spec's open
+they hand over that is not a web page, such as a requirements document, notes or a ticket's text,
+is drawn on but never referred to, by hyperlink, path, title, number or other identifier, even when
+they ask (rubric check 14): state what matters from it in the ADR's own words, and tell them it can
+change or vanish without the ADR being touched, and, if they asked for a reference to it, that you
+left the reference out for that reason. If the decision answers a spec's open
 question, say so in your reply; `/spec` removes the question the next time it runs.
 
 ## Status
