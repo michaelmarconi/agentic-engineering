@@ -67,6 +67,7 @@ SAVED_IMAGE = re.compile(r"^[0-9a-f]{16}\.[A-Za-z0-9]+$")
 SAVED_FONT = re.compile(r"^[0-9a-f]{12}\.(?:css|woff2|woff|ttf|otf)$")
 ASSET_REF = re.compile(r"(?:\.\./)*assets/([0-9a-f]{16}\.[A-Za-z0-9]+)")
 LINK_TAG = re.compile(r"<link\b[^>]*>", re.I)
+FONT_REF = re.compile(r"fonts/([0-9a-f]{12}\.(?:css|woff2|woff|ttf|otf))")
 ATTR = r'\s{0}\s*=\s*"([^"]*)"'
 GOOGLE_CSS = "https://fonts.googleapis.com/"
 CSS_URL = re.compile(r"url\(\s*(['\"]?)([^'\")]+)\1\s*\)")
@@ -351,11 +352,6 @@ def fonts(folder, download):
         return missing
     target = os.path.join(canvas_dir, "fonts")
     os.makedirs(target, exist_ok=True)
-    # A font saved by an earlier save that no stylesheet names now is dropped; the canvas's own stay.
-    kept = {short_name(url, font_ext(url)) for url in font_files} | {name for _, name in wanted}
-    for name in os.listdir(target):
-        if SAVED_FONT.match(name) and name not in kept:
-            os.remove(os.path.join(target, name))
     for url in font_files:
         name = short_name(url, font_ext(url))
         shutil.copyfile(os.path.join(download, name), os.path.join(target, name))
@@ -377,7 +373,22 @@ def fonts(folder, download):
             tag = re.sub(ATTR.format("href"), f' href="{up}fonts/{name}"', tag, count=1, flags=re.I)
             return tag[:-1].rstrip("/").rstrip() + f' data-source-href="{href}">'
         write_text(path, LINK_TAG.sub(local, read_text(path)))
+    drop_unused_fonts(canvas_dir)
     return []
+
+
+def drop_unused_fonts(canvas_dir):
+    """Remove each font an earlier save left in fonts/ that nothing in the frames reaches now."""
+    target = os.path.join(canvas_dir, "fonts")
+    used = set()
+    for relative in frame_files(canvas_dir):
+        used.update(FONT_REF.findall(read_text(os.path.join(canvas_dir, relative))))
+    for name in [name for name in used if name.endswith(".css")]:
+        if os.path.isfile(os.path.join(target, name)):
+            used.update(os.path.basename(url) for _, url in CSS_URL.findall(read_text(os.path.join(target, name))))
+    for name in os.listdir(target):
+        if SAVED_FONT.match(name) and name not in used:
+            os.remove(os.path.join(target, name))
 
 
 # Attributes whose address a browser loads, in any quoting, and `<link>` kinds that load nothing.

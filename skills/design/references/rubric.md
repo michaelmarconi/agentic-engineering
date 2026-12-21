@@ -20,10 +20,11 @@ checks cover only what can be read from the saved files.
    `@import` points at a file under `canvas/`. Some addresses load nothing and pass: a link a frame
    shows, a `preconnect` or `dns-prefetch` hint, the `data-source-href` note the save keeps for
    rebuilding, and the addresses inside `canvas/support.js`, the canvas runtime, which it uses only
-   when its own bundled code is missing. Every font a frame names first has its files under
-   `canvas/fonts/` and an `@font-face` that points at them, since a font left to the device shows
-   differently on each one; a generic family such as `sans-serif` named only as a fallback after a
-   saved font passes.
+   when its own bundled code is missing; but a frame that imports a `.jsx` file makes it load Babel
+   from the network, and fails. Every font a frame names first has its files under `canvas/fonts/`
+   and an `@font-face` that points at them, since a font left to the device shows differently on
+   each one; a generic family such as `sans-serif` named only as a fallback after a saved font
+   passes.
 3. **No promises.** Neither `design.md`, nor the words a frame shows, nor a note left on the
    canvas in `canvas/canvas.json` sets a rule for how the product behaves, such as "the button is
    disabled until the form is valid" or "the total updates as you type": that belongs in a spec.
