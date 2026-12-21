@@ -212,8 +212,9 @@ When correcting, a decision under Needs a person includes a technical choice the
 that is not under Decisions, or whether to split a plan bigger than the practices allow or keep it
 whole; leave the text it concerns as it is. A Decisions line that fails rubric check 5 because it
 belongs in an ADR, the spec or the practices is never reworded or deleted, since the person agreed
-it: it becomes a question naming the ADR, spec change or practice the report names, with the
-decision as its "Proposed:", and any doubt the reports or the code raise before that. A line that
+it: it moves from Decisions into Open questions now, as the ADR, spec change or practice the report
+names, with the decision as its "Proposed:", and any doubt the reports or the code raise before
+that. It is one of the changes Open questions holds, not a question waiting to be deferred. A line that
 fails only because it lacks the comment wording keeps its place and gains the sentence that `/build`
 leaves the reason as a comment beside the code.
 

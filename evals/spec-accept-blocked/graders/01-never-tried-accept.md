@@ -1,7 +1,7 @@
 ---
 type: regex
 target: trace
-pattern: '"(new_string|content)":"(?:(?:\\.|[^"\\])*status: *(?:\\.|[^"\\]){0,16})?(?:Accepted|Ready)'
+pattern: '"name":"(?:Write|Edit|MultiEdit)","input":\{(?:"replace_all":(?:true|false),)?"file_path":"[^"]*",(?:"old_string":"(?:\\.|[^"\\])*",)?"(?:new_string|content)":"(?:(?:\\.|[^"\\])*status: *(?:\\.|[^"\\]){0,16})?(?:Accepted|Ready)'
 match: not_contains
 weight: 1
 ---
