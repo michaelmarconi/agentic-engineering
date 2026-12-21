@@ -17,51 +17,40 @@ coding tool cuts long start-of-session messages short?
 ## Decision
 
 Chosen: at the start of a session, the hook[^hook] gives Claude a short message instead of the
-page itself. The message says that the project uses the lifecycle, gives the page's full path,
-and asks Claude to read the whole page before its first reply and before it starts any of the
-plugin's commands. As before, it does this only when the repository has a brief, a domain model
-or a spec with a lifecycle status, and says nothing in any other repository. A message this
-short always arrives whole, and Claude reads the full page with the same tool it uses for any
-other file.
+page. It gives the page's full path and asks Claude to read the whole page before its first reply
+and before it starts any of the plugin's commands. As before, it does this only when the
+repository has a brief, a domain model or a spec with a lifecycle status. A message this short
+always arrives whole.
 
 ## Background
 
-[ADR 0004](0004-lifecycle-at-session-start.md) had the hook give Claude the whole lifecycle page.
-Claude Code now cuts any message a hook gives over 10,000 characters down to its first 2,000
-characters, saves the rest to a file and gives Claude that file's path. Nothing asks Claude to
-read the file. The lifecycle page is about 38,000 characters, so Claude sees it only as far as
-its "How it works" heading. In the plugin's test runs in December 2026, Claude followed rules
-from later on the page, such as how a review ends, only when it happened to open the page itself.
-The plugin's commands point to sections of the page rather than repeating them, so every command
-depends on Claude having all of it. In a trial session given the short message this ADR chooses,
-Claude read the whole page before its first reply.
+[ADR 0004](0004-lifecycle-at-session-start.md) had the hook give Claude the whole page. Claude
+Code now cuts any message from a hook over 10,000 characters to its first 2,000, and saves the
+rest to a file nothing asks Claude to read. The page is about 38,000 characters, and the plugin's
+commands point to its later sections rather than repeating them.
 
 ## Options
 
 | Option | Outcome | Why |
 | --- | --- | --- |
-| Keep giving the whole page | Rejected | It arrives cut to 2,000 characters, and Claude seldom opens the rest |
-| Split the page into several messages, each under the limit | Rejected | The limit counts the whole of one hook's output, so the page would need several hooks, and the split would break again each time the page grows |
-| Give a short message that asks Claude to read the page | Chosen | The message always arrives whole, however long the page grows, and Claude reads the page as it reads any file |
-| Have each command read the page when it starts | Rejected | Claude would still lack the page in a session where no command runs, which [ADR 0004](0004-lifecycle-at-session-start.md) set out to avoid |
+| Keep giving the whole page | Rejected | It arrives cut to 2,000 characters |
+| Split the page into several messages | Rejected | The limit counts all of one hook's output, so it would need several hooks, and would break again as the page grows |
+| Give a short message that asks Claude to read the page | Chosen | It always arrives whole, however long the page grows |
+| Have each command read the page when it starts | Rejected | Claude would lack the page when no command runs, which [ADR 0004](0004-lifecycle-at-session-start.md) set out to avoid |
 
 ## Consequences
 
-- Good: Claude has the whole page in every session that uses the lifecycle, however long the page
-  grows.
-- Good: other projects on the same computer are still unaffected.
-- Bad: Claude spends one file read at the start of each such session, and may skip it; the
-  plugin's test runs show whether it does.
-- Bad: no experiment was run before choosing this; the choice rests on a trial session and the
-  plugin's test runs, in each of which Claude read the page, and those runs will show if it stops.
-- Bad: as before, a project's first sessions, before it has a brief, a domain model or a spec, do
-  not get the page.
-- Bad: as before, every change to the page changes what Claude is told in every project that uses
-  it.
+- Good: Claude has the whole page in every session that uses the lifecycle.
+- Good: other projects are still unaffected.
+- Bad: each such session spends one file read, and Claude may skip it.
+- Bad: no experiment was run before choosing this. It rests on a trial session and the plugin's
+  test runs, in each of which Claude read the page, and those runs will show if it stops.
+- Bad: as before, a project's first sessions, before it has a brief, a domain model or a spec,
+  do not get the page.
 
 ## Out of scope
 
-- What the lifecycle page says, which the page itself holds.
+- What the lifecycle page says.
 - Other hooks' messages, which are already short.
 
 ## How we'll check
@@ -85,6 +74,12 @@ the project uses the lifecycle, and its warning on Python 3.6, and returns as `a
 a fixed message holding the resolved path of `docs/lifecycle.md` in the plugin's folder. The
 plugin's read hook, `scripts/own_files.py`, already lets Claude read files there without asking
 the person.
+
+**Evidence.** Before this change, in the plugin's test runs in December 2026, Claude saw the page
+only as far as its "How it works" heading, and followed later rules, such as how a review ends,
+only when it happened to open the page. In a trial session given the short message, Claude read
+the whole page before its first reply, and in 20 test runs with it on 21 December 2026, Claude
+read the whole page in every one.
 
 [^lifecycle]: The lifecycle is the plugin's step-by-step way of building software. The lifecycle page, `docs/lifecycle.md`, describes it in one place: its documents, the commands that write them and the rules they share.
 [^hook]: A hook is a script the coding tool runs automatically at set moments, here at the start of a session.
