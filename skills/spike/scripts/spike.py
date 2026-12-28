@@ -8,7 +8,8 @@ which refuses every other change to Runs, never sees it.
 Each call is one run. It refuses unless the record is `Ready to run 🟢`. It builds a fresh working
 folder at <root>/spikes/<hash of the project path>-<record name>/, outside the repository, where
 <root> is `agentic/` in the session's scratchpad given by --scratchpad (docs/adrs/0051), or, with
-none given, a folder only this user can open in the system's temporary folder, agentic-<user id>/:
+none given, a folder only this user can open in Claude Code's own temporary folder,
+claude-<user id>/agentic/ (see scripts/plugin_folder.py):
 
 1. When the Experiment names a commit (`- Starts from commit:`), the folder is filled with
    `git archive <commit>`, so neither the working tree nor .git is ever changed, and any ```diff

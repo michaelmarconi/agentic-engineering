@@ -67,7 +67,7 @@ class Project(unittest.TestCase):
         return pathlib.Path(self.path(project)).read_text(encoding="utf-8")
 
     def run_spike(self, *args, project=None, data=None, env=None, cwd=None):
-        environment = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_REMOTE"}
+        environment = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_REMOTE", "CLAUDE_CODE_TMPDIR")}
         environment.update(env or {})
         return subprocess.run(
             [sys.executable, SCRIPT, "run", self.path(project), "--session", "s1",
@@ -541,7 +541,7 @@ class SecondReview(Project):
     """Corrections from the second code review."""
 
     def fallback(self):
-        return os.path.join(self.tmp.name, f"agentic-{os.getuid()}")
+        return os.path.join(self.tmp.name, f"claude-{os.getuid()}", "agentic")
 
     def test_falls_back_to_a_private_folder_of_this_user_without_a_scratchpad(self):
         self.put(record(command="pwd"))
@@ -561,6 +561,7 @@ class SecondReview(Project):
     def test_refuses_a_fallback_folder_that_is_a_link(self):
         elsewhere = os.path.join(self.tmp.name, "elsewhere")
         os.makedirs(elsewhere)
+        os.makedirs(os.path.dirname(self.fallback()), mode=0o700)
         os.symlink(elsewhere, self.fallback())
         self.put(record(command="pwd"))
         done = self.run_spike(data="", env={"TMPDIR": self.tmp.name})

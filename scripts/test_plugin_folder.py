@@ -23,6 +23,13 @@ class Base(unittest.TestCase):
         patcher = mock.patch.object(plugin_folder.tempfile, "gettempdir", return_value=self.temp)
         patcher.start()
         self.addCleanup(patcher.stop)
+        environ = mock.patch.dict(os.environ)
+        environ.start()
+        self.addCleanup(environ.stop)
+        os.environ.pop("CLAUDE_CODE_TMPDIR", None)
+        platform = mock.patch.object(plugin_folder.sys, "platform", "linux")
+        platform.start()
+        self.addCleanup(platform.stop)
         self.scratchpad = os.path.join(self.tmp.name, "claude-0", "-work-repo", SESSION, "scratchpad")
         os.makedirs(self.scratchpad)
         plugin_folder.reset()
@@ -72,7 +79,7 @@ class Given(Base):
 
     def test_none_given_falls_back_to_this_sessions_private_folder(self):
         root = plugin_folder.root("", SESSION)
-        self.assertEqual(root, os.path.join(self.temp, f"agentic-{os.getuid()}", SESSION))
+        self.assertEqual(root, os.path.join(self.temp, f"claude-{os.getuid()}", "agentic", SESSION))
         self.assertTrue(plugin_folder.is_fallback(root))
         self.assertEqual(stat.S_IMODE(os.stat(plugin_folder.fallback_root()).st_mode) & 0o077, 0)
 
@@ -96,9 +103,83 @@ class Given(Base):
     def test_fallback_symlink_is_refused(self):
         elsewhere = os.path.join(self.tmp.name, "elsewhere")
         os.makedirs(elsewhere, mode=0o700)
+        os.makedirs(plugin_folder.claude_temp(), mode=0o700)
         os.symlink(elsewhere, plugin_folder.fallback_root())
         with self.assertRaises(plugin_folder.FolderError):
             plugin_folder.root("", SESSION)
+
+
+class OneFallbackForHooksAndScripts(Base):
+    """Hooks and the scripts Claude runs find the same fallback folder, inside Claude Code's own
+    temporary folder, wherever each is run from."""
+
+    def claude_temp(self):
+        return os.path.join(self.temp, f"claude-{os.getuid()}")
+
+    def test_fallback_is_inside_claude_codes_own_folder(self):
+        self.assertEqual(plugin_folder.fallback_root(), os.path.join(self.claude_temp(), "agentic"))
+
+    def test_a_sandboxed_script_finds_the_hooks_folder(self):
+        # A hook runs with the system's temporary folder; Bash in Claude Code's sandbox is given
+        # Claude Code's own folder as its temporary folder, and names it again in CLAUDE_CODE_TMPDIR.
+        plugin_folder.use_event({"session_id": SESSION})
+        hooks = plugin_folder.current()
+        with mock.patch.object(plugin_folder.tempfile, "gettempdir", return_value=self.claude_temp()), \
+                mock.patch.dict(os.environ, {"CLAUDE_CODE_TMPDIR": self.claude_temp()}):
+            self.assertEqual(plugin_folder.root("", SESSION), hooks)
+
+    def test_a_script_in_a_sandbox_with_no_claude_code_variable_finds_the_hooks_folder(self):
+        plugin_folder.use_event({"session_id": SESSION})
+        hooks = plugin_folder.current()
+        with mock.patch.object(plugin_folder.tempfile, "gettempdir", return_value=self.claude_temp()):
+            self.assertEqual(plugin_folder.root("", SESSION), hooks)
+
+    def test_the_persons_own_temporary_folder_setting_is_followed(self):
+        mine = os.path.join(self.tmp.name, "mine")
+        os.makedirs(mine)
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_TMPDIR": mine}):
+            self.assertEqual(plugin_folder.fallback_root(),
+                             os.path.join(mine, f"claude-{os.getuid()}", "agentic"))
+
+    def test_macos_uses_tmp_whatever_the_system_says(self):
+        with mock.patch.object(plugin_folder.sys, "platform", "darwin"):
+            self.assertEqual(plugin_folder.claude_temp(), f"/tmp/claude-{os.getuid()}")
+
+    def test_claude_folder_others_can_open_is_refused(self):
+        os.makedirs(self.claude_temp())
+        os.chmod(self.claude_temp(), 0o755)
+        with self.assertRaises(plugin_folder.FolderError):
+            plugin_folder.root("", SESSION)
+
+    def test_claude_folder_made_private_when_missing(self):
+        plugin_folder.root("", SESSION)
+        self.assertEqual(stat.S_IMODE(os.stat(self.claude_temp()).st_mode) & 0o077, 0)
+
+
+class NoOtherTemporaryFolder(unittest.TestCase):
+    """Only plugin_folder.py works out a temporary folder, so hooks and scripts can't disagree."""
+
+    def test_no_other_script_asks_for_a_temporary_folder(self):
+        plugin = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        found = []
+        for folder in [os.path.join(plugin, "scripts")] + [
+                os.path.join(plugin, "skills", name, "scripts") for name in sorted(os.listdir(os.path.join(plugin, "skills")))]:
+            if not os.path.isdir(folder):
+                continue
+            for name in sorted(os.listdir(folder)):
+                # failed_check_evals.py is the maintainer's tool for a temporary copy of the plugin,
+                # never run in a person's session.
+                if not name.endswith(".py") or name.startswith("test_") or \
+                        name in ("plugin_folder.py", "failed_check_evals.py"):
+                    continue
+                with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                    for number, line in enumerate(handle, 1):
+                        place = f"{os.path.relpath(os.path.join(folder, name), plugin)}:{number}"
+                        if "gettempdir" in line or "TMPDIR" in line:
+                            found.append(place)
+                        elif ("mkdtemp(" in line or "TemporaryDirectory(" in line) and "dir=" not in line:
+                            found.append(place)
+        self.assertEqual(found, [])
 
 
 class FromEvent(Base):
