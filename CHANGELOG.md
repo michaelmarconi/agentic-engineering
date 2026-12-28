@@ -6,6 +6,32 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.27.0] - 2026-12-28
+
+### Added
+
+- The plugin warns you, once per session, when it runs on a model it has not been tested on. The
+  warning is one line and nothing stops: your session carries on.
+
+### Changed
+
+- The plugin now supports Claude Opus 5.6 for your session and Claude Sonnet 5.6 for its reviewers,
+  the versions Claude Code uses by default, and is tested on those only. It needs Claude Code
+  2.1.354 or later.
+- Each of the plugin's helper agents names the exact version it runs on, so a review no longer
+  changes when Anthropic moves a name such as "sonnet" to a newer version. If your cloud provider
+  does not offer that version yet, the agent stops with an error instead of using an older one.
+- Where a session has no scratchpad, everything the plugin writes temporarily goes in one place,
+  inside Claude Code's own temporary folder. Its hooks and its scripts used to pick different
+  folders on some computers, so one could miss what the other had saved.
+- A sign-off you give before a review still counts when the review leads to no change in the text,
+  so you are not asked twice.
+- Offers of diagrams are listed as optional while questions are open, and asked about only once
+  the questions are settled.
+- Printed progress shows every step at once when a long stretch starts, and `/build` updates it
+  before each next requirement. Where there is no list to fill, the lines for its three reviews
+  may be missing; the report still gives what each review found.
+
 ## [1.26.0] - 2026-12-21
 
 ### Changed

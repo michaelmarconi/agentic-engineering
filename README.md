@@ -86,7 +86,7 @@ Every skill ships with evaluation cases: realistic tasks run end to end against 
 graded by exact checks wherever possible and by a judge model only where judgement is needed. When
 a case is written it is shown to fail, or score clearly worse, without the skill, so it tests
 something the skill adds.
-Version 1.15 has 269 of them, under [`evals/`](evals/). The scripts behind the plugin's checks are
+Version 1.27 has 311 of them, under [`evals/`](evals/). The scripts behind the plugin's checks are
 written test first, and their tests run on every change.
 
 The plugin is also built with its own method. It has its own [brief](docs/brief.md) and its own
