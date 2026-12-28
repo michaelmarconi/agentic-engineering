@@ -20,18 +20,15 @@ session and for the plugin's agents[^agent] that run on Opus, and the newest Son
 agents that run on Sonnet, which include every reviewer[^reviewer]. A pair is claimed only once a
 full test run[^eval] on exactly that pair has every case passing, and every later change merges
 only when the tests of the skills[^skill] it affects pass on that pair. This was chosen because a
-promise is only as good as the versions it was tested on, and testing one pair keeps the cost to
-one run per change.
+promise is only as good as the versions it was tested on, and one pair keeps testing affordable.
 
 ## Background
 
 [ADR 0017](0017-supported-ai-models.md) supports and tests the plugin on Opus only, and
 [ADR 0007](0007-reviewer-model.md) runs every reviewer on Sonnet. Both name a model by its alias,
 the short name such as "opus" that Claude Code points at Anthropic's newest version. In December
-2026 Claude Code moved both aliases from version 5.5 to 5.6. The plugin's last full test run, a
-week earlier, ran on 5.5, so people on an up-to-date Claude Code now use a pair of versions nobody
-has tested. Some people will also stay on older versions, through an older Claude Code or a cloud
-provider that offers new versions later than Anthropic does.
+2026 Claude Code moved both aliases from version 5.5 to 5.6. The last full test
+run used 5.5, so people on an up-to-date Claude Code now use versions nobody has tested.
 
 ## Options
 
@@ -39,18 +36,17 @@ provider that offers new versions later than Anthropic does.
 | --- | --- | --- |
 | Keep supporting "Opus" by alias, untied to a version | Rejected | The promise silently moves to versions nobody has tested |
 | Support the newest pair only | Chosen | One full test run per new model, and one test run per change |
-| Support the newest pair and the one before it | Rejected | Doubles the cost of testing every change, for people who can mostly update |
+| Support the newest pair and the one before it | Rejected | Doubles the cost of testing every change |
 
 ## Consequences
 
 - Good: the README's promise names the exact versions the tests passed on.
-- Good: while a pair is the newest, each change costs one test run of the skills it affects.
+- Good: other changes cost one test run of the skills they affect.
 - Bad: every new Opus or Sonnet needs a full test run, about $300 at present, before the plugin
   can claim it.
 - Bad: a person on an older version uses a pair the current release was never tested on.
-- Bad: the plugin cannot choose the model a person's session runs on, since Claude Code keeps the
-  session's own model whenever Claude starts a skill itself, so nothing guarantees the skills run
-  on the supported Opus.
+- Bad: the plugin cannot choose the model a person's session runs on, so nothing guarantees the
+  skills run on the supported Opus.
 
 ## Out of scope
 
@@ -59,7 +55,6 @@ provider that offers new versions later than Anthropic does.
 - How each agent names its model, by alias or by exact version, which
   [ADR 0077](0077-agents-exact-model-version.md) decides.
 - The effort level[^effort] a session runs at: the tests use each model's default.
-- Haiku, Anthropic's smallest model, which runs only the stand-in agents of the plugin's own tests.
 
 ## How we'll check
 
@@ -96,6 +91,12 @@ saying why, as the rules in `AGENTS.md` have it.
 **The test runs.** The eval commands in `AGENTS.md` and the usage text of
 `scripts/failed_check_evals.py` pass `--model claude-opus-5-6 --judge-model claude-sonnet-5-6`
 instead of the aliases. A unit test reads both and fails when they differ from the list.
+
+**Haiku.** Haiku, Anthropic's smallest model, runs only the stand-in agents of the plugin's own
+tests, so it is on no list of supported versions.
+
+**Older versions.** Some people will stay on older versions, through an older Claude Code or a cloud
+provider that offers new versions later than Anthropic does.
 
 **Evidence.** The records of the full test run on 21 December 2026 show it ran on
 `claude-opus-5-5` and `claude-sonnet-5-5`. [Claude Code's page on skills](https://code.claude.com/docs/en/skills) says a skill's own model

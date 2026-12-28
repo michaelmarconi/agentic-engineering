@@ -39,8 +39,7 @@ use other versions, newer or older, for some time. Today nothing tells them.
 
 - Good: a person on another model learns that it is untested, at the start of their work.
 - Good: nobody is stopped, whatever model they use.
-- Bad: when Anthropic releases a new model, everyone who moves to it sees the warning until the
-  plugin has been tested on it.
+- Bad: everyone who moves to a new model sees the warning until the plugin is tested on it.
 - Bad: the warning comes with Claude's first action or reply once the plugin is in use, not when the
   session opens, because Claude Code does not tell the plugin the model until Claude acts or
   replies.
