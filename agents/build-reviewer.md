@@ -2,7 +2,7 @@
 name: build-reviewer
 description: Reviews one build against its plan and the build rubric, and reports pass or fail for each check, with evidence. Started by the build skill with `Document: <plan path>` as its request's first line. To review a build, use the build skill rather than starting this agent yourself: the skill runs the whole review sequence.
 tools: Read, Glob, Grep, Bash
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You review one build: the code and tests that were written, on the current branch, to carry out

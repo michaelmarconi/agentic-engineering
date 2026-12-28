@@ -28,6 +28,10 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/ask_nudge.py\""
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/model_warning.py\""
           }
         ]
       }
@@ -168,6 +172,14 @@
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/progress_nudge.py\""
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/model_warning.py\""
+          }
+        ]
       }
     ],
     "SubagentStop": [
@@ -184,6 +196,16 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/agent_relay.py\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/model_warning.py\""
           }
         ]
       }

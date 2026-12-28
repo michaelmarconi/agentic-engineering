@@ -14,9 +14,14 @@ Where should the web servers keep login sessions?
 
 ## Decision
 
-Chosen: store sessions in Redis, the in-memory store every server shares and we already run for
-caching. Redis takes session reads off the database and adds under 1 ms per request in our load
-test. The server can still end a session at once.
+Chosen: store sessions in Redis, an in-memory store every server can read, on an instance of its
+own, apart from the one we run for caching.
+
+The instance saves every change to disk and never drops entries to free memory, so sessions
+survive a restart. In our load test, Redis with those settings took session reads off the database
+and added under 1 ms per request.
+
+As today, a session expires 30 days after its last use, and the server can end one at once.
 
 ## Background
 
@@ -34,7 +39,11 @@ query: at peak it is 40% of all queries and adds about 15 ms to every request.
 ## Consequences
 
 - Good: database load falls and requests get faster.
-- Bad: sessions are lost if Redis loses its data, so everyone would have to log in again.
+- Bad: there is one more Redis instance to run and monitor.
+- Bad: while the instance is down, nobody who is logged in can use the app, and nobody can log in.
+- Bad: if sessions reach the instance's memory limit, new logins are refused, so an alert goes off
+  at 80% of the limit.
+- Bad: if its disk fails, the sessions are lost and everyone has to log in again.
 - Bad: existing sessions are not copied across, so everyone logs in once more on the day of the switch.
 
 ## Out of scope
@@ -47,6 +56,9 @@ Applies to: any code that stores or reads session data.
 
 1. Inspection shows sessions are read and written only through Redis.
 2. Inspection shows nothing reads the old sessions table.
+3. Test: a session is still valid after Redis restarts.
+4. Test: ending a session on the server refuses that person's next request.
+5. Inspection shows the instance's settings save every change to disk and never drop entries.
 
 ## Open questions
 
@@ -54,4 +66,9 @@ None.
 
 ## Technical detail
 
-None.
+The settings, which are also the ones the load test ran with:
+
+- `appendonly yes` and `appendfsync always`: each change is on disk before Redis answers.
+- `maxmemory 4gb` and `maxmemory-policy noeviction`: no entry is dropped to free memory. 30 days of
+  sessions take 1 GB today, and the instance's server has 8 GB.
+- Each session's key is given a 30-day expiry, set again on each request.

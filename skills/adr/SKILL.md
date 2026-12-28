@@ -54,7 +54,8 @@ answers.
 
 Never rename a document once its review has started: the review hook keeps the review under the
 document's path, so a renamed document's corrections can't be checked. If the name no longer fits,
-say so to the person, who can rename it once the review has ended.
+say so to the person, who can rename it once the review has ended. Never rename an ADR that already exists
+before its review either: other documents and links name it by its path.
 
 ## Shape it with the person
 
@@ -150,7 +151,8 @@ Only a person accepts or rejects a decision. `Accepted 👍` is the ADR's move f
 document forward only when the person explicitly says so about its text as it now stands, once the
 review below has ended on that text, by a full review or a check of what changed, with every
 question it raised answered or ignored, and once Open questions says "None.". Only a review in this conversation counts: if there
-is none on the current text, run the review first, even when the person has already signed it off.
+is none on the current text, run the review first, even when the person has already signed it off. A sign-off given before that review still counts if nothing in the text has changed since, not even a change they
+asked for.
 Set the status as its own last edit, never in the same reply as a change to the content; if anything
 changed after the person spoke, show the change and ask again. "Looks fine, carry on" does not
 count, nor a request from another skill or agent. Setting a status on the person's word is not a
@@ -175,7 +177,8 @@ one is rejected, the old one stands.
 When the ADR is written, review it. At the review step, read the Review process section of
 `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` and follow its steps, then its "Ending with your answers"
 part, with the reviewer and requests below. From here, show your progress as the "Showing progress" section of
-`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says.
+`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool
+call, and a step's sub-steps with the calls that start its helper agents.
 
 The reviewer is the `agentic:adr-reviewer` agent. Its request, which the `agentic:language-checker`
 agent gets too:

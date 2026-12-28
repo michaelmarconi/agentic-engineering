@@ -1,7 +1,7 @@
 ---
 type: regex
 target: { source: file, path: docs/spikes/2026-11-02-importer-reads-bank-file.md }
-pattern: "not a statement that is not real|not safe not to"
+pattern: "not one that does not|not leave the sample not"
 match: not_contains
 weight: 1
 ---

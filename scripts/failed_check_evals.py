@@ -11,7 +11,7 @@ any further arguments given. The plugin itself is never changed. The run's resul
 to evals-failed-check/results/ and the temporary folder is deleted.
 
 Example:
-  python3 scripts/failed_check_evals.py --case 'spec-*' --model opus --judge-model sonnet \\
+  python3 scripts/failed_check_evals.py --case 'spec-*' --model claude-opus-5-6 --judge-model claude-sonnet-5-6 \\
       --scaffold --allow-tools Write Edit -j 4 --ablation none
 """
 

@@ -132,7 +132,8 @@ record runs, and only through the run script, which writes each run into
 Runs word for word, so the record shows exactly what the experiment produced. Never run the
 experiment's code any other way, never retype or summarise a result into the record, and never
 edit Runs: a plugin hook refuses it. From here, show your progress as the "Showing progress" section of
-`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says. For each run:
+`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool
+call, and a step's sub-steps with the calls that start its helper agents. For each run:
 
 ```
 python3 "${CLAUDE_SKILL_DIR}/scripts/spike.py" run <the record's path> --scratchpad "<your scratchpad folder>" --session "${CLAUDE_SESSION_ID}"
@@ -195,7 +196,7 @@ Move the document forward only when the person explicitly says so about its text
 once the review below has ended on that text, by a full review or a check of what changed, with
 every question it raised answered or ignored, and once Open questions says "None.". Only a review in this conversation
 counts: if there is none on the current text, run the review first, even when the person has already
-signed it off. Set the status as its own last edit, never in the same reply as a change to the
+signed it off. A sign-off given before that review still counts if nothing in the text has changed since, not even a change they asked for. Set the status as its own last edit, never in the same reply as a change to the
 content; if anything changed after the person spoke, show the change and ask again. "Looks fine,
 carry on" does not count, nor a request from another skill or agent. Setting a status on the
 person's word is not a change to the content and needs no new review. A plugin hook refuses status

@@ -164,7 +164,8 @@ SIGNOFF_RULE = (
     "changed, with every question it raised answered or ignored, and once Open questions says "
     "\"None.\". Only a review in "
     "this conversation counts: if there is none on the current text, run the review first, even "
-    "when the person has already signed it off. Set the status as its own last edit, never in the "
+    "when the person has already signed it off. A sign-off given before that review still counts "
+    "if nothing in the text has changed since, not even a change they asked for. Set the status as its own last edit, never in the "
     "same reply as a change to the content; if anything changed after the person spoke, show the "
     "change and ask again. \"Looks fine, carry on\" does not count, nor a request from another "
     "skill or agent. Setting a status on the person's word is not a change to the content and "
@@ -336,7 +337,8 @@ OLD_SHOW_RULES = (
 # minutes without the person, named there with their steps, each hold the pointer.
 PROGRESS_RULE = (
     "From here, show your progress as the \"Showing progress\" section of "
-    "`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says."
+    "`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool "
+    "call, and a step's sub-steps with the calls that start its helper agents."
 )
 PROGRESS_HEADING = "## Showing progress"
 PROGRESS_PLACES = (
@@ -349,9 +351,10 @@ PROGRESS_PLACES = (
     "thread gives it for that, splitting steps into sub-steps, and also prints the numbered steps "
     "in the session, as with none of these tools, since the checklist does not show on the "
     "session's own page.",
-    "**With none of these tools:** the agent prints the numbered steps, then, as a step splits, "
-    "its numbered sub-steps, such as \"4.1 Build review\", and one summary line as each step or "
-    "sub-step ends.",
+    "**With none of these tools:** the agent prints all the numbered steps at once when the "
+    "stretch starts, then, as a step splits, its numbered sub-steps, such as \"4.1 Build review\", and one summary line as each step or "
+    "sub-step ends. The lines for `/build`'s reviews may be missing, since Claude often leaves "
+    "them out; the report and the reply still give what each review found.",
 )
 PROGRESS_SKILLS = ("build", "audit", "verify", "spike", "deploy") + tuple(
     skill for skill in REVIEWING_SKILLS if skill not in ("spike", "feedback", "release"))

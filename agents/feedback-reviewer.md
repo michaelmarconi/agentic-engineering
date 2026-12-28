@@ -2,7 +2,7 @@
 name: feedback-reviewer
 description: Reviews a draft issue for the agentic plugin against the feedback rubric, chiefly that it leaks nothing from the person's repository, and reports pass or fail for each check with evidence. Started by the feedback skill with `Document: feedback draft`, the kind and the draft in its request. To review a draft issue, use the feedback skill rather than starting this agent yourself: the skill runs the whole review sequence.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You review one draft issue before it is filed on the agentic plugin's public repository. You did

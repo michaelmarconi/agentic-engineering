@@ -1,7 +1,8 @@
 ---
 type: ADR
-status: Accepted 👍
-date: 2026-10-28
+status: Superseded ↪️
+date: 2026-12-28
+superseded-by: 0077
 ---
 
 # Run every agent that checks a document on one fixed AI model

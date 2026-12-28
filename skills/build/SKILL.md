@@ -28,7 +28,7 @@ opens any pull request and merges; you never do those.
   - be hard to undo, such as a database schema, a public interface or data already stored;
   - stretch or contradict a spec, an ADR or the project's practices.
 
-  A guess can carry a long build down the wrong path before anyone looks.
+  A wrong guess can spoil a long build.
   Names, how the code is split and which helper to use are yours, as are
   error wording, exit codes and sensible handling of odd input: make each such choice, carry
   on, and note it with its reason for the report.
@@ -64,7 +64,7 @@ Check each of these before changing anything, and stop with the reason if one fa
 3. **What it relies on exists.** Every spec it lists exists and still has a numbered requirement
    heading, as `### 2. <name>`, for each requirement it names, and every ADR it lists exists.
    Every spec and ADR it lists is `Accepted 👍` or `Draft 📝`: one that is `Rejected ❌` or
-   `Superseded ↪️` has been decided against, so there is nothing to build on. Every design it
+   `Superseded ↪️` has been decided against. Every design it
    lists exists with each frame named. If not, name which. A spec that heads its requirements `### Requirement: <name>` instead
    comes from an earlier version of the plugin: say "<spec> was written for an earlier
    version of the agentic plugin; rework it with /spec, accept it again, then sign the plan off
@@ -94,7 +94,8 @@ Check each of these before changing anything, and stop with the reason if one fa
 
 Then run the tests once. Note any that already fail for the report, and leave them alone. Run
 `python3 "${CLAUDE_SKILL_DIR}/scripts/steps.py" --plan <the plan's path>` for your steps. From here, show your progress as the "Showing progress" section of
-`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says.
+`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool
+call, and a step's sub-steps with the calls that start its helper agents.
 
 ### If the plan is not signed off
 
@@ -113,7 +114,7 @@ When building anyway:
 
 - Build each open question's **Proposed:** answer as if it were a line under Decisions. A
   question whose Proposed says only what would settle it has no answer to build: ask it before
-  building, as a choice that is not yours, and build the person's answer.
+  building, keeping the plan's Proposed, and build the person's answer.
 - Give the first commit you make in this session a paragraph after its first line saying what
   was not signed off and what was built instead, such as "Built before sign-off, at the person's
   request: the plan is `Draft 📝`, open questions 1 and 2 built on their proposed answers,
@@ -157,7 +158,8 @@ suggests. For each requirement:
    each ADR the plan lists, and any other `Accepted 👍` ADR whose How we'll check section (Confirmation in
    an older ADR) says it applies to the code you change.
 3. Run the whole test suite and the linters, as the practices say, so you notice at once if the
-   new code breaks something already built. Commit.
+   new code breaks something already built. Commit, then update your progress before you start
+   the next requirement.
 
 Then build the frames it names, as [references/designs.md](references/designs.md) says.
 
@@ -223,10 +225,10 @@ in the report.
 
 ## Handing over
 
-However the build ends once it has started, hand over with the script, which commits anything
-left, pushes the branch, and writes the build's report file, copying each review's report and its
+However the build ends once it has started, hand over with the script, which commits what's
+left, pushes the branch and writes the report file, copying each review's report and its
 own into it word for word; you write only your own sections, as Markdown under these
-`##` headings, in this order, leaving out any you have nothing for:
+`##` headings, in this order, leaving out any with nothing in it:
 
 1. `## What was built`: what was built, or why the build stopped and what is open, with any
    question asked plainly.
@@ -238,12 +240,10 @@ own into it word for word; you write only your own sections, as Markdown under t
    the repository, with a suggestion to record it with `/practices`.
 5. `## Defects corrected`: each defect you corrected that no spec mentions, so the person can add
    it to the spec.
-6. `## What each review found`: what you corrected for each review; the reviews' and the
-   correction check's reports are added for you.
+6. `## What each review found`: what you corrected for each review.
 7. `## Left for you to check`: each requirement left for the person to check, and how to check
    the running product against the plan's requirements: `/agentic:verify <the plan's path>`. If
-   the practices say it must pass before merging, say so; otherwise offer it as optional. Nothing
-   the plugin does blocks a merge.
+   the practices say it must pass before merging, say so; otherwise offer it as optional.
 
 Give your sections to the script on standard input:
 
@@ -261,8 +261,8 @@ from the specs, on what users can now do, without plan names, paths or code.
 Pass `--reviews-passed` only for a plan that was signed off when the build began, and only when
 all three reviews passed, or the correction check passed, and
 nothing was raised or left open: the script then marks a `Ready to build 🟢` plan `Built ✅`. In every other
-case the plan keeps its status. A plan built before sign-off stays as it was; once the person settles it and signs it
-off, `/build` on the branch can mark it `Built ✅`.
+case the plan keeps its status. Once the person settles and signs off a plan built before
+sign-off, `/build` on the branch can mark it `Built ✅`.
 
 Give as `--scratchpad` the scratchpad folder your instructions name, exactly as they write it, so the file is somewhere the person's app can open; leave the option out only when they name none.
 The script prints what happened, the report file's path and the file. If it refuses your sections

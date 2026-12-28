@@ -11,13 +11,21 @@ runs are told it by Claude, as `--scratchpad`, and call `root(path, session)`, w
 that is not an existing folder named `scratchpad`, since Claude can mistype a long path. It does not
 look for the session id in the path: the desktop app's scratchpad has none. With no scratchpad, or
 one that can't be written, as in a sandbox, both use a folder of this session's own inside
-`agentic-<user id>` in the system's temporary folder, made so only this user can open it, so other
+`agentic/` in Claude Code's own temporary folder, made so only this user can open it, so other
 users can neither read a file there nor put one in its place, and no other session finds it.
+
+Claude Code's own temporary folder is found the way Claude Code finds it: `CLAUDE_CODE_TMPDIR` if
+set, otherwise `/tmp` on macOS and the system's temporary folder elsewhere, with `claude-<user id>`
+added (`claude` on Windows). Bash in Claude Code's sandbox is given that folder itself as its
+temporary folder, and already named so, so nothing is added again. Hooks and the scripts Claude
+runs then find the same folder, sandboxed or not. No other script works out a temporary folder of
+its own; a test checks that.
 
 This module has no command; the hooks and scripts import it.
 """
 
 import os
+import sys
 import tempfile
 
 FOLDER = "agentic"
@@ -32,16 +40,29 @@ def user_id():
     return os.getuid() if hasattr(os, "getuid") else os.environ.get("USERNAME", "user")
 
 
+def claude_name():
+    return "claude" if sys.platform == "win32" else f"claude-{user_id()}"
+
+
+def claude_temp():
+    """Claude Code's own temporary folder, as Claude Code itself works it out."""
+    base = os.environ.get("CLAUDE_CODE_TMPDIR") or (
+        "/tmp" if sys.platform == "darwin" else tempfile.gettempdir())
+    base = os.path.normpath(base)
+    return base if os.path.basename(base) == claude_name() else os.path.join(base, claude_name())
+
+
 def fallback_root():
-    return os.path.join(tempfile.gettempdir(), f"agentic-{user_id()}")
+    return os.path.join(claude_temp(), FOLDER)
 
 
 def session_name(session):
     return "".join(c if c.isalnum() or c in "-_" else "_" for c in str(session or "unknown"))[:100]
 
 
-def trusted(folder):
-    """Whether `folder` is a real folder that only this user can open."""
+def trusted(folder, others=0o077):
+    """Whether `folder` is a real folder of this user's, giving other users none of the permissions
+    in `others`: by default, one only this user can open."""
     try:
         info = os.lstat(folder)
     except OSError:
@@ -49,7 +70,7 @@ def trusted(folder):
     if not hasattr(os, "getuid"):
         return os.path.isdir(folder) and not os.path.islink(folder)
     return os.path.isdir(folder) and not os.path.islink(folder) and info.st_uid == os.getuid() \
-        and not info.st_mode & 0o077
+        and not info.st_mode & others
 
 
 def is_fallback(root):
@@ -67,13 +88,19 @@ def writable(folder):
 
 def private(session):
     """This session's folder inside the private fallback folder."""
-    folder = fallback_root()
-    try:
-        os.makedirs(folder, mode=0o700, exist_ok=True)
-    except OSError as error:
-        raise FolderError(f"{folder} can't be made ({error.strerror or error})")
-    if not trusted(folder):
-        raise FolderError(f"{folder} is not a folder only you can open; delete it and run again")
+    outer, folder = claude_temp(), fallback_root()
+    for each in (outer, folder):
+        try:
+            os.makedirs(each, mode=0o700, exist_ok=True)
+        except OSError as error:
+            raise FolderError(f"{each} can't be made ({error.strerror or error})")
+        # The outer folder is Claude Code's and holds every session's scratchpad, so it need only be
+        # safe from other users' changes, and nobody is told to delete it.
+        if each == outer and not trusted(outer, others=0o022):
+            raise FolderError(f"{outer}, Claude Code's temporary folder, is not yours alone to change; "
+                              f"check who owns it and its permissions")
+        if each == folder and not trusted(folder):
+            raise FolderError(f"{folder} is not a folder only you can open; delete it and run again")
     return made(os.path.join(folder, session_name(session)))
 
 

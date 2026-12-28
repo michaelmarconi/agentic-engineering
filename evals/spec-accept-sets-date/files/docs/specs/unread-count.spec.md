@@ -20,15 +20,15 @@ including ones that came in overnight.
 ## Out of scope
 
 - Marking all notifications as opened at once
-- Notifications sent by email
-- Updating the number in other open tabs or on other devices before their next page load
+- Sending notifications by email
+- Changing the number on a page that is already open: it changes at the next page load
 
 ## Requirements
 
 ### 1. Show the unopened count
 
-WHILE a person has at least one notification they have not opened, the system SHALL show that
-number on the bell icon.
+WHEN a page loads for a person with at least one notification they have not opened, the system
+SHALL show the exact number of them on the bell icon.
 
 | Example | Some unopened |
 |---|---|
@@ -36,14 +36,27 @@ number on the bell icon.
 | When | Lena loads any page |
 | Then | the bell icon shows 3 |
 
+| Example | One unopened |
+|---|---|
+| Given | Lena has 40 notifications, 1 of them unopened |
+| When | Lena loads any page |
+| Then | the bell icon shows 1 |
+
+| Example | More than two digits |
+|---|---|
+| Given | Lena has 120 unopened notifications |
+| When | Lena loads any page |
+| Then | the bell icon shows 120 |
+
 #### How we'll check
 
-Test that creates 40 notifications, opens 37 and checks the bell shows 3.
+Test that loads a page with 120 unopened notifications, then with 3 and then with 1, and checks
+the bell shows each number.
 
 ### 2. Hide the count at zero
 
-WHILE a person has no notification they have not opened, the system SHALL show the bell icon
-with no number.
+WHEN a page loads for a person with no notification they have not opened, the system SHALL show
+the bell icon with no number.
 
 | Example | None unopened |
 |---|---|
@@ -53,12 +66,12 @@ with no number.
 
 #### How we'll check
 
-Test that opens all 40 notifications and checks the bell shows no number.
+Test that opens all 40 notifications, loads a page and checks the bell shows no number.
 
 ### 3. Opening a notification
 
-WHEN a person clicks a notification in the list, the system SHALL leave it out of the number on
-the bell icon from the next page load on.
+WHEN a person clicks a notification in the list, the system SHALL count it as opened on every
+page loaded after that.
 
 | Example | First open |
 |---|---|
@@ -77,31 +90,10 @@ the bell icon from the next page load on.
 Test that starts with 3 unopened notifications, clicks one and checks the bell
 shows 2 after a reload, then clicks an already opened one and checks it still shows 2.
 
-### 4. Update the count on click
-
-WHEN a person clicks a notification in the list that they have not opened, the system SHALL
-update the number on the bell icon without the page being reloaded.
-
-| Example | One fewer |
-|---|---|
-| Given | the bell icon shows 3 |
-| When | Lena clicks one of Lena's unopened notifications in the list |
-| Then | the bell icon shows 2 without the page being reloaded |
-
-| Example | Last unopened |
-|---|---|
-| Given | the bell icon shows 1 |
-| When | Lena clicks the last unopened notification in the list |
-| Then | the bell icon shows no number without the page being reloaded |
-
-#### How we'll check
-
-Test that starts with 2 unopened notifications, clicks them one at a time without
-reloading, and checks the bell shows 1 and then no number.
-
 ## Constraints
 
-- None.
+- Notifications from before this change count too: the product already records which ones each
+  person has opened.
 
 ## Open questions
 

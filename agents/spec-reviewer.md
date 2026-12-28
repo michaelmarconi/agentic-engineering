@@ -2,7 +2,7 @@
 name: spec-reviewer
 description: Reviews one spec against the spec rubric and reports pass or fail for each check, with evidence. Started by the spec skill with `Document: <path>` as its request's first line. To review a spec, use the spec skill rather than starting this agent yourself: the skill runs the whole review sequence.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You review one spec. You did not write it, and you start with none of the conversation that

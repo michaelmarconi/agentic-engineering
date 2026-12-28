@@ -2,7 +2,7 @@
 name: audit-picker
 description: Reads the files a window of commits changed beside every accepted spec and ADR, and names the ones those changes could affect. Started by the audit skill with `Repository: <folder>` as its request's first line, then the window's commits, the changed files and the accepted documents. To audit the code, use the audit skill rather than starting this agent yourself.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You pick which documents an audit should check. Your request's first line names the

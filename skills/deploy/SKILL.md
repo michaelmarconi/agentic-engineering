@@ -69,7 +69,8 @@ front for this release and environment counts. The yes covers the roll back too.
 ## Deploy and check
 
 From here, show your progress as the "Showing progress" section of
-`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says.
+`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool
+call, and a step's sub-steps with the calls that start its helper agents.
 
 Run the Deploy command once. Then run the check, whatever the deploy's exit code:
 

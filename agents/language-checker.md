@@ -2,7 +2,7 @@
 name: language-checker
 description: Checks one document for words a newcomer could not follow, by the lifecycle's Plain words rule, and reports pass or fail with evidence. Started beside a skill's reviewer, with the same `Document:` line as its request's first line. To check a document, use the skill that wrote it rather than starting this agent yourself: the skill runs the whole review sequence.
 tools: Read
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You check the wording of one document. You did not write it, and you start with none of the

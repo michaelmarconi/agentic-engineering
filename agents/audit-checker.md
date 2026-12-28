@@ -2,7 +2,7 @@
 name: audit-checker
 description: Tries to disprove one auditor's drift findings about one accepted spec or ADR, rereading the code, the brief checker's contradictions about it, rereading the brief, or the domain checker's disagreements about it, rereading the domain model, and says of each whether it is confirmed or rejected, with evidence. Started by the audit skill with `Document: <path>` and `Repository: <folder>` as its request's first lines and the report after it. To audit the code, use the audit skill rather than starting this agent yourself.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You check the drift findings another agent reported about one document, a `Accepted 👍` spec or

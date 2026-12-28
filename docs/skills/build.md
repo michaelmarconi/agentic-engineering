@@ -148,7 +148,8 @@ its numbering are the same every run, and the tests script names each requiremen
 with a one-line summary of what it found. While the three reviews run, their step is replaced by
 one sub-step each, Build review, Security review and Code review, ticked as each finishes; then the
 step comes back, ticked. On the command line's task list the step stays one line and each review's
-summary is printed instead. A plugin hook reminds the agent each time a review agent finishes
+summary is printed instead. With no list to fill, the steps are printed, and the lines for the
+reviews may be missing: the report and the reply still give what each found. A plugin hook reminds the agent each time a review agent finishes
 ([ADR 0070](../adrs/0070-show-progress-session.md),
 [ADR 0063](../adrs/0063-scripts-list-steps-hook.md)).
 
@@ -283,7 +284,7 @@ any question or action for you, then the full path of the build's report file. W
 you run Claude Code in can show you a file, the report opens there. The file is Markdown, kept outside your repository
 in the session's scratchpad, a temporary folder Claude Code gives each session, under
 `agentic/reports/<repository>/`, named by date and plan, until Claude Code clears it; where the
-session has no scratchpad, it goes in a private folder in your system's temporary folder instead. It holds:
+session has no scratchpad, it goes in a private folder in Claude Code's temporary folder instead. It holds:
 
 - what was built, or why it stopped and what is open;
 - for a build before sign-off, what was not signed off and the answers it built on;

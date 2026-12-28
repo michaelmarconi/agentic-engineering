@@ -20,18 +20,19 @@ date: 2026-10-28
 
 ## Decisions
 
-- Show "cleared since <time>" on the container's page in place of "held since": the support team
-  asked to see when a hold ended when customers call.
+- Show "cleared since <time>" on the container's page in place of "held since". The support
+  team asked for it, so they can tell a customer who calls when the hold ended.
 
 ## Plan
 
-A customs hold stops a shipping container from leaving the port, and a release ends it. The customs
+A customs hold stops a shipping container, which ADR 0003 and the code call a shipment, from leaving
+the port, and a release ends it. The customs
 broker[^broker] reports each hold and release to the system, but releases are ignored today, so
 released containers stay in the list of held containers. A release becomes a "cleared" status
 event, "cleared" being the status of a container whose hold has ended, recorded through
 `record_status()` in `src/shipments.py`, the way `src/broker/updates.py` already records holds, as
 ADR 0003 requires. The list in `src/holds/list.py` already shows only containers whose latest event
-is "held", so a cleared container leaves it with no change there. Emailing the logistics
+is "held", so a cleared container drops off the list without any change to that file. Emailing the logistics
 coordinator on a release is the spec's next requirement, left for a later plan.
 
 1. Write the failing test from the spec's scenario: hold at 2027-02-12 09:12, release at

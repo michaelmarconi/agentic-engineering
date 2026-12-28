@@ -79,7 +79,7 @@ How long each lasts decides what may refer to it:
   they may be deleted whenever nobody needs them, so nothing [refers](#references) to them.
 - **Throwaway:** the reports of reviews, `/build`, `/verify` and `/audit`. They never enter the
   repository: each is given in the reply or written to the session's scratchpad (in a session
-  without one, the system's temporary folder), and lasts only as long as that folder.
+  without one, Claude Code's temporary folder), and lasts only as long as that folder.
 
 `/verify` also keeps a record of its verdicts in the repository, one file per spec under
 `docs/verification/`: a dated history of its runs, which it reads to propose what is left to
@@ -93,7 +93,8 @@ The skills draft, check and propose; you decide. Three kinds of decision are alw
 
 - **What the documents say.** The lifecycle fixes only what makes its documents worth trusting:
   what each one holds, that it is reviewed, and that a person signs it off. No document becomes
-  `Accepted 👍`, `Ready to build 🟢` or `Ready to run 🟢` until you sign off its reviewed text.
+  `Accepted 👍`, `Ready to build 🟢` or `Ready to run 🟢` until you sign off its reviewed text; a
+  sign-off you gave before the review still counts when nothing in the text has changed since.
 - **How you work.** The skills set the shape; your practices set the rules. Everything else is
   yours to choose, such as how you test, branch, review code, open pull requests, merge, release
   and deploy, and how strict to be. You record those choices once as practices, with
@@ -501,8 +502,9 @@ proposal, and the question itself last.
 
 - The first number counts the questions asked or settled in the session, across every document,
   the one being asked included, so it only goes up. The total adds those still open. The skill says
-  in one line when an answer opens or settles others. An offer of diagrams is not counted: it comes
-  once the counted questions are settled, under "Optional: diagrams".
+  in one line when an answer opens or settles others. An offer of diagrams is not counted: it is
+  listed as optional, under "Optional: diagrams", and asked only once the counted questions are
+  settled.
 - It then asks the question on the first of these the agent has, whatever else it has been told
   about ending a reply:
   1. Claude Code's question tool, as in the command line, the desktop app and a project thread run
@@ -511,6 +513,9 @@ proposal, and the question itself last.
   2. A decision card, as in a project thread run in the cloud: it asks in words as above, then posts
      the same question on a card you answer with a tap.
   3. Neither, as in a run with nobody to answer: it asks in words alone.
+- It works out which of these it has before it writes the question, loading a question tool listed
+  as one to load before use, so the question's parts all arrive in one message rather than split
+  around a search for a tool.
 - The proposal is one sentence, never a list: a proposal with several parts is several questions.
 - Plugin hooks remind the agent of this when an asking skill starts, after each helper agent, and
   with your messages once questions have begun, since no hook can see which tools a session has.
@@ -671,7 +676,7 @@ it ([ADR 0070](adrs/0070-show-progress-session.md)).
 - **Claude Code command line, with its task list on:** the agent fills that list with `TaskCreate` and `TaskUpdate`, or `TodoWrite`, each step one line, and prints a summary line as each helper agent reports.
 - **Claude Code desktop:** the agent fills the list of steps the app shows under its messages, with the app's own tool, `update_plan`, splitting steps into sub-steps.
 - **Claude project thread:** the agent fills the checklist the app shows, with the tool the thread gives it for that, splitting steps into sub-steps, and also prints the numbered steps in the session, as with none of these tools, since the checklist does not show on the session's own page.
-- **With none of these tools:** the agent prints the numbered steps, then, as a step splits, its numbered sub-steps, such as "4.1 Build review", and one summary line as each step or sub-step ends.
+- **With none of these tools:** the agent prints all the numbered steps at once when the stretch starts, then, as a step splits, its numbered sub-steps, such as "4.1 Build review", and one summary line as each step or sub-step ends. The lines for `/build`'s reviews may be missing, since Claude often leaves them out; the report and the reply still give what each review found.
 
 The agent tells the places apart by its tools, never by guessing. A project thread gives it a tool
 that posts the thread's checklist, the desktop app gives it `update_plan`, and the command line may

@@ -20,6 +20,9 @@ it is within the limit before sending it, without pasting it into a website.
 
 - Counting characters or lines
 - Reading from standard input
+- Files that are not UTF-8 text: a byte that is not valid UTF-8 counts as an ordinary character
+- Running on Windows
+- File names that start with a dash
 
 ## Requirements
 

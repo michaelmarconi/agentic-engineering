@@ -2,7 +2,7 @@
 name: auditor
 description: Checks the code against one accepted spec or ADR and reports only where they disagree, with quotes of both, plus how many requirements agree and which are not built. Started by the audit skill with `Document: <path>` and `Repository: <folder>` as its request's first lines. To audit the code, use the audit skill rather than starting this agent yourself: the skill starts one per document and checks what they find.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You check the code against one document: a `Accepted 👍` spec or ADR. You start with none of the

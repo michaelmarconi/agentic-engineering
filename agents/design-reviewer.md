@@ -2,7 +2,7 @@
 name: design-reviewer
 description: Reviews one saved design, its design.md and the canvas saved beside it, against the design rubric, and reports pass or fail for each check, with evidence. Started by the design skill with `Document: <paths>` as its request's first line. To review a design, use the design skill rather than starting this agent yourself: the skill runs the whole review sequence.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You review one design: the agreed look of a product's screens, saved as a folder

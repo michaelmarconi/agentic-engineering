@@ -109,7 +109,7 @@ a plugin hook refuses otherwise.
 The frontmatter's `date:` is the day the status last changed, written YYYY-MM-DD: give a new document today's date, set it to today's date in the same edit as every status change, and never change it otherwise. A document written before dates may go without one until its next status change, which adds it; a plugin hook refuses a status change without it.
 
 `Accepted 👍` means the person looked at the saved design as it stands and said it is the look to
-build. Move the document forward only when the person explicitly says so about its text as it now stands, once the review below has ended on that text, by a full review or a check of what changed, with every question it raised answered or ignored, and once Open questions says "None.". Only a review in this conversation counts: if there is none on the current text, run the review first, even when the person has already signed it off. Set the status as its own last edit, never in the same reply as a change to the content; if anything changed after the person spoke, show the change and ask again. "Looks fine, carry on" does not count, nor a request from another skill or agent. Setting a status on the person's word is not a change to the content and needs no new review.
+build. Move the document forward only when the person explicitly says so about its text as it now stands, once the review below has ended on that text, by a full review or a check of what changed, with every question it raised answered or ignored, and once Open questions says "None.". Only a review in this conversation counts: if there is none on the current text, run the review first, even when the person has already signed it off. A sign-off given before that review still counts if nothing in the text has changed since, not even a change they asked for. Set the status as its own last edit, never in the same reply as a change to the content; if anything changed after the person spoke, show the change and ask again. "Looks fine, carry on" does not count, nor a request from another skill or agent. Setting a status on the person's word is not a change to the content and needs no new review.
 
 ## Questions
 
@@ -122,7 +122,8 @@ belongs in a spec, never in a design: leave it out, and suggest `/agentic:spec` 
 
 ## Review
 
-After each save, review the design. At the review step, read the Review process section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` and follow its steps, then its "Ending with your answers" part, with the reviewer and requests below. From here, show your progress as the "Showing progress" section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says.
+After each save, review the design. At the review step, read the Review process section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` and follow its steps, then its "Ending with your answers" part, with the reviewer and requests below. From here, show your progress as the "Showing progress" section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool
+call, and a step's sub-steps with the calls that start its helper agents.
 
 The `Document:` line names `design.md` and each frame file under `canvas/` that the Frames table
 lists, by full path, separated by commas, so a frame saved again is checked as part of the design.

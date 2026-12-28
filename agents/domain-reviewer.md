@@ -2,7 +2,7 @@
 name: domain-reviewer
 description: Reviews the product's domain model against the domain model rubric and reports pass or fail for each check, with evidence. Started by the domain skill with `Document: <path>` as its request's first line. To review a domain model, use the domain skill rather than starting this agent yourself: the skill runs the whole review sequence.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You review a product's domain model: the concepts it works with, what each means, what each holds

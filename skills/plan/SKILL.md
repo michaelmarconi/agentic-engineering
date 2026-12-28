@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Plan one piece of work that builds requirements of settled specs or follows accepted ADRs (architecture decision records) or builds screens against an accepted design, as a short document in docs/plans/ that names the requirements and ADRs, records each technical decision agreed with the person, and says how the work will be done; review and correct an existing plan; mark a plan ready to build when the person signs it off. Use whenever someone wants to plan, scope or work out how to build part of a spec or an ADR before building it, even if they don't say "plan". Not for writing what a feature should do (a spec) or recording a technical decision on its own (an ADR), and not for tidying, upgrades or quick fixes that build no requirement, follow no ADR and use no design.
+description: Plan one piece of work that builds requirements of settled specs or follows accepted ADRs (architecture decision records) or builds screens against an accepted design, as a short document in docs/plans/ that names the requirements and ADRs, records each technical decision agreed with the person, and says how the work will be done; review, change or correct an existing plan, such as adding a diagram to it; mark a plan ready to build when the person signs it off. Use whenever someone wants to plan, scope or work out how to build part of a spec or an ADR before building it, even if they don't say "plan". Not for writing what a feature should do (a spec) or recording a technical decision on its own (an ADR), and not for tidying, upgrades or quick fixes that build no requirement, follow no ADR and use no design.
 ---
 
 # Plan
@@ -99,7 +99,8 @@ of each who would need its reason after the build, in this order, taking the fir
   code;
 - nobody, such as for the order of the steps or which file a helper goes in: this plan.
 
-Where a decision goes is yours to work out, so leave it out of the question's Proposed line.
+Where a decision goes is yours to work out, not a question for the person: name it inside the
+Proposed sentence, as in "Record an ADR choosing ...", never as a sentence of its own.
 
 Give any alternatives as possible answers. With no decisions, say so and go straight to writing.
 
@@ -172,7 +173,7 @@ Only the person signs off a plan. `Ready to build 🟢` is the plan's move forwa
 forward only when the person explicitly says so about its text as it now stands, once the review
 below has ended on that text, by a full review or a check of what changed, with every question it
 raised answered or ignored, and once Open questions says "None.". Only a review in this conversation counts: if there is
-none on the current text, run the review first, even when the person has already signed it off. Set
+none on the current text, run the review first, even when the person has already signed it off. A sign-off given before that review still counts if nothing in the text has changed since, not even a change they asked for. Set
 the status as its own last edit, never in the same reply as a change to the content; if anything
 changed after the person spoke, show the change and ask again. "Looks fine, carry on" does not
 count, nor a request from another skill or agent. Setting a status on the person's word is not a
@@ -191,7 +192,8 @@ the build nor a new session yourself.
 When the plan is written, review it. At the review step, read the Review process section of
 `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` and follow its steps, then its "Ending with your answers"
 part, with the reviewer and requests below. From here, show your progress as the "Showing progress" section of
-`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says.
+`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool
+call, and a step's sub-steps with the calls that start its helper agents.
 
 The reviewer is the `agentic:plan-reviewer` agent. Its request, which the `agentic:language-checker`
 agent gets too:
@@ -212,8 +214,9 @@ When correcting, a decision under Needs a person includes a technical choice the
 that is not under Decisions, or whether to split a plan bigger than the practices allow or keep it
 whole; leave the text it concerns as it is. A Decisions line that fails rubric check 5 because it
 belongs in an ADR, the spec or the practices is never reworded or deleted, since the person agreed
-it: it becomes a question naming the ADR, spec change or practice the report names, with the
-decision as its "Proposed:", and any doubt the reports or the code raise before that. A line that
+it: it moves from Decisions into Open questions now, as the ADR, spec change or practice the report
+names, with the decision as its "Proposed:", and any doubt the reports or the code raise before
+that. It is one of the changes Open questions holds, not a question waiting to be deferred. A line that
 fails only because it lacks the comment wording keeps its place and gains the sentence that `/build`
 leaves the reason as a comment beside the code.
 
