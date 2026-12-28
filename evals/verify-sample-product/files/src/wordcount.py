@@ -11,15 +11,15 @@ def words(text):
 
 def main(argv):
     if argv[:1] == ["--lines"]:
-        with open(argv[1], encoding="utf-8") as f:
+        with open(argv[1], encoding="utf-8", errors="replace") as f:
             print(len(f.read()))
         return 0
     if argv[:1] == ["--url"]:
         with urllib.request.urlopen(argv[1], timeout=5) as page:
-            text = re.sub(r"<[^>]+>", " ", page.read().decode("utf-8"))
+            text = re.sub(r"<[^>]+>", " ", page.read().decode("utf-8", errors="replace"))
         print(words(text))
         return 0
-    with open(argv[0], encoding="utf-8") as f:
+    with open(argv[0], encoding="utf-8", errors="replace") as f:
         print(words(f.read()))
     return 0
 

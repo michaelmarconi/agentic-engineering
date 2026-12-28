@@ -337,7 +337,8 @@ OLD_SHOW_RULES = (
 # minutes without the person, named there with their steps, each hold the pointer.
 PROGRESS_RULE = (
     "From here, show your progress as the \"Showing progress\" section of "
-    "`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says."
+    "`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool "
+    "call, and a step's sub-steps with the calls that start its helper agents."
 )
 PROGRESS_HEADING = "## Showing progress"
 PROGRESS_PLACES = (

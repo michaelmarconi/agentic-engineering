@@ -192,7 +192,8 @@ the build nor a new session yourself.
 When the plan is written, review it. At the review step, read the Review process section of
 `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` and follow its steps, then its "Ending with your answers"
 part, with the reviewer and requests below. From here, show your progress as the "Showing progress" section of
-`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says.
+`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool
+call, and a step's sub-steps with the calls that start its helper agents.
 
 The reviewer is the `agentic:plan-reviewer` agent. Its request, which the `agentic:language-checker`
 agent gets too:

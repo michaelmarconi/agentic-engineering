@@ -122,7 +122,8 @@ belongs in a spec, never in a design: leave it out, and suggest `/agentic:spec` 
 
 ## Review
 
-After each save, review the design. At the review step, read the Review process section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` and follow its steps, then its "Ending with your answers" part, with the reviewer and requests below. From here, show your progress as the "Showing progress" section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says.
+After each save, review the design. At the review step, read the Review process section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` and follow its steps, then its "Ending with your answers" part, with the reviewer and requests below. From here, show your progress as the "Showing progress" section of `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool
+call, and a step's sub-steps with the calls that start its helper agents.
 
 The `Document:` line names `design.md` and each frame file under `canvas/` that the Frames table
 lists, by full path, separated by commas, so a frame saved again is checked as part of the design.

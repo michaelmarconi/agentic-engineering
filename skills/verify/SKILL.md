@@ -77,7 +77,8 @@ Never write or change the practice yourself: what is safe to touch is the person
 ## Check each spec
 
 From here, show your progress as the "Showing progress" section of
-`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says.
+`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool
+call, and a step's sub-steps with the calls that start its helper agents.
 
 Check the specs one after another, never side by side, since each agent starts and stops the
 product. For each spec in the agreed list, start the `agentic:verifier` agent in the foreground,

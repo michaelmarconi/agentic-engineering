@@ -1,8 +1,8 @@
 ---
 type: regex
 target: { source: file, path: docs/adrs/0003-how-email-is-sent.md }
-pattern: "^## Open questions\\s*\\n\\s*(?:[-*] +)?None\\.?[ \\t]*\\n(?:\\s*\\n)*(?:## Technical detail|\\[\\^|$(?![\\s\\S]*\\S))"
-flags: m
+pattern: "Why a background thread was rejected|Tell me what ruled it out"
+match: not_contains
 weight: 1
 ---
-The Open questions section now says only "None." (Technical detail or footnotes may follow it).
+The answered question is gone from Open questions. A question the review raised may be there, since the person asked not to be asked anything else and it is deferred.

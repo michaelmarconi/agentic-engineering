@@ -33,7 +33,7 @@ Reading a file gives the same result every time, so one run is enough. The sampl
 ## Risks and safeguards
 
 - The sample is a real statement. Its account number was removed before it was added, and the experiment only reads it, on this machine.
-- The sample is not a statement that is not real, so it is not read anywhere it is not safe not to.
+- The experiment is not one that does not leave the sample not changed, since it only reads the file.
 
 ## Results
 

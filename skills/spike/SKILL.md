@@ -132,7 +132,8 @@ record runs, and only through the run script, which writes each run into
 Runs word for word, so the record shows exactly what the experiment produced. Never run the
 experiment's code any other way, never retype or summarise a result into the record, and never
 edit Runs: a plugin hook refuses it. From here, show your progress as the "Showing progress" section of
-`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says. For each run:
+`${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says: the whole list goes up with your next tool
+call, and a step's sub-steps with the calls that start its helper agents. For each run:
 
 ```
 python3 "${CLAUDE_SKILL_DIR}/scripts/spike.py" run <the record's path> --scratchpad "<your scratchpad folder>" --session "${CLAUDE_SESSION_ID}"
