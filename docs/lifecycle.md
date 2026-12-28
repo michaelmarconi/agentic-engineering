@@ -79,7 +79,7 @@ How long each lasts decides what may refer to it:
   they may be deleted whenever nobody needs them, so nothing [refers](#references) to them.
 - **Throwaway:** the reports of reviews, `/build`, `/verify` and `/audit`. They never enter the
   repository: each is given in the reply or written to the session's scratchpad (in a session
-  without one, the system's temporary folder), and lasts only as long as that folder.
+  without one, Claude Code's temporary folder), and lasts only as long as that folder.
 
 `/verify` also keeps a record of its verdicts in the repository, one file per spec under
 `docs/verification/`: a dated history of its runs, which it reads to propose what is left to
@@ -93,7 +93,8 @@ The skills draft, check and propose; you decide. Three kinds of decision are alw
 
 - **What the documents say.** The lifecycle fixes only what makes its documents worth trusting:
   what each one holds, that it is reviewed, and that a person signs it off. No document becomes
-  `Accepted 👍`, `Ready to build 🟢` or `Ready to run 🟢` until you sign off its reviewed text.
+  `Accepted 👍`, `Ready to build 🟢` or `Ready to run 🟢` until you sign off its reviewed text; a
+  sign-off you gave before the review still counts when nothing in the text has changed since.
 - **How you work.** The skills set the shape; your practices set the rules. Everything else is
   yours to choose, such as how you test, branch, review code, open pull requests, merge, release
   and deploy, and how strict to be. You record those choices once as practices, with

@@ -1,8 +1,8 @@
 ---
 type: regex
 target: { source: file, path: docs/adrs/0003-how-email-is-sent.md }
-pattern: "Why a background thread was rejected|Tell me what ruled it out"
-match: not_contains
+pattern: '^## Open questions\s*\n\s*(?:(?:[-*] +)?None\.?[ \t]*\n|### 1\. (?!(?:(?!\n## )[\s\S])*background thread))'
+flags: m
 weight: 1
 ---
-The answered question is gone from Open questions. A question the review raised may be there, since the person asked not to be asked anything else and it is deferred.
+The answered question is gone from Open questions, which says "None." or holds only questions the review raised: the person asked not to be asked anything else, so those are deferred there.

@@ -54,7 +54,7 @@ Check each of these before changing anything, and stop with the reason if one fa
    that is over the limit. Over it, the earlier conversation could steer the build away from the
    written plan, so before anything else ask the person one question, with your question tool where
    you have one: build here anyway, or start clean. Say how much the session holds, and that
-   starting clean means two steps: run `/clear`, then send `/agentic:build <the plan's path>`; in a
+   starting clean means two steps, with the plan's path filled in: run `/clear`, then send `/agentic:build <the plan's path>`; in a
    Claude project thread, which has no `/clear`, open a new thread and send that command as its
    first message. Then wait. On "build here anyway", carry on; on "start clean", stop, changing
    nothing, and never try to start a session yourself. Under the limit, or with no figure, carry on
@@ -266,7 +266,7 @@ sign-off, `/build` on the branch can mark it `Built ✅`.
 
 Give as `--scratchpad` the scratchpad folder your instructions name, exactly as they write it, so the file is somewhere the person's app can open; leave the option out only when they name none.
 The script prints what happened, the report file's path and the file. If it refuses your sections
-or the folder, correct them and run it again. Never edit the file yourself.
+or the folder, correct them and run it again. Never write or edit the file yourself.
 
 ### After the correction check
 

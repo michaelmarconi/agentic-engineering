@@ -13,6 +13,7 @@ Claude Code runs this on three hook events (docs/adrs/0076). It never blocks any
   the next message asks Claude to say it.
 - UserPromptSubmit, for that request, and to notice one of the plugin's commands being typed.
 
+A name that tells no version, such as a cloud provider's own profile name, is passed over.
 SessionStart does not reliably name the model, so the warning can't come sooner. It warns only
 where the plugin is in use: in a repository that uses the lifecycle (session_map.py's test), or
 once one of the plugin's skills or agents has run in the session.
@@ -39,7 +40,7 @@ AGENTS = os.path.join(ROOT, "agents")
 SKILLS = os.path.join(ROOT, "skills")
 PREFIX = "agentic:"
 TYPED = re.compile(r"\s*(?:<command-message>[^<]*</command-message>\s*)?(?:<command-name>)?"
-                   r"/(?:agentic:)?([\w-]+)(?![\w:-])")
+                   r"/agentic:([\w-]+)(?![\w:-])")
 
 IN_USE, AGENT, WARNED, TELL = "in-use", "agent-mismatch", "warned", "tell-claude"
 SESSION_LINE = ("The agentic plugin is tested on Claude {supported} only, and this session runs on "
@@ -139,7 +140,7 @@ def handle(event):
             return None
         return added(name, line)
     model = event.get("model")
-    if name not in ("PostToolUse", "Stop") or not isinstance(model, str) or not model:
+    if name not in ("PostToolUse", "Stop") or not isinstance(model, str) or not models.version(model):
         return None
     if event.get("agent_id"):
         note_agent(where, event)

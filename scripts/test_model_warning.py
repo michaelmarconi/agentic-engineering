@@ -89,6 +89,12 @@ class InUse(Base):
     def test_silent_when_the_model_is_not_told(self):
         self.assertIsNone(self.tool(model=None))
 
+    def test_silent_when_the_name_tells_no_version(self):
+        for model in ("arn:aws:bedrock:eu-west-1:123456789012:application-inference-profile/abc", "<synthetic>"):
+            self.assertIsNone(self.tool(model=model))
+            self.agent(model)
+        self.assertIsNone(self.tool(model=models.OPUS))
+
     def test_a_switch_to_another_model_later_is_warned(self):
         self.assertIsNone(self.tool(model=models.OPUS))
         self.assertWarns(self.tool())
@@ -150,7 +156,7 @@ class NotInUse(Base):
         self.assertWarns(self.tool(tool="Skill", tool_input={"skill": "agentic:spec"}))
 
     def test_warned_once_the_person_types_one_of_the_commands(self):
-        for n, prompt in enumerate(("/agentic:spec invoices", "/spec invoices",
+        for n, prompt in enumerate(("/agentic:spec invoices",
                                     "<command-message>agentic:spec</command-message>\n"
                                     "<command-name>/agentic:spec</command-name>")):
             session = f"typed{n}"
@@ -159,6 +165,9 @@ class NotInUse(Base):
 
     def test_other_commands_do_not_count(self):
         self.send("UserPromptSubmit", model=None, prompt="/other:spec and /specs")
+        self.assertIsNone(self.tool())
+        # Without the prefix it may be Claude Code's own command, such as /plan.
+        self.send("UserPromptSubmit", model=None, prompt="/plan a login page")
         self.assertIsNone(self.tool())
 
     def test_warned_once_one_of_the_agents_runs(self):

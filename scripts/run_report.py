@@ -10,7 +10,7 @@ copied report.
 
 The file goes in <root>/reports/<repository>/<date>-<kind>-<name>.md, where <root> is the plugin's
 folder that plugin_folder.py gives: `agentic/` in the session's scratchpad (docs/adrs/0051), or,
-with no scratchpad, a private folder in the system's temporary folder, which the lines printed for
+with no scratchpad, a private folder in Claude Code's temporary folder, which the lines printed for
 Claude then name. A second report of the same name on the same day gets `-2`, `-3` and so on: no
 report is ever overwritten, and none is deleted.
 
