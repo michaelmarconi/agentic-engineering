@@ -41,8 +41,8 @@ use other versions, newer or older, for some time. Today nothing tells them.
 - Good: nobody is stopped, whatever model they use.
 - Bad: when Anthropic releases a new model, everyone who moves to it sees the warning until the
   plugin has been tested on it.
-- Bad: the warning comes with Claude's first action in a session, not when the session opens,
-  because Claude Code tells the plugin the model only from then on.
+- Bad: the warning comes with Claude's first action once the plugin is in use, not when the
+  session opens, because Claude Code tells the plugin the model only with each action.
 
 ## Out of scope
 
@@ -83,16 +83,17 @@ checked against the supported Opus. A call from one of the plugin's agents carri
 and an `agent_type` starting `agentic:`, and is checked against that agent's supported version.
 Any context a hook gives on an agent's call goes to that agent, not to the main session, so on an
 agent's mismatch the hook only records it in the session's folder, as the plugin's other hooks
-keep their records, and the main session's next tool call reports it.
+keep their records, and the main session's next tool call reports it. If Claude finishes its reply first, the hook
+that runs then (Stop) shows the warning to the person instead, since nothing can then reach Claude.
 
 **What it shows.** On the first mismatch in a session it returns a `systemMessage`, which Claude
 Code shows the person, and an `additionalContext` asking Claude to say the same in one line in its
 reply, since in a Claude project thread the person sees only Claude's replies. It records that it
 has warned, so it warns once. It never blocks.
 
-**Where the plugin is in use.** The hook warns only when the repository has a brief, a domain model
-or a spec with a lifecycle status, as the session-start hook already checks, or when the session's
-folder shows that a plugin skill has run.
+**Where the plugin is in use.** The hook warns only when the repository already holds documents the
+plugin writes, by the same test the session-start hook already uses, or when the session's folder
+shows that one of the plugin's skills has run.
 
 **Evidence.** On 28 December 2026, with Claude Code 2.1.358, hooks that run before and after a tool
 call, and the one that runs when Claude finishes replying, each received `model` with the exact

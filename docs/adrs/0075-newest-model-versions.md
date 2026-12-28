@@ -19,7 +19,8 @@ Chosen: each release supports one exact pair of model versions: the newest Opus,
 session and for the plugin's agents[^agent] that run on Opus, and the newest Sonnet, for the
 agents that run on Sonnet, which include every reviewer[^reviewer]. A pair is claimed only once a
 full test run[^eval] on exactly that pair has every case passing, and every later change merges
-only when the tests of the skills[^skill] it affects pass on that pair. This was chosen because a
+only when the tests of the skills[^skill] it affects pass on that pair. A change affects a skill
+when it alters the skill itself, any agent the skill starts, or anything they read. This was chosen because a
 promise is only as good as the versions it was tested on, and testing one pair keeps the cost to
 one run per change.
 
@@ -86,15 +87,16 @@ None.
 the supported pair means changing this list, running the full test suite on the new pair, and
 updating the README in the same change.
 
-**Passing.** A case passes as `AGENTS.md` already says: it passes its run, or it carries the
-`known-flaky` tag with its note and passes on one rerun.
+**Passing.** A failing case still counts as passing under the rule `AGENTS.md` already gives: "A
+failure counts as a flake only when the case carries that tag, or when it passes on one rerun and
+then gets the tag and its note", the tag being `known-flaky`.
 
 **The test runs.** The eval commands in `AGENTS.md` and the usage text of
 `scripts/failed_check_evals.py` pass `--model claude-opus-5-6 --judge-model claude-sonnet-5-6`
 instead of the aliases. A unit test reads both and fails when they differ from the list.
 
 **Evidence.** The records of the full test run on 21 December 2026 show it ran on
-`claude-opus-5-5` and `claude-sonnet-5-5`. Claude Code's skills page says a skill's own model
+`claude-opus-5-5` and `claude-sonnet-5-5`. [Claude Code's page on skills](https://code.claude.com/docs/en/skills) says a skill's own model
 setting applies only for the turn in which the person types its command, and that when Claude
 runs the skill, the session keeps its model.
 
