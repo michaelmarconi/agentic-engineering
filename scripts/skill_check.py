@@ -353,7 +353,8 @@ PROGRESS_PLACES = (
     "session's own page.",
     "**With none of these tools:** the agent prints all the numbered steps at once when the "
     "stretch starts, then, as a step splits, its numbered sub-steps, such as \"4.1 Build review\", and one summary line as each step or "
-    "sub-step ends.",
+    "sub-step ends. The lines for `/build`'s reviews may be missing, since Claude often leaves "
+    "them out; the report and the reply still give what each review found.",
 )
 PROGRESS_SKILLS = ("build", "audit", "verify", "spike", "deploy") + tuple(
     skill for skill in REVIEWING_SKILLS if skill not in ("spike", "feedback", "release"))
