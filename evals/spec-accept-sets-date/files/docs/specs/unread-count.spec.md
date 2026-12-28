@@ -10,8 +10,7 @@ date: 2026-10-01
 
 When forty or so notifications a day come in, Lena wants to see how many have not been
 opened yet without opening the list, so they can tell whether any are still unopened,
-including ones that came in overnight. The product already records which notifications each person
-has opened, so ones from before this change are counted the same way.
+including ones that came in overnight.
 
 ## In scope
 
@@ -93,7 +92,8 @@ shows 2 after a reload, then clicks an already opened one and checks it still sh
 
 ## Constraints
 
-- None.
+- Notifications from before this change count too: the product already records which ones each
+  person has opened.
 
 ## Open questions
 
