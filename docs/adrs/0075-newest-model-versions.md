@@ -19,8 +19,7 @@ Chosen: each release supports one exact pair of model versions: the newest Opus,
 session and for the plugin's agents[^agent] that run on Opus, and the newest Sonnet, for the
 agents that run on Sonnet, which include every reviewer[^reviewer]. A pair is claimed only once a
 full test run[^eval] on exactly that pair has every case passing, and every later change merges
-only when the tests of the skills[^skill] it affects pass on that pair. A change affects a skill
-when it alters the skill itself, any agent the skill starts, or anything they read. This was chosen because a
+only when the tests of the skills[^skill] it affects pass on that pair. This was chosen because a
 promise is only as good as the versions it was tested on, and testing one pair keeps the cost to
 one run per change.
 
@@ -58,7 +57,7 @@ provider that offers new versions later than Anthropic does.
 - What the plugin does when a session or agent runs on another model, which
   [ADR 0076](0076-warn-unsupported-model.md) decides.
 - How each agent names its model, by alias or by exact version, which
-  [ADR 0007](0007-reviewer-model.md) decides and a later ADR may change.
+  [ADR 0077](0077-agents-exact-model-version.md) decides.
 - The effort level[^effort] a session runs at: the tests use each model's default.
 - Haiku, Anthropic's smallest model, which runs only the stand-in agents of the plugin's own tests.
 
@@ -81,15 +80,18 @@ None.
 
 ## Technical detail
 
+**What a change affects.** A change affects a skill when it alters the skill itself, any agent the
+skill starts, any hook or script it relies on, or anything they read.
+
 **The list.** `scripts/models.py` holds the supported exact versions, at present
 `claude-opus-5-6` for the session and the Opus agents (the verifier and its checker), and
 `claude-sonnet-5-6` for the Sonnet agents and for the model that grades the test runs. Changing
 the supported pair means changing this list, running the full test suite on the new pair, and
 updating the README in the same change.
 
-**Passing.** A failing case still counts as passing under the rule `AGENTS.md` already gives: "A
-failure counts as a flake only when the case carries that tag, or when it passes on one rerun and
-then gets the tag and its note", the tag being `known-flaky`.
+**Passing.** A case that fails through the model's own judgement still counts as passing when it
+carries the `known-flaky` tag, or when it passes on one rerun and is then given that tag and a note
+saying why, as the rules in `AGENTS.md` have it.
 
 **The test runs.** The eval commands in `AGENTS.md` and the usage text of
 `scripts/failed_check_evals.py` pass `--model claude-opus-5-6 --judge-model claude-sonnet-5-6`
