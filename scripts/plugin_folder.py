@@ -60,8 +60,9 @@ def session_name(session):
     return "".join(c if c.isalnum() or c in "-_" else "_" for c in str(session or "unknown"))[:100]
 
 
-def trusted(folder):
-    """Whether `folder` is a real folder that only this user can open."""
+def trusted(folder, others=0o077):
+    """Whether `folder` is a real folder of this user's, giving other users none of the permissions
+    in `others`: by default, one only this user can open."""
     try:
         info = os.lstat(folder)
     except OSError:
@@ -69,7 +70,7 @@ def trusted(folder):
     if not hasattr(os, "getuid"):
         return os.path.isdir(folder) and not os.path.islink(folder)
     return os.path.isdir(folder) and not os.path.islink(folder) and info.st_uid == os.getuid() \
-        and not info.st_mode & 0o077
+        and not info.st_mode & others
 
 
 def is_fallback(root):
@@ -87,14 +88,19 @@ def writable(folder):
 
 def private(session):
     """This session's folder inside the private fallback folder."""
-    for folder in (claude_temp(), fallback_root()):
+    outer, folder = claude_temp(), fallback_root()
+    for each in (outer, folder):
         try:
-            os.makedirs(folder, mode=0o700, exist_ok=True)
+            os.makedirs(each, mode=0o700, exist_ok=True)
         except OSError as error:
-            raise FolderError(f"{folder} can't be made ({error.strerror or error})")
-        if not trusted(folder):
+            raise FolderError(f"{each} can't be made ({error.strerror or error})")
+        # The outer folder is Claude Code's and holds every session's scratchpad, so it need only be
+        # safe from other users' changes, and nobody is told to delete it.
+        if each == outer and not trusted(outer, others=0o022):
+            raise FolderError(f"{outer}, Claude Code's temporary folder, is not yours alone to change; "
+                              f"check who owns it and its permissions")
+        if each == folder and not trusted(folder):
             raise FolderError(f"{folder} is not a folder only you can open; delete it and run again")
-    folder = fallback_root()
     return made(os.path.join(folder, session_name(session)))
 
 

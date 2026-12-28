@@ -145,9 +145,25 @@ class OneFallbackForHooksAndScripts(Base):
         with mock.patch.object(plugin_folder.sys, "platform", "darwin"):
             self.assertEqual(plugin_folder.claude_temp(), f"/tmp/claude-{os.getuid()}")
 
-    def test_claude_folder_others_can_open_is_refused(self):
+    def test_claude_folder_others_can_only_read_is_used(self):
+        # The plugin's own folder inside it is still private.
         os.makedirs(self.claude_temp())
         os.chmod(self.claude_temp(), 0o755)
+        plugin_folder.root("", SESSION)
+        self.assertEqual(stat.S_IMODE(os.stat(plugin_folder.fallback_root()).st_mode) & 0o077, 0)
+
+    def test_claude_folder_others_can_write_is_refused_without_advice_to_delete_it(self):
+        # It holds every open session's scratchpad.
+        os.makedirs(self.claude_temp())
+        os.chmod(self.claude_temp(), 0o777)
+        with self.assertRaises(plugin_folder.FolderError) as caught:
+            plugin_folder.root("", SESSION)
+        self.assertNotIn("delete", str(caught.exception))
+
+    def test_claude_folder_that_is_a_link_is_refused(self):
+        elsewhere = os.path.join(self.tmp.name, "elsewhere")
+        os.makedirs(elsewhere, mode=0o700)
+        os.symlink(elsewhere, self.claude_temp())
         with self.assertRaises(plugin_folder.FolderError):
             plugin_folder.root("", SESSION)
 
