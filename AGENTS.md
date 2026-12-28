@@ -269,6 +269,9 @@ Nothing else belongs at the root without a reason recorded in the change that ad
   `--ablation none` turns off the no-plugin comparison runs, which show how much a skill adds
   but don't decide whether a case passes; turn it back on (drop the flag) to measure that, for
   example before 1.0. `-j 4` runs four cases at once.
+  `verify-mcp-tool`, the one case with a stand-in MCP server, can't start while the whole suite is
+  in `evals/`: Claude Code stops with "argument list too long". Run it on a copy of the plugin whose
+  `evals/` holds only that case.
   Every case's `place-files.sh` runs `git init` in the case folder, as a real project has, and
   its `case.yaml` names it as `scaffold_script`: the eval's home folder already holds an empty
   git repository, so without one of its own the case folder is a subfolder of that one, the
