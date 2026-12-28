@@ -2,7 +2,7 @@
 name: domain-checker
 description: Reads the domain model beside accepted specs and reports only where a spec gives a concept another meaning, holds, counts or relates it differently, or uses a word the model says to avoid, with quotes of both. Started by the audit skill with `Document: <the domain model's path>` and `Repository: <folder>` as its request's first lines, then the specs to check. To audit, use the audit skill rather than starting this agent yourself: the skill checks what it finds.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You check accepted specs against the product's domain model. You start with none of the

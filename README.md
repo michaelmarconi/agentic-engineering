@@ -94,7 +94,8 @@ The plugin is also built with its own method. It has its own [brief](docs/brief.
 
 ## Requirements
 
-- Claude Code, tested on Opus 5.5. Other models may work but are untested.
+- Claude Code 2.1.354 or later, on Opus 5.6. The plugin is tested on that version only, with its
+  reviewers on Sonnet 5.6. Other models may work, and the plugin warns you once when you use one.
 - Python 3.7 or later, which the plugin's checks run on. On Python 3.6, the plugin warns you
   when a session starts.
 - Git, with a remote named `origin`, for [`/build`](docs/skills/build.md), which pushes the branch

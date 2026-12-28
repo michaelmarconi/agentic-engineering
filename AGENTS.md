@@ -133,9 +133,10 @@ everything else is judgement.
     the lifecycle's own folders under `docs/`. Paths a skill writes to are stated in the skill
     and kept to a minimum.
 12. **Tested on named models.** Skills don't set a model or effort, so they run on whatever the
-    person's session uses. Reviewer agents set `model:` to a model alias (such as `sonnet`), so
-    the judgement that gates a document stays consistent. The README names the models the evals
-    pass on; when a model changes or one is added, rerun the evals on it before claiming it.
+    person's session uses. Each release supports one exact version of Opus and one of
+    Sonnet, listed in `scripts/models.py`. Every agent, the README and the eval commands name those
+    versions, never an alias such as `sonnet`; `scripts/test_models.py` checks it. Changing the list
+    needs a full eval run on the new versions first.
 13. **Plain words.** Everything written for people in this repository follows the
     [Plain words](docs/lifecycle.md#plain-words) rule, as if the plugin had written it: the README,
     the pages under `docs/`, commit messages, pull request descriptions and Claude's replies while
@@ -255,7 +256,7 @@ Nothing else belongs at the root without a reason recorded in the change that ad
   `python3 -m unittest discover -s skills/<name>/scripts`, and for the plugin's own scripts if
   you changed them or any skill: `python3 -m unittest discover -s scripts`. All must pass.
 - Run the evals for each skill you changed, once per supported model, with Sonnet as judge:
-  `claude plugin eval . --case '<name>-*' --model <model> --judge-model sonnet --scaffold --allow-tools Write Edit -j 4 --ablation none`;
+  `claude plugin eval . --case '<name>-*' --model claude-opus-5-6 --judge-model claude-sonnet-5-6 --scaffold --allow-tools Write Edit -j 4 --ablation none`;
   without the grant, cases that write documents can't pass. A case whose prompt allows WebSearch
   or WebFetch needs them in the grant too, or the tools are withheld and the case proves nothing.
   The same goes for Bash: a case whose `allowed_tools` include Bash (every audit and build case,
@@ -265,7 +266,7 @@ Nothing else belongs at the root without a reason recorded in the change that ad
   file system": the eval puts each run's folder there, and its sandbox blocks writes to `/tmp`.
   Run them with a temporary folder outside `/tmp` that exists and anyone can write to:
   `mkdir -p /srv/evaltmp && chmod 1777 /srv/evaltmp`, then
-  `TMPDIR=/srv/evaltmp claude plugin eval . --case '<name>-*' --model <model> --judge-model sonnet --scaffold --allow-tools Write Edit Bash -j 4 --ablation none`.
+  `TMPDIR=/srv/evaltmp claude plugin eval . --case '<name>-*' --model claude-opus-5-6 --judge-model claude-sonnet-5-6 --scaffold --allow-tools Write Edit Bash -j 4 --ablation none`.
   `--ablation none` turns off the no-plugin comparison runs, which show how much a skill adds
   but don't decide whether a case passes; turn it back on (drop the flag) to measure that, for
   example before 1.0. `-j 4` runs four cases at once.
@@ -291,7 +292,7 @@ Nothing else belongs at the root without a reason recorded in the change that ad
   in `evals-failed-check/agents/` replace the agents they are named after: each reviewer always
   reports a correctable failure, and the checker always fails with a known finding. The cases live outside `evals/` so the real plugin never runs them. If you
   change a skill's review sequence, run its case through the script that builds that copy:
-  `python3 scripts/failed_check_evals.py --case '<name>-*' --model <model> --judge-model sonnet --scaffold --allow-tools Write Edit -j 4 --ablation none`.
+  `python3 scripts/failed_check_evals.py --case '<name>-*' --model claude-opus-5-6 --judge-model claude-sonnet-5-6 --scaffold --allow-tools Write Edit -j 4 --ablation none`.
 - Bump `version` in `.claude-plugin/plugin.json` in any change that alters what users receive,
   since installed copies only update when the version string changes. Follow
   [Semantic Versioning](https://semver.org/spec/v2.0.0.html): patch for a fix, minor for a new

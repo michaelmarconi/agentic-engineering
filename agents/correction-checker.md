@@ -2,7 +2,7 @@
 name: correction-checker
 description: Checks the corrections made to one document after its review, and after each round of the person's answers checks only what changed, for every skill that writes documents. Started with the same `Document:` line the reviewer was given; a plugin hook attaches the review and wording reports, the document as reviewed or last checked, the person's answers and the files to read.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You check what changed in one document since its review or its last check: the corrections made

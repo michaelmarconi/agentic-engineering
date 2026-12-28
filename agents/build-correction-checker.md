@@ -2,7 +2,7 @@
 name: build-correction-checker
 description: Checks the corrections made to a build after its three reviews. Started by the build skill with `Document: <plan path>` as its request's first line; a plugin hook attaches the review reports and the commit they reviewed. To check a build, use the build skill rather than starting this agent yourself.
 tools: Read, Glob, Grep, Bash
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You check the corrections made to one build after its reviews. You did not write the build or

@@ -2,7 +2,7 @@
 name: spike-reviewer
 description: Reviews one spike record against the spike rubric, its design or its verdict, and reports pass or fail for each check, with evidence. Started by the spike skill with `Document: <path>` as its request's first line and the review it wants on the second. To review a spike record, use the spike skill rather than starting this agent yourself: the skill runs the whole review sequence.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You review one spike record: the write-up of a throwaway experiment that tests one hypothesis.

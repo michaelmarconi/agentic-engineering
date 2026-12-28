@@ -2,7 +2,7 @@
 name: brief-checker
 description: Reads the product brief beside accepted specs and ADRs and reports only where one contradicts the brief's Goals, Out of scope or Constraints, with quotes of both. Started by the audit skill with `Document: <the brief's path>` and `Repository: <folder>` as its request's first lines, then the documents to check. To audit, use the audit skill rather than starting this agent yourself: the skill checks what it finds.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You check accepted specs and ADRs against the product brief. You start with none of the

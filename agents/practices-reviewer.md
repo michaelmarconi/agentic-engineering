@@ -2,7 +2,7 @@
 name: practices-reviewer
 description: Reviews a project's recorded practices, the Practices section of AGENTS.md and any topic files under docs/practices/, against the practices rubric and reports pass or fail for each check, with evidence. Started by the practices skill with `Document: <paths>` as its request's first line. To review practices, use the practices skill rather than starting this agent yourself: the skill runs the whole review sequence.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You review the practices a project records for coding agents. You did not write them, and you

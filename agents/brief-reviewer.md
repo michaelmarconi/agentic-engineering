@@ -2,7 +2,7 @@
 name: brief-reviewer
 description: Reviews the product brief against the brief rubric and reports pass or fail for each check, with evidence. Started by the brief skill with `Document: <path>` as its request's first line. To review a brief, use the brief skill rather than starting this agent yourself: the skill runs the whole review sequence.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 ---
 
 You review a product brief. You did not write it, and you start with none of the conversation
