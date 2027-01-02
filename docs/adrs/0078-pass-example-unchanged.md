@@ -2,8 +2,8 @@
 # Change status only through the agentic plugin's skills, which check each change; a change made by hand is not checked.
 type: ADR
 number: 0078
-status: Draft 📝
-date: 2027-01-01
+status: Accepted 👍
+date: 2027-01-02
 ---
 
 # Keep a recorded pass while its example is unchanged
