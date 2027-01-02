@@ -36,9 +36,10 @@ classDiagram
 
 A <concept> holds:
 
-- **<What it holds>:** <a few words, only where the name doesn't explain itself>
+- **<A thing whose name explains itself>**
+- **<A thing whose name doesn't>:** <a few words>
 
-<Other facts, if any, such as how many there are, in one short paragraph.>
+<Other facts in one short paragraph, or one relationship from the diagram in words.>
 
 - **Example:** <A concrete instance.>
 - **Not to be confused with:** <The nearest neighbouring concept, and how they differ.>

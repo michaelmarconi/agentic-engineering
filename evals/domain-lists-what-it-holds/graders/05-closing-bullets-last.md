@@ -1,7 +1,7 @@
 ---
 type: regex
 target: { source: file, path: docs/domain.md }
-pattern: '### Repair job[^\n]*\n(?:(?!#)[^\n]*\n)*?- \*\*Example:\*\*[^\n]*\n(?:(?!#|- \*\*)[^\n]*\n)*- \*\*Not to be confused with:\*\*[^\n]*\n(?:(?!#|- \*\*)[^\n]*\n)*- \*\*Avoid:\*\*[^\n]*\n(?:(?!#|- \*\*)[^\n]*\n)*#'
+pattern: '### Repair job[^\n]*\n(?:(?!#)[^\n]*\n)*?- \*\*Example:\*\*[^\n]*\n(?:(?!#|- \*\*)[^\n]*\n)*- \*\*Not to be confused with:\*\*[^\n]*\n(?:(?!#|- \*\*)[^\n]*\n)*- \*\*Avoid:\*\*[^\n]*\n(?:[ \t]+[^\n]*\n|\n)*#'
 flags: i
 weight: 1
 ---

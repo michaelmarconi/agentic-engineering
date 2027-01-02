@@ -60,14 +60,16 @@ the same order. Every entry has these parts, in this order:
 1. What the concept is, in one or two sentences, naming nothing it holds.
 2. What it holds: a line such as "A loan holds:", then one bullet for each thing, its name in bold,
    in the diagram's order. Words follow a name only where it doesn't explain itself.
-3. Other facts, if there are any, such as where it can be or how many there are, in one short
-   paragraph.
+3. Other facts, such as where it can be or how many there are, in one short paragraph. With none to
+   give, say in words one relationship its diagram draws, such as "Each loan is for one book.":
+   with nothing between them, the two lists are shown as one.
 4. Three bullets, `**Example:**`, `**Not to be confused with:**` and `**Avoid:**`. One with several
    points gives each a sub-bullet.
 
 A concept that holds no more than two things can have one paragraph in place of parts 1 to 3, and
-need not name them there, since the diagram does. No paragraph in an entry has more than four
-sentences. With more than one area,
+need not name them there, since the diagram does. Keep each paragraph in an entry to four sentences
+at most. In a model written before this layout, bring every entry to it when you next change the
+model, changing no meaning, and say so at the hand-over. With more than one area,
 an `## Overview` comes first: one diagram of the core concepts, names only, and a short paragraph
 saying in plain words how they fit together. Open questions comes last.
 

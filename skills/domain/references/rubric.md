@@ -13,7 +13,7 @@ while checking, and quotes the domain model as evidence for every failure.
    document is built.
 2. **Entry layout.** Every entry has, in this order: a short paragraph saying what the concept is and
    naming nothing it holds; a line introducing what it holds, then one bullet for each thing, its
-   name in bold; any other facts, in one short paragraph; and three bullets, `**Example:**`,
+   name in bold; one short paragraph of other facts, which keeps the two lists apart; and three bullets, `**Example:**`,
    `**Not to be confused with:**` and `**Avoid:**`, where one with several points gives each a
    sub-bullet. A concept whose box lists no more than two things may have one short paragraph in
    place of all that comes before the three bullets, whether or not it names them.
