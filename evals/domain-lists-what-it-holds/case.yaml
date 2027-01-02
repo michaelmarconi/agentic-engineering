@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: domain-lists-what-it-holds
+expected_outcome: |
+  A repair job holds six things, too many for one paragraph. Its entry says what it is, lists what
+  it holds as one bullet each in the diagram's order, gives any other facts, and ends with the three
+  closing bullets. Graders 05 and 06 are guards: Claude often meets them unaided, and they catch a
+  change that moves the closing bullets or lets a paragraph grow long again.
+context:
+  scaffold_script: place-files.sh
