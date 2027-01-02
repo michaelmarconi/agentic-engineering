@@ -55,8 +55,8 @@ report --scope <what was checked> --commit <commit> [--scratchpad <folder>] --se
     for every other example still in the spec at the commit checked, and dropped for an example no
     longer there; a requirement the verifier reached no example of gets no row. The fingerprint is
     the first 8 hexadecimal characters of the SHA-256 of the example's table, whitespace collapsed,
-    from the spec at the commit checked (ADR 0078). Verdicts only: no agent's words reach the record. The second line printed names each
-    record written, "(not committed)".
+    from the spec at the commit checked (ADR 0078). Verdicts only: no agent's words reach the record.
+    The second line printed names each record written, "(not committed)".
 
 Exit codes: 0 done; 1 refused or failed, with the reason on stderr and nothing on stdout.
 """
@@ -258,8 +258,8 @@ def read_record(root, spec):
 
 def results(root, spec, text):
     """{number: [{example, label, last_checked, commit}]}: each example of the spec as it stands,
-    labelled from its record: its last verdict, never checked, or example changed since. A row from before
-    ADR 0078 counts while the rule and the example are both unchanged."""
+    labelled from its record: its last verdict, never checked, or example changed since. A row from
+    before ADR 0078 counts while the rule and the example are both unchanged."""
     kept, out = read_record(root, spec), {}
     for key, (_, name, *fingerprints) in spec_examples(text).items():
         row = kept.get(key)
