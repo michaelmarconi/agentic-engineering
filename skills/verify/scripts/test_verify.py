@@ -777,25 +777,54 @@ class StartReadsRecord(Reports):
         self.assertEqual(results[(1, "No new mail")]["label"], "not checked")
         self.assertEqual(results[(2, "Count")]["label"], "disputed")
 
-    def test_changed_requirement_text_labels_its_examples_spec_changed_since(self):
+    def test_changed_rule_leaves_its_examples_counting(self):
         self.recorded()
+        before = self.started()
         self.put(DOC, SPEC.format(status="Accepted 👍").replace("SHALL fetch each new message", "SHALL fetch every new message"))
         self.commit()
+        self.assertEqual(self.started(), before)
+
+    def test_pass_kept_when_its_rule_gains_a_sentence_and_an_example(self):
+        self.recorded()
+        before = self.started()
+        self.put(DOC, SPEC.format(status="Accepted 👍").replace(
+            "each new message.\n", "each new message. When the server is down, it SHALL say so.\n\n"
+            "| Example | Server down |\n|---|---|\n| Given | no server |\n| When | the owner runs a pull |\n"
+            "| Then | it says so |\n"))
+        self.commit()
         results = self.started()
-        self.assertEqual(results[(1, "New mail")]["label"], "spec changed since")
-        self.assertEqual(results[(2, "Count")]["label"], "disputed")
+        self.assertEqual(results.pop((1, "Server down")), {"example": "Server down", "label": "never checked"})
+        self.assertEqual(results, before)
+
+    def older_row(self):
+        """Give New mail's row the fingerprint version 1.27.0 wrote, which covered the rule too."""
+        self.recorded()
+        rows = self.record().splitlines()
+        rows = [line[:-len("12345678 |")] + "58395228 |" if "| New mail |" in line else line for line in rows]
+        self.put(RECORD, "\n".join(rows) + "\n")
+        self.commit()
+
+    def test_row_from_before_adr_0078_counts_while_rule_and_example_are_unchanged(self):
+        self.older_row()
+        self.assertEqual(self.started()[(1, "New mail")]["label"], "pass")
+
+    def test_row_from_before_adr_0078_stops_counting_when_its_rule_changes(self):
+        self.older_row()
+        self.put(DOC, SPEC.format(status="Accepted 👍").replace("SHALL fetch each new message", "SHALL fetch every new message"))
+        self.commit()
+        self.assertEqual(self.started()[(1, "New mail")]["label"], "example changed since")
 
     def test_changed_example_leaves_its_neighbours_counting(self):
         self.recorded()
         self.put(DOC, SPEC.format(status="Accepted 👍").replace("| Then | both are stored |", "| Then | both are kept |"))
         self.commit()
         results = self.started()
-        self.assertEqual(results[(1, "New mail")]["label"], "spec changed since")
+        self.assertEqual(results[(1, "New mail")]["label"], "example changed since")
         self.assertEqual(results[(1, "No new mail")]["label"], "not checked")
 
     def test_reflowed_whitespace_is_not_a_change(self):
         self.recorded()
-        self.put(DOC, SPEC.format(status="Accepted 👍").replace("When the owner runs a pull, the system", "When the owner runs a pull,\nthe  system"))
+        self.put(DOC, SPEC.format(status="Accepted 👍").replace("| Then | both are stored |", "| Then |  both  are stored |"))
         self.commit()
         self.assertEqual(self.started()[(1, "New mail")]["label"], "pass")
 

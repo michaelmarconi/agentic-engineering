@@ -189,15 +189,17 @@ Claude Code clears it.
 A check can be slow and costly, so `/verify` keeps a record of what it found, to save repeating a
 check. For each spec it checks, the plugin's script writes `docs/verification/<spec>.verified.md`,
 with a row for each example: its last verdict, the date, the commit checked and a short fingerprint
-of the requirement's text and that example. It holds verdicts only, never what the agents did or
+of that example's text. It holds verdicts only, never what the agents did or
 saw, so nothing private from the product reaches your repository. `/verify` commits nothing: commit
 the record with your branch. Until you do, the next run refuses to start, as for any other change.
 
 The record is a history of runs, not the product's current state: a pass says only that the
 product passed on that date at that commit. When you next run `/verify`, it leaves out of its
 proposal the examples that passed, showing when, and offers the rest: those never checked, failed,
-disputed or not checked, and those whose requirement or example has changed since, which it labels
-"spec changed since". Whether the code has changed since a pass is yours to judge; add a passed
+disputed or not checked, and those whose own text has changed since, which it labels
+"example changed since". A pass still counts when only the requirement's rule was reworded or
+extended. One recorded by version 1.27.0 or earlier is the exception: it is offered once more if
+its rule changes. Whether the code has changed since a pass is yours to judge; add a passed
 example back to the list whenever you want it checked again. Deleting the record loses nothing a
 full run cannot rebuild.
 

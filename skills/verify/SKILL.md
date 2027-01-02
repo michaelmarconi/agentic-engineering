@@ -53,8 +53,8 @@ requirements it cannot list, and say it must be brought to the current layout wi
 accepted again. Each requirement's `results` give its examples' labels from the spec's record in
 `docs/verification/`: leave out every example labelled `pass`, naming each with the date and commit
 it passed at, as a past result, never as the product's current state, and propose the rest. Say
-which examples are `spec changed since`: their requirement's text changed after they were last
-checked. The person may put a passed example back. Tell them the second agent re-challenges every verdict, passes included, so
+which examples are `example changed since`: their own text changed after they were last checked. A
+pass stands when only the rule above it changed. The person may put a passed example back. Tell them the second agent re-challenges every verdict, passes included, so
 each spec takes about twice as long as one agent alone, and that the requirements a change
 touches are usually enough. Ask the person to confirm or change the list, and check nothing
 until they agree. When their request already named what to check and said to go ahead, that is
