@@ -6,6 +6,17 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.28.0] - 2027-01-02
+
+### Changed
+
+- `/domain` lists what each concept holds as bullets instead of packing it into one paragraph. An
+  entry now says what the concept is, lists what it holds in the same order as the diagram, gives
+  any other facts, then ends with the example, what it is not to be confused with and the words to
+  avoid, as before. A concept that holds one or two things can still be one short paragraph.
+- A domain model you already have stays valid. The next time you change it with `/domain`, all its
+  entries move to the new layout, with their meaning unchanged, so expect a larger diff that once.
+
 ## [1.27.1] - 2027-01-02
 
 ### Fixed
