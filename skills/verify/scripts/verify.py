@@ -21,7 +21,7 @@ start [<spec path> ...] [--scratchpad <folder>] --session <id> [--project <folde
     repository's full path), commit, and specs [{path, status, accepted, old_layout, requirements
     [{number, name, examples, results [{example, label, last_checked, commit}]}]}]. Each result is
     one example of the spec as it stands, labelled from the spec's record (see report): its last
-    verdict (pass, fail, disputed or not checked) with that run's date and short commit; "spec
+    verdict (pass, fail, disputed or not checked) with that run's date and short commit; "example
     changed since" with them, when the example's fingerprint no longer matches; or "never checked",
     with neither, when the record has no row for it. A record is a change like any other, so `start`
     refuses until it is committed.
@@ -54,10 +54,9 @@ report --scope <what was checked> --commit <commit> [--scratchpad <folder>] --se
     in the spec's order. A row is replaced for each example the run gave a result, kept as it was
     for every other example still in the spec at the commit checked, and dropped for an example no
     longer there; a requirement the verifier reached no example of gets no row. The fingerprint is
-    the first 8 hexadecimal characters of the SHA-256 of the requirement's rule (its text before its
-    first example table) and the example's table, whitespace collapsed, from the spec at the commit
-    checked. Verdicts only: no agent's words reach the record. The second line printed names each
-    record written, "(not committed)".
+    the first 8 hexadecimal characters of the SHA-256 of the example's table, whitespace collapsed,
+    from the spec at the commit checked (ADR 0078). Verdicts only: no agent's words reach the record.
+    The second line printed names each record written, "(not committed)".
 
 Exit codes: 0 done; 1 refused or failed, with the reason on stderr and nothing on stdout.
 """
@@ -204,10 +203,11 @@ def cells(line):
 
 
 def spec_examples(text):
-    """{(number, plain example name): (requirement heading, example name, fingerprint)}, in the spec's
-    order. A fingerprint is the first 8 hexadecimal characters of the SHA-256 of the requirement's
-    rule, its text before the first example table, then the example's table, every run of
-    whitespace made one space."""
+    """{(number, plain example name): (requirement heading, example name, fingerprint, older
+    fingerprint)}, in the spec's order. A fingerprint is the first 8 hexadecimal characters of the
+    SHA-256 of the example's table, every run of whitespace made one space. The older one, which
+    records held before ADR 0078, puts the requirement's rule, its text before the first example
+    table, in front of the table."""
     body = section(text, "Requirements") or []
     found, current, rule, table, in_examples = {}, None, [], None, False
     for line, is_heading in zip(body, headings_allowed(body)):
@@ -231,9 +231,12 @@ def spec_examples(text):
                 rule.append(line)
     out = {}
     for key, (heading, name, rule_lines, table_lines) in found.items():
-        joined = " ".join(" ".join(rule_lines + table_lines).split())
-        out[key] = (heading, name, hashlib.sha256(joined.encode("utf-8")).hexdigest()[:8])
+        out[key] = (heading, name, fingerprint(table_lines), fingerprint(rule_lines + table_lines))
     return out
+
+
+def fingerprint(lines):
+    return hashlib.sha256(" ".join(" ".join(lines).split()).encode("utf-8")).hexdigest()[:8]
 
 
 def read_record(root, spec):
@@ -255,14 +258,15 @@ def read_record(root, spec):
 
 def results(root, spec, text):
     """{number: [{example, label, last_checked, commit}]}: each example of the spec as it stands,
-    labelled from its record: its last verdict, never checked, or spec changed since."""
+    labelled from its record: its last verdict, never checked, or example changed since. A row from
+    before ADR 0078 counts while the rule and the example are both unchanged."""
     kept, out = read_record(root, spec), {}
-    for key, (_, name, fingerprint) in spec_examples(text).items():
+    for key, (_, name, *fingerprints) in spec_examples(text).items():
         row = kept.get(key)
         if row is None:
             entry = {"example": name, "label": "never checked"}
         else:
-            entry = {"example": name, "label": row["label"] if row["fingerprint"] == fingerprint else "spec changed since",
+            entry = {"example": name, "label": row["label"] if row["fingerprint"] in fingerprints else "example changed since",
                      "last_checked": row["last_checked"], "commit": row["commit"]}
         out.setdefault(key[0], []).append(entry)
     return out
@@ -283,15 +287,15 @@ def write_record(root, spec, checked, short, date):
     if not rows:
         return None
     lines = [RECORD_TOP, "", RECORD_HEAD]
-    for key, (heading, name, _) in examples.items():
+    for key, (heading, name, *_) in examples.items():
         if key in rows:
-            verdict, when, commit, fingerprint = rows[key]
+            verdict, when, commit, mark = rows[key]
         elif key in kept:
             old = kept[key]
-            verdict, when, commit, fingerprint = old["label"], old["last_checked"], old["commit"], old["fingerprint"]
+            verdict, when, commit, mark = old["label"], old["last_checked"], old["commit"], old["fingerprint"]
         else:
             continue
-        lines.append(f"| {cell(heading)} | {cell(name)} | {when} | {verdict} | {commit} | {fingerprint} |")
+        lines.append(f"| {cell(heading)} | {cell(name)} | {when} | {verdict} | {commit} | {mark} |")
     path = record_path(spec)
     full = os.path.join(root, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
