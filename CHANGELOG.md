@@ -6,6 +6,16 @@ What changed in each version of the plugin, newest first. Versions follow
 past a major version: it says what you need to change in your documents. Before 1.0.0, a
 minor version could need such a change, and its entry said so.
 
+## [1.27.1] - 2027-01-02
+
+### Fixed
+
+- `/verify` no longer proposes checking a passed example again when only its requirement's rule was
+  reworded or extended. A recorded pass now counts until the example itself is edited, so after you
+  add a case to a rule, you are offered the new example and not every older one beside it. Passes
+  already in your records still count, but each is proposed once more if its rule changes, or has
+  changed since the pass.
+
 ## [1.27.0] - 2026-12-28
 
 ### Added
