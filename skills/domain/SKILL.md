@@ -55,8 +55,19 @@ nor make it an open question: the domain model says what things are, never how t
 The document is grouped into areas, each a `## <Area>` section that answers one part of the
 product, such as the books a library holds or the loans its members take out. Each area opens with one
 Mermaid `classDiagram` of its concepts, then gives each concept its own `### <Concept>` entry in
-the same order. Every entry has the same layout: a paragraph defining the concept, then three
-bullets, `**Example:**`, `**Not to be confused with:**` and `**Avoid:**`. With more than one area,
+the same order. Every entry has these parts, in this order:
+
+1. What the concept is, in one or two sentences, naming nothing it holds.
+2. What it holds: a line such as "A loan holds:", then one bullet for each thing, its name in bold,
+   in the diagram's order. Words follow a name only where it doesn't explain itself.
+3. Other facts, if there are any, such as where it can be or how many there are, in one short
+   paragraph.
+4. Three bullets, `**Example:**`, `**Not to be confused with:**` and `**Avoid:**`. One with several
+   points gives each a sub-bullet.
+
+A concept that holds no more than two things can have one paragraph in place of parts 1 to 3, and
+need not name them there, since the diagram does. No paragraph in an entry has more than four
+sentences. With more than one area,
 an `## Overview` comes first: one diagram of the core concepts, names only, and a short paragraph
 saying in plain words how they fit together. Open questions comes last.
 

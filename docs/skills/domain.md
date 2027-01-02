@@ -28,10 +28,12 @@ How the software stores it, its types, identifiers and tables, is the data model
 | Title and summary | The product's name, then one sentence on what the document covers |
 | Overview | With more than one area: one diagram of the core concepts, names only, and a short paragraph on how they fit together |
 | Areas | One section per part of the product, each opening with a diagram of its concepts and how they connect, a UML class diagram[^larman]: what each holds, how they relate and how many of each sit on either end |
-| Concept entries | Under its area, each concept's definition, then an example, the concept it is most easily confused with, and the words not to use for it[^ddd] |
+| Concept entries | Under its area, each concept's definition, a list of what it holds, any other facts, then an example, the concept it is most easily confused with, and the words not to use for it[^ddd] |
 | Open questions | What is not known yet, each with a proposed answer or what would settle it |
 
-Diagrams carry the structure and the entries carry the meaning, so nothing is said twice. Each
+Diagrams show how the concepts connect, and each entry can be read without its diagram: it lists
+everything the concept holds, in the diagram's order, with a few words where a name doesn't explain
+itself. A concept that holds no more than two things can have one short paragraph instead. Each
 diagram stays small, at about ten concepts, and a concept lists what it holds in one diagram only.
 `/domain` proposes the areas and draws them; you can regroup them, and it keeps your grouping.
 

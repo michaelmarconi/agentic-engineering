@@ -11,8 +11,12 @@ while checking, and quotes the domain model as evidence for every failure.
    areas, each a `##` section opening with one Mermaid `classDiagram`, then one `###` entry per
    concept in its diagram. Open questions comes last. Nothing explains the notation or how the
    document is built.
-2. **Entry layout.** Every entry is a paragraph defining the concept, then three bullets in this
-   order: `**Example:**`, `**Not to be confused with:**` and `**Avoid:**`.
+2. **Entry layout.** Every entry has, in this order: a short paragraph saying what the concept is and
+   naming nothing it holds; a line introducing what it holds, then one bullet for each thing, its
+   name in bold; any other facts, in one short paragraph; and three bullets, `**Example:**`,
+   `**Not to be confused with:**` and `**Avoid:**`, where one with several points gives each a
+   sub-bullet. A concept whose box lists no more than two things may have one short paragraph in
+   place of all that comes before the three bullets, whether or not it names them.
 3. **Is, not happens.** Every definition says what something is. None says what happens, when, or
    what the product does in response, such as "a returned book goes back on the shelf" or "members
    are emailed when a loan is overdue": that belongs in a spec. A condition that tells one thing from another,
@@ -24,7 +28,8 @@ while checking, and quotes the domain model as evidence for every failure.
    "at most 200 characters", "id" or "kept in SQLite". What a concept holds is named as the person
    would name it on paper, such as "due date".
 5. **Diagrams match entries.** Every entry is a box in its own area's diagram, labelled with the
-   entry's heading, and lists there what it holds. Every other box is a bare name with an entry in
+   entry's heading, and lists there what it holds. An entry's bullets for what it holds name the
+   same things as its box, in the same order. Every other box is a bare name with an entry in
    some other area. A concept lists what it holds in its own area's diagram only.
 6. **Lines say how many.** Every line between two boxes, other than a `<|--` "kind of" line, has a
    name and a count on each end, such as `"*" --> "0..1" : part of`.

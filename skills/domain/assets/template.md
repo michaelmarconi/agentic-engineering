@@ -32,7 +32,13 @@ classDiagram
 
 ### <Concept>
 
-<What it is, in one or two sentences.>
+<What it is, in one or two sentences, naming nothing it holds.>
+
+A <concept> holds:
+
+- **<What it holds>:** <a few words, only where the name doesn't explain itself>
+
+<Other facts, if any, such as how many there are, in one short paragraph.>
 
 - **Example:** <A concrete instance.>
 - **Not to be confused with:** <The nearest neighbouring concept, and how they differ.>
